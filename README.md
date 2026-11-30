@@ -1,36 +1,129 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# thrivepal
 
-## Getting Started
+**Is it working? Ask your day one.**
+A quiet companion for Man Matters treatments (hair, beard, energy, dandruff). Concept built for the Mosaic Fellowship — not an official Man Matters product, not medical advice.
 
-First, run the development server:
+> **Live:** _see “Deployment” below_
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Reviewer quick start (≈ 30 seconds)
+
+1. Open the live link (phone or laptop — on a laptop the app sits on a “desk” with notes in the margin).
+2. Tap any of the four index cards under **Try a sample journey** — Kabir, Arjun, Rohan or Dev.
+3. Watch his words type in, then read the **Answer Card**: his day one beside today, where he is on the product’s real timeline, one honest next step. Tap **Why this answer?** to see which rule fired.
+
+That is one tap, no sign-up, no network AI. Then explore: *← back to your journey*, the ruler of weeks, Rohan’s **doctor summary** (prints to A4), Dev’s **Report this batch**, **For Mosaic** in the landing footer, and **Settings → Demo tools** to move time forward and see milestone nudges.
+
+## The problem
+
+Young men on Man Matters treatments quit in months 1–3 — before slow treatments can work — because they judge change from memory against price, read normal effects (early shedding, a yellow bottle) as failure, and decide alone. Many switch to another brand of the *same drug*. Genuine non-responders are never routed to a better plan.
+
+Thrivepal takes ~90 seconds on day one (pack scan, guided photos, a 30-second voice note), then stays silent. At a moment of doubt the customer talks, taps or points his camera and gets **one card** ending in one of three verdicts: **On track · Too early to tell · Talk to a doctor**. Every doubt and quit reason becomes anonymised insight for Mosaic.
+
+## What’s built (PRD §5)
+
+| | Route |
+|---|---|
+| Landing with 4 sample journeys + “Start my own” | `/` |
+| Day Zero: pack scan → guided photos → voice baseline → expectations → quiet promise | `/start` |
+| Journey home: Almanac timeline, “Something feels off?”, last answer, next sensible check, supply | `/journey` |
+| Doubt flow: voice / chips / typing → classification → one capture (or none) → thinking → answer | `/doubt` |
+| Answer Card (deep-linkable) | `/answer/:id` |
+| Refill check and “I want to stop” (six tailored paths) | `/decide?mode=refill \| stop` |
+| Honest verdict + doctor summary (print-friendly A4), simulated consult booking | `/doctor-summary/:journeyId` |
+| Rumour answers (“ask before you switch”), quality report + batch alert | inside `/doubt` |
+| Mosaic Insights (six panels, ~300 seeded events + this session’s) | `/insights` |
+| Privacy & settings, delete everything, discreet mode, language, theme, demo time-travel | `/privacy` |
+| About, disclaimers, clinical-review status, sources | `/about` |
+
+Six product cards across four categories live in `content/products/*.json` (minoxidil 5%, biotin gummies, beard minoxidil, shilajit + ashwagandha capsules, 1% ketoconazole shampoo, DHT-blocker shampoo). **All clinical content is a conservative draft — “Reviewed by: pending clinical review”.** Every card’s `sourceStatus` is `to_verify`: the linked pages were checked to exist and match the topic, but no claim has been clinically verified.
+
+## How it decides
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser (all customer data in IndexedDB)"]
+    UI[Screens & primitives] --> V[Verdict engine R0–R12<br/>deterministic]
+    UI --> CV[MediaPipe<br/>light · steady · angle · hair segmentation]
+    UI --> FB[Fallbacks<br/>keyword classifier · templates · Web Speech]
+    V --> UI
+  end
+  UI -- "JSON / images ≤1024px / WAV ≤30s" --> API
+  subgraph Server["Next.js route handlers (stateless, no body logging, rate-limited)"]
+    API[/api/ai/* · /api/voice/*/]
+  end
+  API --> G[Google Gemini<br/>@google/genai · structured output + Zod]
+  API --> S[Sarvam AI<br/>saaras STT codemix · bulbul TTS]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **The verdict is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId`. Gemini only writes the words, under constraints (no promises, no diagnosis, quotes must be verbatim — checked client-side — and the template is used if anything fails).
+- **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416 for self-harm). Nothing but the event type is logged.
+- **Photo analysis** compares the same view only; segmentation and Gemini must agree (±0.03), otherwise “about the same, low confidence”. Never hair counts or Norwood stages for scalp photos. Every measurement states its confidence and “Trends, not a diagnosis.”
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local   # optional — everything works with no keys
+npm run dev                  # http://localhost:3000
+```
 
-## Learn More
+| Env var (server-side only) | Default | Notes |
+|---|---|---|
+| `GEMINI_API_KEY` | — | Reasoning + vision |
+| `GEMINI_MODEL` | `gemini-flash-latest` | Confirmed via `models.list` |
+| `GEMINI_FALLBACK_MODEL` | `gemini-flash-lite-latest` | Tried when the primary is overloaded or slow |
+| `SARVAM_API_KEY` | — | STT + TTS |
+| `SARVAM_STT_MODEL` | `saaras:v3` | `mode: codemix`; `saaras:v4` also works |
+| `SARVAM_TTS_MODEL` / `SARVAM_TTS_SPEAKER` | `bulbul:v3` / `rahul` | mp3, preprocessing on |
+| `THRIVEPAL_DISABLE_AI` | — | `1` forces every fallback (used by e2e) |
 
-To learn more about Next.js, take a look at the following resources:
+With any key missing the app still works end to end, and a subtle “Some AI features are limited” note appears.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test            # 79 unit tests: verdict rules R0–R12, week/supply, fallbacks (EN + Hinglish + Devanagari), quality checks, WAV, personas, seed
+npm run test:e2e    # Playwright (13): four sample journeys (1 tap, <10 s, zero AI requests), typed Day Zero + doubt with AI disabled,
+                    # capture routing + skips, red flags, six stop reasons, refill, discreet mode, time travel, nudges, delete everything
+npm run screens     # light + dark screenshots of every screen → docs/screens (needs a running server on :3100)
+```
 
-## Deploy on Vercel
+## Design
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`Thrivapal_DESIGN.md` overrides PRD §13. The look is paper and ink: warm paper with a faint grain, hairline rules, Instrument Serif for things he should *feel*, Geist for things he should *do*, JetBrains Mono for things he should *check*. Primitives (`components/primitives`): `Sheet`, `Diptych`, `InkLine` (voice — a hairline that becomes a live ink trace; no orb), `Almanac` (ruler of weeks; no progress bars), `VerdictMark` (word + drawn circle / dotted underline / margin bracket — never colour alone), `ContactSheet` frames with wipe compare, `GuideFrame`, `LabelCard`, `MonoLabel`, `SerifQuote`, `InkButton`, `TextChip`, `MarginNote`, `ThenNowMark`. Screenshots: `docs/screens/`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## AI tools used
+
+- **Coding agent:** Claude Code (Claude Opus 5.5) built the app from the PRD and design spec.
+- **Google Gemini** (`@google/genai`): label reading, photo comparison, shed-hair estimate, close-ups, baseline markers, doubt classification, answer wording. Structured JSON output from Zod schemas, re-validated with Zod, one corrective retry, then fallback.
+- **Sarvam AI**: speech-to-text (`saaras`, codemix, Hinglish) and text-to-speech (`bulbul`). Endpoints and field names taken from docs.sarvam.ai API reference.
+- **MediaPipe Tasks Vision** (in-browser): face landmarker for head pose/distance/alignment, multiclass selfie segmenter for hair vs scalp.
+
+## Decisions made where the spec was ambiguous (calmer, simpler, more honest)
+
+1. **Voice replies default off.** PRD §7.5 says auto read-aloud; DESIGN §5 (which wins) says “no sound by default”. A `▶ LISTEN` control is on every answer; turning on *Voice replies* in Settings makes answers read themselves.
+2. **Settings live in `localStorage`** (theme, discreet, language, demo offset), not the Dexie `settings` table, so theme and discreet mode apply before first paint. *Delete everything* clears both.
+3. **Sample audio**: the Sarvam account had no credits at build time, so the fictional personas’ day-one notes and read-aloud answers were generated offline with system voices and are labelled “sample voice”. Sample answers are fully precomputed; their verdicts still come from the rule engine (unit-tested against PRD §12).
+4. **Gemini model**: `gemini-flash-latest` was timing out under load while building, so the deployment sets `GEMINI_MODEL=gemini-3.5-flash` (≈ 3 s) with `gemini-flash-lite-latest` as fallback. The code default stays `gemini-flash-latest`.
+5. **R10 “worth it”** needs to know whether things improved. For products without photos it asks one question (“Compared with your day one…”) and, for the energy card, offers clearly labelled demo health data.
+6. **R9 side effects** ask “Is any of this happening?” using the card’s `seeDoctorIf` list, so the rule can be applied honestly.
+7. **Pack size** defaults to the card’s first pack option (one fewer question). Dose is asked only when the card has two options.
+8. **“Use a saved photo”** is offered for pack, bottle, drain and close-up shots, never for aligned scalp/beard photos, where the shutter only enables after light, steadiness and angle checks pass.
+9. **Switching brand** is detected from the free-text “Something else” stop reason rather than adding a seventh option.
+10. **Live partial transcripts** appear only with the browser’s speech recognition. With Sarvam the line shows “listening…” and then the final, editable transcript (allowed by PRD §10.9).
+11. **Doctor summary “Share”** uses the Web Share API. Since data is on-device only, the fallback tells you to use *Download PDF* for a doctor.
+12. **Framer Motion was replaced with CSS animations** (same ink-draw, stamp and sheet-reveal motions) to keep mobile Lighthouse ≥ 90.
+
+## Limitations
+
+- **Sarvam:** the provided key returns *402 / no credits*. The proxies are implemented against the documented API and fail gracefully (browser speech recognition and `speechSynthesis` take over), but Hinglish transcription and Sarvam voice could not be verified live. Add credits and they switch on with no code change.
+- **Web Speech fallback** varies: Chrome sends audio to Google, Safari iOS support is partial, and Firefox has none (typing always works).
+- **Photo analysis** is a trend signal, not validated against dermatologist assessment (PRD §19). MediaPipe models load from Google’s CDN on camera screens only.
+- **Health data** is simulated (web apps can’t read Health Connect / HealthKit).
+- **Lighthouse (mobile, local production build):** accessibility 100 and best practices 100 everywhere; performance 92–96 on landing, journey, answer, doctor summary, decide, start, privacy and about. `/insights` scores ≈ 87 because its report is computed client-side and charts are heavy.
+- Rate limiting is in-memory per serverless instance (fine for a demo, not for abuse at scale).
+- No real auth, ordering, payments or Man Matters integration — all simulated and labelled.
+
+## Deployment
+
+Vercel (Next.js 16, Node runtime). Keys are set as Vercel environment variables and read only in route handlers; a search of the build output finds no key material.

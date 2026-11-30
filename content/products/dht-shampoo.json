@@ -1,0 +1,38 @@
+{
+  "id": "dht-shampoo",
+  "name": "DHT-blocker anti-hair-fall shampoo",
+  "shortName": "Anti-hair-fall shampoo",
+  "brandLine": "Man Matters · hair support",
+  "category": "hair",
+  "isRx": false,
+  "courseWeeks": 12,
+  "judgeAtWeek": 12,
+  "packOptions": [{ "label": "200 ml · about 2 months", "days": 60 }],
+  "captureType": ["none"],
+  "photoViews": [],
+  "dimensions": ["shedding", "dryness", "confidence_social"],
+  "phases": [
+    { "fromWeek": 0, "toWeek": 4, "name": "starting", "whatsNormal": "A shampoo is in contact with the scalp briefly. Expect little visible change." },
+    { "fromWeek": 4, "toWeek": 12, "name": "settling", "whatsNormal": "Some people feel less breakage. It is supportive, not a treatment on its own." },
+    { "fromWeek": 12, "toWeek": 16, "name": "judge results", "whatsNormal": "A fair time to decide whether it's worth continuing." }
+  ],
+  "expectations": {
+    "early": "This is supportive care alongside a treatment, not a treatment on its own.",
+    "whenChangeShows": "Any change in breakage usually shows by week 12.",
+    "whatWorkingMeans": "Working means less breakage and a scalp that feels comfortable."
+  },
+  "signalsOfWorking": ["Less breakage when washing"],
+  "commonEffects": [
+    { "key": "dryness", "label": "Dryness on thin hair", "tips": ["Use a light conditioner on the lengths only.", "Wash every other day instead of daily.", "Rinse with lukewarm, not hot, water."], "seeDoctorIf": ["Scalp cracks or bleeds"] }
+  ],
+  "redFlags": ["Severe rash or swelling"],
+  "rumours": [
+    { "key": "shampoo_enough", "claim": "A DHT shampoo alone is enough", "answer": "Shampoos sit on the scalp for minutes. They are supportive; for pattern hair loss a doctor-prescribed treatment does most of the work." }
+  ],
+  "storage": ["Store below 30°C."],
+  "essentials": "If money is tight, any gentle shampoo is fine. The prescribed treatment matters more.",
+  "nudges": [{ "week": 12, "text": "Week 12 — a fair moment to decide if this is worth it." }],
+  "evidenceNote": "Supportive, not a treatment on its own.",
+  "sources": [{ "title": "DermNet — Male pattern hair loss", "url": "https://dermnetnz.org/topics/male-pattern-hair-loss" }],
+  "sourceStatus": "to_verify"
+}

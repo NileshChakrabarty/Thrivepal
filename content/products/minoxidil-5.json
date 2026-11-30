@@ -1,0 +1,54 @@
+{
+  "id": "minoxidil-5",
+  "name": "Minoxidil 5% topical solution (alcohol-free)",
+  "shortName": "Minoxidil 5%",
+  "brandLine": "Man Matters · hair",
+  "category": "hair",
+  "isRx": true,
+  "courseWeeks": 24,
+  "judgeAtWeek": 16,
+  "packOptions": [{ "label": "60 ml · about 1 month", "days": 30 }, { "label": "3 × 60 ml · about 3 months", "days": 90 }],
+  "doseOptions": ["once", "twice"],
+  "captureType": ["scalp"],
+  "photoViews": ["hairline", "left_temple", "crown"],
+  "dimensions": ["temples", "crown", "hairline", "shedding", "confidence_social"],
+  "phases": [
+    { "fromWeek": 0, "toWeek": 2, "name": "starting", "whatsNormal": "Nothing visible yet. The routine matters more than the mirror." },
+    { "fromWeek": 2, "toWeek": 8, "name": "shedding window", "whatsNormal": "Extra shedding is commonly reported now. It is often a sign follicles are cycling." },
+    { "fromWeek": 8, "toWeek": 16, "name": "settling", "whatsNormal": "Shedding usually eases. Change is slow and hard to see day to day." },
+    { "fromWeek": 16, "toWeek": 24, "name": "visible change", "whatsNormal": "Many people first notice a difference here, if it is going to work for them." },
+    { "fromWeek": 24, "toWeek": 30, "name": "maintenance", "whatsNormal": "Results depend on continued use. Stopping usually reverses gains within months." }
+  ],
+  "expectations": {
+    "early": "Weeks 2–8 can bring more hair fall than before. That is common and usually passes.",
+    "whenChangeShows": "If it works for you, change usually becomes visible between weeks 16 and 24.",
+    "whatWorkingMeans": "Working means less shedding, then less visible scalp than your day one — not a new hairline."
+  },
+  "signalsOfWorking": ["Shedding settles after week 8", "Less visible scalp at temples or crown versus day one", "Fine new hairs along the hairline"],
+  "commonEffects": [
+    { "key": "shedding", "label": "More hair fall", "normalWindow": [2, 8], "tips": ["Keep applying as prescribed — stopping now restarts the clock.", "Count hairs on a plain surface once a week, not every day."], "seeDoctorIf": ["Patches of hair coming out in clumps", "Shedding still rising after week 10"] },
+    { "key": "sticky", "label": "Sticky or greasy hair", "tips": ["Apply at night on a dry scalp.", "Let it dry fully before sleeping or styling — about 20–30 minutes.", "Use only the recommended amount; more is not better.", "If it persists, ask a doctor whether a foam formulation suits you."], "seeDoctorIf": ["Rash or swelling on the scalp"] },
+    { "key": "itch", "label": "Itch, dryness or flaking", "tips": ["Apply to a dry scalp, not a freshly washed wet one.", "A gentle, fragrance-free shampoo can help.", "Do not scratch flakes off; let them wash out."], "seeDoctorIf": ["Redness that spreads or blisters", "Itch that keeps you up at night"] },
+    { "key": "facial_hair", "label": "Unwanted facial hair", "tips": ["Keep the solution away from your face and pillow.", "Wash your hands after applying.", "This usually fades after stopping, but ask a doctor if it bothers you."], "seeDoctorIf": ["It is spreading or bothering you a lot"] }
+  ],
+  "redFlags": ["Chest pain", "Fast or irregular heartbeat", "Dizziness or fainting", "Sudden swelling of face, hands or feet", "Severe rash"],
+  "rumours": [
+    { "key": "alcohol_free", "claim": "Alcohol-free minoxidil penetrates less than alcohol-based", "answer": "Small studies in Indian men comparing alcohol-free and alcohol-based 5% minoxidil found similar improvement, with fewer side effects for alcohol-free. The evidence is limited, but there is no good evidence that alcohol-free works worse.", "switchingCost": "Switching formula can restart irritation or the shedding phase. Talk to a doctor before you switch." },
+    { "key": "yellow_bottle", "claim": "A yellow bottle means it has gone bad", "answer": "Minoxidil solutions can vary in tint from batch to batch. Check the expiry and how it is stored — cool, away from sunlight, cap closed. If colour, smell or texture changed suddenly, stop using that bottle and report the batch.", "switchingCost": "A different brand of the same drug starts the same timeline again." },
+    { "key": "forever", "claim": "Once you start, you can never stop", "answer": "Minoxidil works while you use it. If you stop, gains usually fade over a few months and you return to where your hair would have been. That is a choice, not a trap — a doctor can help you plan it." },
+    { "key": "same_drug_brand", "claim": "Another brand works faster", "answer": "Most brands use the same drug, minoxidil, at the same strength. The timeline is set by how hair grows, not by the label.", "switchingCost": "Switching to another brand of the same drug often means starting the shedding window again." }
+  ],
+  "storage": ["Store below 30°C, away from direct sunlight.", "Keep the cap tightly closed.", "Do not use after the expiry date."],
+  "essentials": "If money is tight, the prescribed topical matters most for pattern hair loss. Supplements are optional — ask a doctor what you can safely drop.",
+  "smallerPack": "A single 60 ml bottle instead of the 3-month pack (simulated).",
+  "nudges": [
+    { "week": 4, "text": "Week 4 — a good moment for a quick check, if you want one." },
+    { "week": 10, "text": "Week 10 — a good moment to look at then & now." },
+    { "week": 16, "text": "Week 16 — a fair time to look back at your day one." }
+  ],
+  "sources": [
+    { "title": "MedlinePlus — Minoxidil Topical", "url": "https://medlineplus.gov/druginfo/meds/a689003.html" },
+    { "title": "DermNet — Male pattern hair loss", "url": "https://dermnetnz.org/topics/male-pattern-hair-loss" }
+  ],
+  "sourceStatus": "to_verify"
+}

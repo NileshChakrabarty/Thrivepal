@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+/* ───────── Paper & ink — DESIGN.md §3 ───────── */
+:root,
+[data-theme='day'] {
+  --paper: #f4efe6;
+  --sheet: #fbf8f2;
+  --sheet-aged: #efe7d8;
+  --ink: #1b1a17;
+  --ink-soft: #5e5a52;
+  --rule: #ddd4c4;
+  --rule-strong: #c9bea9;
+  --kohl: #1e3a4c;
+  --saffron: #c9822b;
+  --saffron-ink: #8f5a17; /* saffron for small text, AA on paper */
+  --moss: #3f6b4e;
+  --ochre: #a47a1e;
+  --ochre-ink: #7d5c12;
+  --indigo-ink: #2c3f73;
+  --alert: #a23b2a;
+  --desk: #e8e1d3;
+  --grain-opacity: 0.03;
+  color-scheme: light;
+}
+
+[data-theme='night'] {
+  --paper: #121211;
+  --sheet: #1a1917;
+  --sheet-aged: #22201c;
+  --ink: #ede7da;
+  --ink-soft: #a39c8e;
+  --rule: #34312b;
+  --rule-strong: #4a463d;
+  --kohl: #8fb3c9;
+  --saffron: #e0a35a;
+  --saffron-ink: #e0a35a;
+  --moss: #8dbb98;
+  --ochre: #d6ae55;
+  --ochre-ink: #d6ae55;
+  --indigo-ink: #a9b8e8;
+  --alert: #e48a77;
+  --desk: #0b0b0a;
+  --grain-opacity: 0.015;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    --paper: #121211;
+    --sheet: #1a1917;
+    --sheet-aged: #22201c;
+    --ink: #ede7da;
+    --ink-soft: #a39c8e;
+    --rule: #34312b;
+    --rule-strong: #4a463d;
+    --kohl: #8fb3c9;
+    --saffron: #e0a35a;
+    --saffron-ink: #e0a35a;
+    --moss: #8dbb98;
+    --ochre: #d6ae55;
+    --ochre-ink: #d6ae55;
+    --indigo-ink: #a9b8e8;
+    --alert: #e48a77;
+    --desk: #0b0b0a;
+    --grain-opacity: 0.015;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  /* Remove Tailwind's default palette so slate greys can't sneak in (DESIGN §11). */
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-sheet-aged: var(--sheet-aged);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-kohl: var(--kohl);
+  --color-saffron: var(--saffron);
+  --color-saffron-ink: var(--saffron-ink);
+  --color-moss: var(--moss);
+  --color-ochre: var(--ochre);
+  --color-ochre-ink: var(--ochre-ink);
+  --color-indigo-ink: var(--indigo-ink);
+  --color-alert: var(--alert);
+  --color-desk: var(--desk);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-serif: var(--font-instrument), 'Newsreader', Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-sheet: 14px;
+  --ease-ink: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Paper grain — never affects contrast (pointer-events none, tiny opacity). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background-image: url('/textures/grain.png');
+  background-size: 96px 96px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+}
+[data-theme='night'] body::before {
+  mix-blend-mode: screen;
+}
+
+:lang(hi) body,
+.deva {
+  font-family: var(--font-mukta), var(--font-sans);
+}
+:lang(hi) .font-serif,
+.deva .font-serif {
+  font-family: var(--font-tiro), var(--font-serif);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--kohl) 22%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--kohl);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ───────── Typographic utilities ───────── */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+@utility data-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-display {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.01em;
+}
+@utility text-h1 {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.005em;
+}
+@utility text-h2 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 28px;
+}
+@utility text-small {
+  font-size: 13px;
+  line-height: 18px;
+}
+@utility hairline {
+  border-color: var(--rule);
+}
+
+/* Discreet mode: photos are covered until tapped (handled in ContactSheet), condition words hidden. */
+[data-discreet='on'] .discreet-hide {
+  display: none !important;
+}
+html:not([data-discreet='on']) .discreet-only {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ───────── Print (doctor summary) — DESIGN §6.10 ───────── */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 16mm 18mm;
+  }
+  :root,
+  [data-theme] {
+    --paper: #fff;
+    --sheet: #fff;
+    --sheet-aged: #fff;
+    --ink: #000;
+    --ink-soft: #333;
+    --rule: #bbb;
+    --kohl: #000;
+    --moss: #000;
+    --ochre: #000;
+    --indigo-ink: #000;
+    color-scheme: light;
+  }
+  body::before {
+    display: none;
+  }
+  body {
+    font-size: 11pt;
+    line-height: 1.4;
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-plain {
+    border: 0 !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

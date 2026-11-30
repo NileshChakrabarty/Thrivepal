@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openExample, v } from './helpers';
-import { signUp } from './helpers';
+import { exampleHome, openExample, signUp, v } from './helpers';
 
 const EXAMPLES = [
   { id: 'kabir', verdict: 'on_track', rule: 'R3', headline: 'This is normal for week 5.', banner: 'Kabir, 21' },
@@ -39,7 +38,7 @@ for (const p of EXAMPLES) {
 test('Kabir is two taps from first open: See an example → See answer', async ({ page }) => {
   await page.goto('/');
   await v(page, 'see-example').click();
-  await v(page, 'submit-text').click();
+  await v(page, 'story-skip-answer').click();
   await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R3_/);
 });
 
@@ -91,7 +90,7 @@ test('desktop is a full-width website: setup card, no phone frame, no margin not
   await expect(page.getByText('Sample journeys')).toHaveCount(0);
   await expect(page.locator('aside')).toHaveCount(0);
   // Home is two columns on desktop: "Where you are" beside "How's it going?"
-  await v(page, 'see-example').click();
+  await exampleHome(page);
   const [left, right] = await Promise.all([v(page, 'where-you-are').boundingBox(), v(page, 'home').boundingBox()]);
   expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);
   await page.close();

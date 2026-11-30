@@ -1,7 +1,7 @@
 // Phase 4 — main flows under Fast 4G, Slow 3G and 4× CPU slowdown (Chromium DevTools protocol).
 // Run against production: QA_URL=https://thrivepal.vercel.app
 import { writeFileSync } from 'node:fs';
-import { test, expect, v, tap } from './qa';
+import { test, expect, v, tap, openExampleHome } from './qa';
 
 const PROFILES = {
   'Fast 4G': { latency: 150, downloadThroughput: (9 * 1024 * 1024) / 8, uploadThroughput: (1.5 * 1024 * 1024) / 8, cpu: 1 },
@@ -24,7 +24,7 @@ for (const [name, p] of Object.entries(PROFILES)) {
     await v(page, 'product-tiles').waitFor({ timeout: 90_000 });
     r['first screen usable (ms)'] = Date.now() - t;
     t = Date.now();
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     await v(page, 'home').waitFor({ timeout: 60_000 });
     r['See an example → Home (ms)'] = Date.now() - t;
     t = Date.now();

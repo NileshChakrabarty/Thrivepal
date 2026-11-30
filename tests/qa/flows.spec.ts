@@ -1,5 +1,5 @@
 // Phase 2 — functional end-to-end (AI disabled → deterministic answers).
-import { test, expect, v, tap, setup, ask, dbCounts, finishFollowUps, typeLikeAPerson, PRODUCTS, primaryCount, startRecording } from './qa';
+import { test, expect, v, tap, setup, ask, dbCounts, finishFollowUps, typeLikeAPerson, PRODUCTS, primaryCount, startRecording, openExampleHome, signUpQA, tapUntil } from './qa';
 
 const FIX = 'tests/qa/fixtures';
 const NAMES: Record<string, string> = { 'minoxidil-5': 'Minoxidil 5%', 'beard-minoxidil': 'Beard', 't-booster': 'Energy', 'keto-shampoo': 'shampoo' };
@@ -33,6 +33,7 @@ test.describe('F1 setup for every category', () => {
     }
   });
   test('F1 voice with no speech service: falls back to typing with a calm note', async ({ page }) => {
+    await signUpQA(page);
     await page.goto('/');
     await tap(v(page, 'pick-minoxidil-5'));
     await tap(v(page, 'start-week'));
@@ -55,6 +56,7 @@ test.describe('F6 week and supply from start dates', () => {
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   for (const [label, daysAgo, week] of [['today', 0, 'Week 0'], ['13 weeks ago', 91, 'Week 13']] as const) {
     test(`F6 pick a date: ${label} → ${week}, supply shown`, async ({ page }) => {
+      await signUpQA(page);
       await page.goto('/');
       await tap(v(page, 'pick-t-booster'));
       await tap(v(page, 'start-date'));
@@ -69,6 +71,7 @@ test.describe('F6 week and supply from start dates', () => {
     });
   }
   test('F6 pick a date: a future date is rejected', async ({ page }) => {
+    await signUpQA(page);
     await page.goto('/');
     await tap(v(page, 'pick-t-booster'));
     await tap(v(page, 'start-date'));
@@ -164,7 +167,7 @@ test.describe('F3 examples', () => {
   ];
   test('F3 banner, answer and rule for all four; Try another cycles back; zero AI calls @xb', async ({ page, log }) => {
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     for (let i = 0; i < 5; i++) {
       const ex = EX[i % 4];
       await expect(v(page, 'example-banner')).toContainText(`Example: ${ex.name}`);
@@ -183,11 +186,11 @@ test.describe('F3 examples', () => {
   });
   test('F3 Exit clears all example data and returns to setup @xb', async ({ page }) => {
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
     await tap(v(page, 'exit-example'));
-    await v(page, 'product-tiles').waitFor();
+    await v(page, 'welcome').waitFor();
     const counts = await dbCounts(page);
     const sampleLeft = await page.evaluate(() => new Promise<number>((res) => {
       const rq = indexedDB.open('thrivepal');
@@ -200,11 +203,11 @@ test.describe('F3 examples', () => {
   });
   test('F3 after Exit, your own setup shows none of the example’s answers or photos', async ({ page }) => {
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
     await tap(v(page, 'exit-example'));
-    await v(page, 'product-tiles').waitFor();
+    await v(page, 'welcome').waitFor();
     await setup(page, 't-booster');
     await page.goto('/answers');
     await v(page, 'past-answers').waitFor();
@@ -219,7 +222,7 @@ test.describe('F3 examples', () => {
 test.describe('F4 answer screen', () => {
   test('F4 headline, Before/Now, Why ≤ 2 sentences, one primary, Ask something else, Not medical advice @xb', async ({ page }) => {
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
     await expect(v(page, 'headline')).toBeVisible();
@@ -233,7 +236,7 @@ test.describe('F4 answer screen', () => {
   });
   test('F4 Listen plays the example audio', async ({ page }) => {
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
     const audio = page.waitForResponse((r) => /\/audio\/kabir-answer\.m4a/.test(r.url()));
@@ -264,7 +267,7 @@ test.describe('F4 answer screen', () => {
 test.describe('F5 menu items', () => {
   test('F5 My photos shows the comparison slider (Rohan)', async ({ page }) => {
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     for (let i = 0; i < 2; i++) { const b = await v(page, 'example-banner').innerText(); await tap(v(page, 'try-another')); await expect(v(page, 'example-banner')).not.toHaveText(b); }
     await tap(v(page, 'menu-button'));
     await tap(v(page, 'menu-photos'));
@@ -310,7 +313,7 @@ test.describe('F5 menu items', () => {
   test('F5 Settings: language, read aloud, discreet mode persist across reload', async ({ page }) => {
     await setup(page, 'minoxidil-5', { photo: 'upload', uploadFile: `${FIX}/scalp.jpg` });
     await page.goto('/privacy');
-    await tap(page.getByRole('button', { name: 'English' }));
+    await tapUntil(page.getByRole('button', { name: 'English' }), 'aria-pressed', 'true');
     await tap(v(page, 'toggle-voice'));
     await tap(v(page, 'toggle-discreet'));
     await page.reload();
@@ -331,9 +334,10 @@ test.describe('F5 menu items', () => {
     await v(page, 'deleted').waitFor();
     await page.waitForURL('/');
     await v(page, 'product-tiles').waitFor();
-    const dbs = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
-    expect(dbs).not.toContain('thrivepal');
-    const ls = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tp-') && k !== 'tp-settings'));
+    // Signed in, the app reopens an empty database: check it holds nothing.
+    const left = await dbCounts(page);
+    expect(Object.entries(left).filter(([k, n]) => n > 0 && k !== 'insightEvents')).toEqual([]);
+    const ls = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tp-') && k !== 'tp-settings' && k !== 'tp-owner'));
     expect(ls).toEqual([]);
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('tp-settings') ?? '{}'));
     expect(s.activeJourneyId ?? null).toBeNull();
@@ -342,7 +346,7 @@ test.describe('F5 menu items', () => {
     await page.goto('/about');
     await expect(v(page, 'about')).toContainText(/112/);
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     for (let i = 0; i < 2; i++) { const b = await v(page, 'example-banner').innerText(); await tap(v(page, 'try-another')); await expect(v(page, 'example-banner')).not.toHaveText(b); }
     await tap(v(page, 'submit-text'));
     await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R7_/);

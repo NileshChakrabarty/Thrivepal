@@ -7,8 +7,7 @@ export const v = (page: Page, id: string) => page.locator(`[data-testid="${id}"]
 export async function openExample(page: Page, name: 'kabir' | 'arjun' | 'rohan' | 'dev') {
   const order = ['kabir', 'arjun', 'rohan', 'dev'];
   await page.goto('/');
-  await v(page, 'see-example').click();
-  await v(page, 'home').waitFor();
+  await exampleHome(page);
   for (let i = 0; i < order.indexOf(name); i++) {
     const before = await v(page, 'example-banner').innerText();
     await v(page, 'try-another').click();
@@ -48,4 +47,13 @@ export async function tapUntil(l: Locator, attr: string, value: string) {
     if ((await l.getAttribute(attr)) !== value) await l.click();
     await expect(l).toHaveAttribute(attr, value, { timeout: 500 });
   }).toPass({ timeout: 10_000 });
+}
+
+/** "See how it works" → the story → skip to the end → "Explore Kabir's app": Kabir's Home with the example bar. */
+export async function exampleHome(page: Page) {
+  await v(page, 'see-example').click();
+  await v(page, 'story').waitFor();
+  await v(page, 'story-skip').click();
+  await v(page, 'story-explore').click();
+  await v(page, 'home').waitFor();
 }

@@ -1,7 +1,7 @@
 // Phase 3 — AI, voice and fallbacks. Real-AI tests run against QA_AI_URL (keys set); failure simulations mock
 // our own API routes with page.route, so they exercise the app's fallbacks exactly as a provider outage would.
 import { chromium, type Browser } from '@playwright/test';
-import { test, expect, v, tap, setup, ask, finishFollowUps, startRecording, typeLikeAPerson } from './qa';
+import { test, expect, v, tap, setup, ask, finishFollowUps, startRecording, typeLikeAPerson, openExampleHome } from './qa';
 
 const AI = process.env.QA_AI_URL ?? 'http://localhost:3401';
 const FIX = `${process.cwd()}/tests/qa/fixtures`;
@@ -196,7 +196,7 @@ test.describe('AI failure simulation (routes mocked)', () => {
     const ai: string[] = [];
     page.on('request', (r) => { if (/\/api\/(ai|voice)\//.test(r.url())) ai.push(r.url()); });
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     for (let i = 0; i < 4; i++) {
       await tap(v(page, 'submit-text'));
       await v(page, 'answer-card').waitFor();
@@ -216,7 +216,7 @@ test.describe('Security', () => {
     const bodies: string[] = [];
     page.on('response', async (r) => { const t = r.headers()['content-type'] ?? ''; if (/javascript|json|html|text/.test(t)) bodies.push(await r.text().catch(() => '')); });
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
     for (const p of ['/about', '/privacy', '/insights', '/answers', '/photos']) { await page.goto(p); await page.waitForLoadState('networkidle'); }

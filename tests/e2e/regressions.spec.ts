@@ -1,6 +1,6 @@
 // Regression tests for the bugs fixed after the QA pass (QA_REPORT.md §7). AI disabled, like the rest of e2e.
 import { expect, test } from '@playwright/test';
-import { setupTyped, signUp, v } from './helpers';
+import { exampleHome, setupTyped, signUp, v } from './helpers';
 
 test.use({
   launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
@@ -105,8 +105,7 @@ test('QA-09 offline after loading: questions still open their answer, and you ca
 
 test('QA-09 offline example: See answer still shows the answer', async ({ page, context }) => {
   await page.goto('/');
-  await v(page, 'see-example').click();
-  await v(page, 'home').waitFor();
+  await exampleHome(page);
   await context.setOffline(true);
   await v(page, 'submit-text').click();
   await expect(v(page, 'headline')).toHaveText('This is normal for week 5.', { timeout: 15_000 });

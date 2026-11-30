@@ -53,11 +53,7 @@ export async function setup(
   opts: { when?: string; bother?: 'type' | 'chip' | 'skip' | 'voice'; photo?: 'skip' | 'upload' | 'take'; uploadFile?: string } = {},
 ) {
   let screens = 1;
-  // Own tracking needs an account (sign-up is its own screen; counted separately in the report).
-  const base = page.context() as unknown as { _options?: { baseURL?: string } };
-  const email = `e2e+qa${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
-  const r = await page.request.post('/api/auth/sign-up/email', { data: { name: 'QA Person', email, password: 'test-password-123' }, headers: { origin: base._options?.baseURL ?? '' } });
-  if (!r.ok()) throw new Error(`sign-up failed: ${r.status()}`);
+  await signUpQA(page);
   await page.goto('/');
   await tap(v(page, `pick-${product}`));
   screens++;
@@ -167,3 +163,28 @@ export async function finishFollowUps(page: Page, steps: string[] = []) {
 export const primaryCount = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[class*="min-h-[56px]"], [data-testid="record-seal"]')]
     .filter((e) => e.offsetParent !== null && !e.className.includes('bg-card') && !e.closest('[hidden]')).length);
+
+/** "See how it works" → story → skip → "Explore Kabir's app" (the story sits in front of the example now). */
+export async function openExampleHome(page: Page) {
+  await tap(v(page, 'see-example'));
+  await v(page, 'story').waitFor();
+  await tap(v(page, 'story-skip'));
+  await tap(v(page, 'story-explore'));
+  await v(page, 'home').waitFor();
+}
+
+/** A throwaway account for this test (e2e+…@example.com; removed by tests/e2e/teardown.ts). */
+export async function signUpQA(page: Page) {
+  const base = page.context() as unknown as { _options?: { baseURL?: string } };
+  const email = `e2e+qa${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
+  const r = await page.request.post('/api/auth/sign-up/email', { data: { name: 'QA Person', email, password: 'test-password-123' }, headers: { origin: base._options?.baseURL ?? '' } });
+  if (!r.ok()) throw new Error(`sign-up failed: ${r.status()}`);
+}
+
+/** Tap until the control shows the state (server-rendered controls ignore taps until hydrated). */
+export async function tapUntil(l: Locator, attr: string, value: string) {
+  await expect(async () => {
+    if ((await l.getAttribute(attr)) !== value) await l.click();
+    await expect(l).toHaveAttribute(attr, value, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+}

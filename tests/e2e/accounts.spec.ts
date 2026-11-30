@@ -1,6 +1,6 @@
 // Accounts: sign up, data saved to the server, sign in on another device, sign out, delete account.
 import { expect, test, type Page } from '@playwright/test';
-import { TEST_EMAIL_DOMAIN, TEST_EMAIL_PREFIX, tapUntil, v } from './helpers';
+import { TEST_EMAIL_DOMAIN, TEST_EMAIL_PREFIX, exampleHome, tapUntil, v } from './helpers';
 
 const newEmail = () => `${TEST_EMAIL_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}${TEST_EMAIL_DOMAIN}`;
 const PASSWORD = 'test-password-123';
@@ -30,7 +30,7 @@ test('signed out: Welcome with one primary action; examples need no account', as
   await page.goto('/');
   await expect(v(page, 'welcome')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Know if your treatment is working.');
-  await v(page, 'see-example').click();
+  await exampleHome(page);
   await expect(v(page, 'example-banner')).toContainText('Kabir');
   await page.goto('/account');
   await expect(v(page, 'account-signed-out')).toBeVisible();

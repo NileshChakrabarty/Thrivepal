@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { test, expect, v, tap, setup, ask } from './qa';
+import { test, expect, v, tap, setup, ask, openExampleHome } from './qa';
 import { everyScreen } from './screens';
 
 const OUT = 'qa-results';
@@ -212,7 +212,7 @@ test.describe('Perceived performance', () => {
       }).observe(document, { subtree: true, childList: true });
     });
     await page.goto('/');
-    await tap(v(page, 'see-example'));
+    await openExampleHome(page);
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
     const example = await page.evaluate(() => (window as unknown as { __think: { on: number; off: number }[] }).__think.map((t) => Math.round((t.off || performance.now()) - t.on)));
@@ -255,7 +255,7 @@ test.describe('Perceived performance', () => {
     const out: Record<string, unknown> = {};
     await page.goto('/'); await v(page, 'product-tiles').waitFor(); await page.waitForLoadState('networkidle');
     out.setup = await read();
-    await tap(v(page, 'see-example')); await v(page, 'home').waitFor(); await page.waitForLoadState('networkidle');
+    await openExampleHome(page); await v(page, 'home').waitFor(); await page.waitForLoadState('networkidle');
     out.home = await read();
     await tap(v(page, 'submit-text')); await v(page, 'answer-card').waitFor(); await page.waitForLoadState('networkidle');
     out.answer = await read();

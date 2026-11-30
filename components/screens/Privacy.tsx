@@ -1,8 +1,10 @@
 'use client';
-// Settings & privacy. Plain rows; everything stays on this device.
+// Settings & privacy. Plain rows. Signed in: records sync to your account; examples stay on this device.
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, deleteEverything } from '@/lib/db';
+import { deleteAllData } from '@/lib/sync/client';
+import { useSession } from '@/lib/auth-client';
 import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/settings';
 import { useActiveJourney } from '@/lib/journey';
 import { InkButton, MonoLabel, TextChip, Toggle } from '@/components/primitives/base';
@@ -15,6 +17,8 @@ export function Privacy() {
     const [journeys, doubts, answers, photos, shed, blobs] = await Promise.all([d.journeys.count(), d.doubts.count(), d.answers.count(), d.photos.count(), d.shedCounts.count(), d.blobs.count()]);
     return { journeys, doubts, answers, photos, shed, blobs };
   }, []);
+  const { data: session } = useSession();
+  const signedIn = !!session;
   const [confirm, setConfirm] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
@@ -29,18 +33,18 @@ export function Privacy() {
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 pt-4 md:pt-8" data-testid="privacy">
       <header>
         <h1 className="text-h1">Settings &amp; privacy</h1>
-        <p className="mt-2 text-ink-soft">Everything you add stays on this device.</p>
+        <p className="mt-2 text-ink-soft">{signedIn ? 'What you add is saved to your account, privately.' : 'Examples stay on this device.'}</p>
       </header>
 
-      <section aria-label="On this device" className="rounded-[28px] border-2 border-ink bg-mint p-5 text-on-color md:p-7">
-        <MonoLabel as="h2" className="mb-2 !text-on-color">On this device</MonoLabel>
+      <section aria-label={signedIn ? 'In your account' : 'On this device'} className="rounded-[28px] border-2 border-ink bg-mint p-5 text-on-color md:p-7">
+        <MonoLabel as="h2" className="mb-2 !text-on-color">{signedIn ? 'In your account' : 'On this device'}</MonoLabel>
         <ul className="flex flex-col gap-1 text-[16px] font-medium leading-6" data-testid="stored-list">
           <li>— your product and start date</li>
           <li>— what you said ({(counts?.doubts ?? 0) + (counts?.journeys ?? 0)} time{(counts?.doubts ?? 0) + (counts?.journeys ?? 0) === 1 ? '' : 's'})</li>
           <li>— photos and voice notes ({counts?.blobs ?? 0})</li>
           <li>— answers ({counts?.answers ?? 0}) and hair counts ({counts?.shed ?? 0})</li>
         </ul>
-        <p className="mt-3 text-[15px]">When you ask, your words or photo go to our AI providers (Google, Groq, OpenRouter, Sarvam) and straight back. Nothing is kept. No account, no tracking.</p>
+        <p className="mt-3 text-[15px]">{signedIn ? 'Stored in our database and private file store; photos are only shown to you, after you sign in. ' : ''}When you ask, your words or photo go to our AI providers (Google, Groq, OpenRouter, Sarvam) and straight back; they don’t keep them. No ads, no tracking.</p>
       </section>
 
       <section aria-label="Settings" className="rounded-[28px] border-2 border-line bg-card px-5 md:px-7">
@@ -67,16 +71,16 @@ export function Privacy() {
 
       <section aria-label="Delete everything">
         {deleted ? (
-          <p className="text-[20px] font-bold" role="status" data-testid="deleted">Everything is deleted from this device.</p>
+          <p className="text-[20px] font-bold" role="status" data-testid="deleted">{signedIn ? 'Everything is deleted from your account and this device.' : 'Everything is deleted from this device.'}</p>
         ) : !confirm ? (
           <button type="button" onClick={() => setConfirm(true)} className="tp-press min-h-12 rounded-full border-2 border-alert px-6 font-bold text-alert" data-testid="delete-everything">
             Delete everything
           </button>
         ) : (
           <div role="alertdialog" aria-label="Confirm delete" className="rounded-[28px] border-2 border-alert bg-alert-soft p-5 text-on-color">
-            <p className="text-[16px]">Delete your product, words, voice notes, photos and answers from this device? You can’t undo this.</p>
+            <p className="text-[16px]">Delete your product, words, voice notes, photos and answers{signedIn ? ' from your account and this device' : ' from this device'}? You can’t undo this.</p>
             <div className="mt-3 flex gap-5">
-              <button type="button" className="tp-press min-h-12 rounded-full border-2 border-ink bg-alert px-6 font-bold text-white" data-testid="confirm-delete" onClick={async () => { await deleteEverything(); resetSettingsCache(); setDeleted(true); setConfirm(false); setTimeout(() => window.location.assign('/'), 1400); }}>Yes, delete</button>
+              <button type="button" className="tp-press min-h-12 rounded-full border-2 border-ink bg-alert px-6 font-bold text-white" data-testid="confirm-delete" onClick={async () => { if (signedIn) await deleteAllData(); else await deleteEverything(); resetSettingsCache(); setDeleted(true); setConfirm(false); setTimeout(() => window.location.assign('/'), 1400); }}>Yes, delete</button>
               <button type="button" className="min-h-11 text-[15px] text-ink-soft" onClick={() => setConfirm(false)}>Keep it</button>
             </div>
           </div>

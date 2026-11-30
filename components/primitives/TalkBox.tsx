@@ -160,7 +160,7 @@ export function TalkBox({
     <div className="flex flex-col gap-5" data-testid={testId}>
       {phase === 'consent' ? (
         <div className="rounded-[24px] border-2 border-ink bg-sky p-5 text-on-color" role="dialog" aria-label="Microphone permission">
-          <p className="text-[16px] font-medium">Your voice is recorded only while you talk, and stays on this device.</p>
+          <p className="text-[16px] font-medium">Your voice is recorded only while you talk, and saved privately to your account.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" className="tp-press min-h-12 rounded-full border-2 border-ink bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentMic: true }); setPhase('idle'); start(true); }} data-testid="mic-allow">
               Allow microphone

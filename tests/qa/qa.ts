@@ -53,6 +53,11 @@ export async function setup(
   opts: { when?: string; bother?: 'type' | 'chip' | 'skip' | 'voice'; photo?: 'skip' | 'upload' | 'take'; uploadFile?: string } = {},
 ) {
   let screens = 1;
+  // Own tracking needs an account (sign-up is its own screen; counted separately in the report).
+  const base = page.context() as unknown as { _options?: { baseURL?: string } };
+  const email = `e2e+qa${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
+  const r = await page.request.post('/api/auth/sign-up/email', { data: { name: 'QA Person', email, password: 'test-password-123' }, headers: { origin: base._options?.baseURL ?? '' } });
+  if (!r.ok()) throw new Error(`sign-up failed: ${r.status()}`);
   await page.goto('/');
   await tap(v(page, `pick-${product}`));
   screens++;

@@ -1,4 +1,5 @@
-// IndexedDB via Dexie — everything stays on this device (PRD §8, §11).
+// IndexedDB via Dexie — the device cache. For signed-in users every change is also queued for the server
+// (lib/sync): hooks below catch all writes; examples never leave the device.
 import Dexie, { type Table } from 'dexie';
 import type {
   Answer,
@@ -11,6 +12,8 @@ import type {
   QuitEvent,
   ShedCount,
 } from './types';
+import { SYNCED } from './sync/protocol';
+import { queueBlob, queueRow } from './sync/outbox';
 
 export class ThrivepalDB extends Dexie {
   journeys!: Table<Journey, string>;
@@ -38,6 +41,13 @@ export class ThrivepalDB extends Dexie {
       settings: 'key',
       insightEvents: 'id, kind',
     });
+    for (const name of SYNCED) {
+      const t = this.table(name);
+      t.hook('creating', (pk, obj) => { queueRow(name, String(pk ?? (obj as { id: string }).id), obj); });
+      t.hook('updating', (_mods, pk, obj) => { queueRow(name, String(pk), obj); });
+      t.hook('deleting', (pk, obj) => { queueRow(name, String(pk), obj); });
+    }
+    this.blobs.hook('creating', (pk, obj) => { queueBlob(String(pk ?? obj.id)); });
   }
 }
 
@@ -56,13 +66,21 @@ export async function putBlob(blob: Blob, id = uid('b_')): Promise<string> {
   return id;
 }
 
-export async function getBlobUrl(id?: string): Promise<string | undefined> {
+/** A photo or voice note: from this device, or (signed in, other device) downloaded once from your account. */
+export async function getBlob(id?: string): Promise<Blob | undefined> {
   if (!id) return undefined;
   const row = await db().blobs.get(id);
-  return row ? URL.createObjectURL(row.blob) : undefined;
+  if (row) return row.blob;
+  const { fetchMedia } = await import('./sync/client');
+  return fetchMedia(id);
 }
 
-/** Delete everything on this device (PRD §7.10). */
+export async function getBlobUrl(id?: string): Promise<string | undefined> {
+  const b = await getBlob(id);
+  return b ? URL.createObjectURL(b) : undefined;
+}
+
+/** Delete everything on this device (PRD §7.10). Server data is deleted separately (lib/sync/client). */
 export async function deleteEverything(): Promise<void> {
   const d = db();
   await d.delete();

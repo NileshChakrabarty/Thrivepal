@@ -31,7 +31,7 @@ export async function callAI<T>(
       signal: ctrl.signal,
     });
     if (!r.ok) {
-      // 429 = provider busy (free-tier token limit): fall back for this call only, try AI again next time.
+      // 429 = provider busy, 401 = not signed in: fall back for this call only, try AI again next time.
       if (r.status >= 500) markDegraded('llm');
       return { data: null, source: 'fallback' };
     }

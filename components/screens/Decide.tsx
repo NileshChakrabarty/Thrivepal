@@ -90,7 +90,7 @@ function Stop({ ctx }: { ctx: Ctx }) {
 
   if (stopped)
     return (
-      <Screen title="Okay. Take care." line="Your photos and notes stay on this device if you come back." testId="stopped">
+      <Screen title="Okay. Take care." line="Your photos and notes stay in your account if you come back." testId="stopped">
         <InkButton href="/">Done</InkButton>
       </Screen>
     );

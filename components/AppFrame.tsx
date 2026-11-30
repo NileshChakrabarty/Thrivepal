@@ -9,11 +9,13 @@ import { useAIStatus } from '@/lib/ai/status';
 
 const TopBar = dynamic(() => import('./ChromeLive').then((m) => m.TopBar), { ssr: false, loading: () => <div className="h-[72px]" /> });
 const ExampleBanner = dynamic(() => import('./ChromeLive').then((m) => m.ExampleBanner), { ssr: false });
+const SyncBoot = dynamic(() => import('./SyncBoot').then((m) => m.SyncBoot), { ssr: false });
 
 export function AppFrame({ children }: { children: ReactNode }) {
   useEffect(() => applyDocumentSettings(getSettings()), []);
   return (
     <div className="flex min-h-dvh flex-col">
+      <SyncBoot />
       <ExampleBanner />
       <TopBar />
       <main id="main" className="print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8">

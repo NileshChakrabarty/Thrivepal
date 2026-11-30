@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Next.js keeps the previous page mounted but hidden, so always target the visible element. */
 export const v = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:visible`).first();
@@ -16,8 +16,22 @@ export async function openExample(page: Page, name: 'kabir' | 'arjun' | 'rohan' 
   }
 }
 
-/** Own setup with typing only (no camera, no mic). */
+export const TEST_EMAIL_PREFIX = 'e2e+';
+export const TEST_EMAIL_DOMAIN = '@example.com';
+
+/** A fresh account for this test (deleted by tests/e2e/teardown.ts). The session cookie lands in the page's context. */
+export async function signUp(page: Page, name = 'Test Person') {
+  const base = (page.context() as unknown as { _options?: { baseURL?: string } })._options?.baseURL ?? 'http://localhost:3200';
+  const email = `${TEST_EMAIL_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}${TEST_EMAIL_DOMAIN}`;
+  const password = 'test-password-123';
+  const r = await page.request.post('/api/auth/sign-up/email', { data: { name, email, password }, headers: { origin: base } });
+  if (!r.ok()) throw new Error(`sign-up failed: ${r.status()} ${await r.text()}`);
+  return { email, password };
+}
+
+/** Own setup with typing only (no camera, no mic). Signs up first. */
 export async function setupTyped(page: Page, product = 'minoxidil-5') {
+  await signUp(page);
   await page.goto('/');
   await v(page, `pick-${product}`).click();
   await v(page, 'start-week').click();
@@ -25,4 +39,13 @@ export async function setupTyped(page: Page, product = 'minoxidil-5') {
   await v(page, 'submit-text').click();
   if (product === 'minoxidil-5' || product === 'beard-minoxidil') await v(page, 'skip-photos').click();
   await v(page, 'home').waitFor();
+}
+
+/** Tap a control until it shows the expected state. Pages are server-rendered, so a tap in the first few hundred
+ *  milliseconds can land before React has attached its handlers. */
+export async function tapUntil(l: Locator, attr: string, value: string) {
+  await expect(async () => {
+    if ((await l.getAttribute(attr)) !== value) await l.click();
+    await expect(l).toHaveAttribute(attr, value, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 }

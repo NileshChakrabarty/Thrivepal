@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, UserRound, X } from 'lucide-react';
+import { useSession } from '@/lib/auth-client';
 import { exitSample, startSample, useActiveJourney } from '@/lib/journey';
 import { getPersona, PERSONAS } from '@/content/personas';
 import { Wordmark } from './primitives/mark';
@@ -14,6 +15,7 @@ const MENU: { href: string; label: string; testId: string }[] = [
   { href: '/answers', label: 'Past answers', testId: 'menu-answers' },
   { href: '/decide?mode=refill', label: 'Refill', testId: 'menu-refill' },
   { href: '/decide?mode=stop', label: 'I want to stop', testId: 'menu-stop' },
+  { href: '/account', label: 'Your account', testId: 'menu-account' },
   { href: '/privacy', label: 'Settings & privacy', testId: 'menu-privacy' },
   { href: '/about', label: 'About', testId: 'menu-about' },
 ];
@@ -21,6 +23,7 @@ const MENU: { href: string; label: string; testId: string }[] = [
 export function TopBar() {
   const path = usePathname();
   const { journey, card, week, loading } = useActiveJourney();
+  const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => setOpen(false), [path]);
@@ -39,6 +42,14 @@ export function TopBar() {
       <Link href="/" className="-ml-1 flex min-h-11 items-center px-1" aria-label="thrivepal, home" data-testid="back-home">
         <Wordmark />
       </Link>
+      {!isPending && !session && !journey?.isSample && !['/sign-in', '/sign-up'].includes(path) && (
+        <Link href="/sign-in" className="tp-press inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-card px-5 text-[15px] font-bold text-ink" data-testid="top-sign-in">Sign in</Link>
+      )}
+      {!isPending && session && !loading && !journey && (
+        <Link href="/account" className="tp-press grid size-11 place-items-center rounded-full border-2 border-ink bg-card text-ink" aria-label="Your account" data-testid="top-account">
+          <UserRound size={22} strokeWidth={2} />
+        </Link>
+      )}
       {!loading && journey && card && cat && (
         <div className="flex min-w-0 items-center gap-2">
           <Link
@@ -64,7 +75,7 @@ export function TopBar() {
             </button>
             {open && (
               <nav className="tp-pop absolute right-0 top-14 z-40 w-[240px] overflow-hidden rounded-[24px] border-2 border-ink bg-card py-2 shadow-[var(--shadow-sticker)]" aria-label="Menu" data-testid="menu">
-                {MENU.map((m) => (
+                {MENU.filter((m) => m.testId !== 'menu-account' || !!session).map((m) => (
                   <Link key={m.href} href={m.href} className="flex min-h-12 items-center px-5 text-[16px] font-semibold text-ink hover:bg-cream" data-testid={m.testId}>
                     {m.label}
                   </Link>

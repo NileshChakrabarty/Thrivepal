@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setupTyped, v } from './helpers';
+import { setupTyped, tapUntil, v } from './helpers';
 
 test('own setup in 4 screens with typing only, then a typed Hinglish question — AI disabled', async ({ page }) => {
   await setupTyped(page);
@@ -95,12 +95,12 @@ test('menu, refill, discreet mode, time travel and delete everything', async ({ 
   await expect(v(page, 'reorder-done')).toContainText('Smaller pack');
 
   await page.goto('/privacy');
-  await v(page, 'toggle-discreet').click();
+  await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'true');
   await page.goto('/');
   await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Your treatment');
   await expect.poll(() => v(page, 'where-you-are').innerText()).not.toContain('Energy capsules');
   await page.goto('/privacy');
-  await v(page, 'toggle-discreet').click();
+  await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'false');
   await v(page, 'advance-4').click();
   await page.goto('/');
   await expect(v(page, 'home-title')).toContainText('Week 4');
@@ -110,7 +110,15 @@ test('menu, refill, discreet mode, time travel and delete everything', async ({ 
   await v(page, 'confirm-delete').click();
   await expect(v(page, 'deleted')).toBeVisible();
   await page.waitForURL('/');
-  const left = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
-  expect(left).not.toContain('thrivepal');
+  // Still signed in: the account stays, its data is gone — on the server and on this device.
   await expect(v(page, 'product-tiles')).toBeVisible();
+  const server = await (await page.request.get('/api/sync')).json();
+  expect(Object.values(server.records as Record<string, unknown[]>).flat()).toHaveLength(0);
+  const local = await page.evaluate(() => new Promise<number>((res) => {
+    const rq = indexedDB.open('thrivepal');
+    rq.onsuccess = () => { const db = rq.result; const names = ['journeys', 'answers', 'photos', 'quitEvents'].filter((n) => db.objectStoreNames.contains(n));
+      if (!names.length) return res(0); const tx = db.transaction(names); let total = 0, left = names.length;
+      for (const n of names) { const c = tx.objectStore(n).count(); c.onsuccess = () => { total += c.result; if (--left === 0) res(total); }; } };
+  }));
+  expect(local).toBe(0);
 });

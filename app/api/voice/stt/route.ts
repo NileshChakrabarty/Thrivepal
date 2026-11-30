@@ -1,6 +1,7 @@
 import { sarvamKey, sarvamSTT } from '@/lib/server/sarvam';
 import { groqSTT, groqSttKey } from '@/lib/server/whisper';
 import { rateLimit, tooLarge, tooMany, unavailable } from '@/lib/server/ratelimit';
+import { currentUser, unauthorized } from '@/lib/server/session';
 import { toSpeechLanguage } from '@/lib/voice/whisperParams';
 
 // Stateless proxy: audio is forwarded for transcription and never stored or logged.
@@ -9,6 +10,7 @@ const MAX_BYTES = 1_200_000; // ≈ 30 s of 16 kHz mono WAV
 
 export async function POST(req: Request) {
   if (!groqSttKey() && !sarvamKey()) return unavailable();
+  if (!(await currentUser(req))) return unauthorized();
   if (!rateLimit(req)) return tooMany();
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES + 10_000) return tooLarge();
   const fd = await req.formData().catch(() => null);

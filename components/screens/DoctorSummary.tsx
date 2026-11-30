@@ -55,7 +55,7 @@ export function DoctorSummary({ id }: { id: string }) {
 
   const data = fromDb ?? fallback;
   if (data === undefined) return <div className="flex-1" aria-busy="true" />;
-  if (data === null) return <p className="pt-6 text-ink-soft">These notes aren’t on this device.</p>;
+  if (data === null) return <p className="pt-6 text-ink-soft">These notes aren’t in your account.</p>;
   const { journey, answers, photos, shed } = data;
   const card = findProduct(journey.productId)!;
   const now = appNow();
@@ -206,8 +206,8 @@ export function DoctorSummary({ id }: { id: string }) {
             if (navigator.share) {
               try { await navigator.share({ title: 'Notes for my doctor', url }); return; } catch { return; }
             }
-            try { await navigator.clipboard.writeText(url); setShareNote('Link copied. It only opens on this device — send the PDF instead.'); }
-            catch { setShareNote('These notes only live on this device. Send the PDF instead.'); }
+            try { await navigator.clipboard.writeText(url); setShareNote('Link copied. It only opens for you, signed in — send the PDF instead.'); }
+            catch { setShareNote('These notes are private to your account. Send the PDF instead.'); }
           }}
         >
           Share

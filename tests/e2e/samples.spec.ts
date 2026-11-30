@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { openExample, v } from './helpers';
+import { signUp } from './helpers';
 
 const EXAMPLES = [
   { id: 'kabir', verdict: 'on_track', rule: 'R3', headline: 'This is normal for week 5.', banner: 'Kabir, 21' },
@@ -59,7 +60,7 @@ test('Rohan books a doctor call; Try another cycles all four and back; Exit retu
   await v(page, 'try-another').click();
   await expect(v(page, 'example-banner')).toContainText('Kabir, 21');
   await v(page, 'exit-example').click();
-  await expect(v(page, 'product-tiles')).toBeVisible();
+  await expect(v(page, 'welcome')).toBeVisible(); // signed out: back to Welcome
 });
 
 test('Dev reports the batch; Mosaic page is reachable from About and shows this visit', async ({ page }) => {
@@ -79,6 +80,9 @@ test('Dev reports the batch; Mosaic page is reachable from About and shows this 
 
 test('desktop is a full-width website: setup card, no phone frame, no margin notes', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto('/');
+  await expect(v(page, 'welcome')).toBeVisible(); // signed out
+  await signUp(page);
   await page.goto('/');
   await expect(v(page, 'product-tiles')).toBeVisible();
   const main = await page.locator('main').evaluate((e) => e.getBoundingClientRect().width);

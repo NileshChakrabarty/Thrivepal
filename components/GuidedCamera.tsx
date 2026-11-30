@@ -195,7 +195,7 @@ export function GuidedCamera({
             <div className="absolute inset-0 grid place-items-center bg-sky p-6 text-on-color">
               <div className="max-w-[320px] text-center">
                 <p className="font-display text-[22px] font-extrabold leading-7">Allow your camera?</p>
-                <p className="mt-2 text-[15px]">It’s used only here. Photos stay on this device.</p>
+                <p className="mt-2 text-[15px]">It’s used only here. Photos are saved privately to your account.</p>
                 <button type="button" className="tp-press mt-4 min-h-12 rounded-full border-2 border-ink bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentCamera: true }); setState('starting'); }} data-testid="camera-allow">
                   Allow camera
                 </button>

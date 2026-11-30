@@ -2,11 +2,13 @@ import 'server-only';
 import { z } from 'zod';
 import { llmKey } from './llm';
 import { rateLimit, tooLarge, tooMany, unavailable } from './ratelimit';
+import { currentUser, unauthorized } from './session';
 
 /** Common wrapper: key check, rate limit, size limit, input validation, no body logging. */
 export function aiRoute<I, O>(input: z.ZodType<I>, handler: (body: I) => Promise<O>, maxBytes = 3_000_000) {
   return async (req: Request) => {
     if (!llmKey()) return unavailable();
+    if (!(await currentUser(req))) return unauthorized();
     if (!rateLimit(req)) return tooMany();
     if (Number(req.headers.get('content-length') ?? 0) > maxBytes) return tooLarge();
     const parsed = input.safeParse(await req.json().catch(() => null));

@@ -3,7 +3,7 @@
 import { callAI, imageToBase64 } from './ai/client';
 import { CloseupSchema, CompareSchema, LabelSchema, ShedSchema, type LabelResult } from './ai/schemas';
 import { PRODUCTS } from '@/content/products';
-import { db } from './db';
+import { db, getBlob } from './db';
 import type { Comparison, Confidence, PhotoRef } from './types';
 
 // Groq's free tier allows ~8k tokens/minute and images are billed by size, so photos that only need
@@ -37,7 +37,7 @@ export async function analyzeLabel(blob: Blob): Promise<LabelResult | null> {
  * disagreement → about_same, low. Misaligned or lighting off by > 15% → low confidence.
  */
 export async function analyzeCompare(dayOne: PhotoRef, now: PhotoRef, nowBlob: Blob): Promise<{ result: Comparison; confidence: Confidence; notes?: string; nowRatio?: number }> {
-  const dayOneBlob = dayOne.blobId ? (await db().blobs.get(dayOne.blobId))?.blob : undefined;
+  const dayOneBlob = dayOne.blobId ? await getBlob(dayOne.blobId) : undefined;
   const aligned = (dayOne.capture.alignmentScore ?? 0) >= 0.8 && (now.capture.alignmentScore ?? 0) >= 0.8;
   const b0 = dayOne.capture.brightness || 0.5;
   const lightOk = Math.abs(now.capture.brightness - b0) / b0 <= 0.15;

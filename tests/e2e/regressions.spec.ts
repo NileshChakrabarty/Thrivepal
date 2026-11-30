@@ -1,6 +1,6 @@
 // Regression tests for the bugs fixed after the QA pass (QA_REPORT.md §7). AI disabled, like the rest of e2e.
 import { expect, test } from '@playwright/test';
-import { setupTyped, v } from './helpers';
+import { setupTyped, signUp, v } from './helpers';
 
 test.use({
   launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
@@ -35,6 +35,7 @@ test('QA-02 a Hinglish self-harm phrase shows only the self-harm safety card', a
 });
 
 test('QA-04 a red flag typed during setup shows only the safety card', async ({ page }) => {
+  await signUp(page);
   await page.goto('/');
   await v(page, 'pick-t-booster').click();
   await v(page, 'start-week').click();

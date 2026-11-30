@@ -45,7 +45,7 @@ export function AnswerScreen({ id, onHome }: { id: string; onHome?: () => void }
   if (data === null) {
     return (
       <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-5">
-        <h1 className="text-h1">This answer isn’t on this device.</h1>
+        <h1 className="text-h1">This answer isn’t in your account.</h1>
         <p className="text-ink-soft">Answers stay on the device that asked.</p>
         <InkButton href="/">Go to home</InkButton>
       </div>

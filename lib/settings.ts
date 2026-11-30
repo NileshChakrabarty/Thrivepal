@@ -49,8 +49,16 @@ export function getSettings(): Settings {
   return read();
 }
 
-export function setSettings(patch: Partial<Settings>) {
-  cache = { ...read(), ...patch };
+/** Settings that follow the account; a change is marked pending here so it can't be lost before it's sent. */
+const ACCOUNT_SETTINGS = ['language', 'voiceReplies', 'discreet', 'theme'] as const;
+export const SETTINGS_PENDING = 'tp-settings-pending';
+
+export function setSettings(patch: Partial<Settings>, opts: { fromServer?: boolean } = {}) {
+  const before = read();
+  cache = { ...before, ...patch };
+  if (!opts.fromServer && ACCOUNT_SETTINGS.some((k) => k in patch && patch[k] !== before[k])) {
+    try { localStorage.setItem(SETTINGS_PENDING, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`); } catch {}
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify(cache));
   } catch {}
@@ -84,6 +92,12 @@ function subscribe(cb: () => void) {
     listeners.delete(cb);
     window.removeEventListener('storage', onStorage);
   };
+}
+
+/** Plain subscription (used by sync to push settings that follow the account). */
+export function onSettingsChange(cb: () => void) {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
 }
 
 export function useSettings(): Settings {

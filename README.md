@@ -43,30 +43,60 @@ Six product cards across four categories live in `content/products/*.json`. **Al
 
 ```mermaid
 flowchart LR
-  subgraph Browser["Browser (all customer data in IndexedDB)"]
+  subgraph Browser["Browser"]
     UI[Screens] --> V[Answer rules R0–R12<br/>deterministic]
     UI --> CV[MediaPipe<br/>light · steady · angle · hair segmentation]
     UI --> FB[Fallbacks<br/>keyword classifier · templates · Web Speech]
-    V --> UI
+    UI --> IDB[(IndexedDB cache<br/>works offline)]
+    IDB -- "outbox: changed records + files" --> SYNC
   end
+  UI -- "sign up / sign in" --> AUTH
   UI -- "JSON / images ≤1024px / WAV ≤30s" --> API
-  subgraph Server["Next.js route handlers (stateless, no body logging, rate-limited)"]
+  subgraph Server["Next.js on Vercel (every data route checks the session)"]
+    AUTH[/api/auth/* — Better Auth/]
+    SYNC[/api/sync — pull + push/]
+    MEDIA[/api/media — private files/]
     API[/api/ai/* · /api/voice/*/]
   end
-  API --> G[Fallback chain<br/>Gemini Flash-Lite · Groq Qwen · OpenRouter free models · JSON schema + Zod]
+  AUTH --> PG[(Neon Postgres<br/>users · sessions · treatments · answers · photos · …)]
+  SYNC --> PG
+  MEDIA --> BLOB[(Vercel Blob, private<br/>photos · voice notes)]
+  MEDIA --> PG
+  API --> G[Fallback chain<br/>Gemini Flash-Lite · Groq Qwen · OpenRouter free models]
   API --> W[Groq Whisper<br/>speech-to-text]
-  API --> S[Sarvam AI<br/>saaras STT codemix · bulbul TTS]
 ```
 
 - **The answer is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId` on the answer (`data-rule` in the page, for reviewers). The language model only writes the words, under constraints (no promises, no diagnosis, ≤ 2 sentences, quotes verbatim — checked client-side — template used if anything fails).
 - **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
 - **Photos are asked for only when they can change the answer** (e.g. no hair-fall photo in weeks 2–8, where more hair fall is normal whatever the count).
 
+## Accounts and data
+
+| Layer | What | Where |
+|---|---|---|
+| Sign up / sign in | Better Auth, email + password, httpOnly session cookie (7 days, signed cookie cache) | `lib/server/auth.ts`, `app/api/auth/[...all]`, pages `/sign-up`, `/sign-in`, `/account` |
+| Database | Neon Postgres (Vercel Marketplace), Drizzle ORM, SQL migrations in `drizzle/` | `lib/server/db/schema.ts` |
+| Files | Vercel Blob **private** store `thrivepal-media`; served only through `/api/media/[id]` after an owner check | `app/api/media` |
+| Sync | IndexedDB stays the fast, offline cache. Dexie hooks queue every change in an outbox (localStorage); it is pushed to `/api/sync` and files to `/api/media`. On sign-in the account is pulled into the device | `lib/sync/*`, `lib/db.ts` |
+
+**Tables.** Auth: `user`, `session`, `account`, `verification`, `rate_limit`. App: `journeys`, `doubts`, `answers`, `photos`, `shed_counts`, `quit_events`, `quality_reports` (each keyed by `(user_id, id)`, the full record in `data jsonb` plus queryable columns such as product, verdict, rule, week), `media` (who owns which file), `user_settings` (language, read-aloud, discreet, theme). Every app row is deleted with its user (`on delete cascade`); files are deleted first.
+
+**Rules.**
+- Examples never leave the device and need no account.
+- Every data route reads the user from the session; ids from the browser are never trusted, and one user can't read or overwrite another's rows or files (tested).
+- Sign out clears the device. Signing in as someone else on the same device clears the previous person's data first. The first sign-in on a device uploads anything made there before.
+- "Delete everything" removes the account's records and files on the server and this device; "Delete my account" also removes the account.
+- AI and voice routes require a signed-in user.
+
+**Run locally with the database.** `vercel env pull .env.local` (or copy `.env.example` and fill it), then `npm run db:migrate` and `npm run dev`. Schema changes: edit `lib/server/db/schema.ts`, `npm run db:generate`, commit the SQL, `npm run db:migrate`.
+
+**Not built yet** (needs an email provider): email verification and "forgot password". Sign-in with Google can be added as a Better Auth social provider.
+
 ## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # optional — everything works with no keys
+cp .env.example .env.local   # database + auth keys needed for accounts; examples work without
 npm run dev                  # http://localhost:3000
 ```
 

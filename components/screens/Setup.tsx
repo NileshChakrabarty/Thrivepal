@@ -249,7 +249,7 @@ export function Setup() {
           {visible === 'photo' && card && (
             <>
               <h1 className="text-h1">Take a photo now, so you can compare later.</h1>
-              <p className="mt-2 text-ink-soft">It stays on this device.</p>
+              <p className="mt-2 text-ink-soft">It’s saved privately to your account.</p>
               <div className="mt-auto flex flex-col gap-2 pt-8">
                 <InkButton onClick={() => setStep('camera')} testId="take-photo">Take photo</InkButton>
                 <button type="button" onClick={() => finish()} disabled={saving} className="min-h-11 self-center font-semibold text-ink-soft underline underline-offset-[6px] hover:text-ink" data-testid="skip-photos">

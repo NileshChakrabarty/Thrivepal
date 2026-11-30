@@ -85,3 +85,29 @@ test('QA-08 answer screens pass colour contrast (green and doctor answers)', asy
     expect(r.violations.flatMap((x) => x.nodes.map((n) => `${id}: ${n.target.join(' ')}`))).toEqual([]);
   }
 });
+
+test('QA-09 offline after loading: questions still open their answer, and you can ask again', async ({ page, context }) => {
+  await setupTyped(page);
+  await context.setOffline(true);
+  await v(page, 'chip-no_change').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R6_/, { timeout: 15_000 });
+  await expect(v(page, 'headline')).not.toBeEmpty();
+  await v(page, 'ask-again').click();
+  await expect(v(page, 'home-chips')).toBeVisible();
+  await v(page, 'chip-worth_it').click();
+  await v(page, 'worth-unsure').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R10_/, { timeout: 15_000 });
+  await v(page, 'next-step').click();
+  await expect(v(page, 'home-chips')).toBeVisible();
+  await context.setOffline(false);
+});
+
+test('QA-09 offline example: See answer still shows the answer', async ({ page, context }) => {
+  await page.goto('/');
+  await v(page, 'see-example').click();
+  await v(page, 'home').waitFor();
+  await context.setOffline(true);
+  await v(page, 'submit-text').click();
+  await expect(v(page, 'headline')).toHaveText('This is normal for week 5.', { timeout: 15_000 });
+  await context.setOffline(false);
+});

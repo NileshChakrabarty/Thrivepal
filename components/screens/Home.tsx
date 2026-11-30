@@ -18,6 +18,7 @@ import { TreatmentShell } from './Shell';
 import { GuidedCamera, type CaptureResult } from '@/components/GuidedCamera';
 import { Thinking } from '@/components/Thinking';
 import { SafetyCard } from '@/components/AnswerCard';
+import { AnswerScreen } from './AnswerScreen';
 
 type Stage = 'input' | 'effect' | 'triggers' | 'rumour' | 'worth' | 'capture' | 'questions' | 'thinking' | 'safety';
 
@@ -58,6 +59,8 @@ export function Home() {
   const [smell, setSmell] = useState<boolean | undefined>();
   const [texture, setTexture] = useState<boolean | undefined>();
   const [safety, setSafety] = useState<'medical' | 'self_harm' | null>(null);
+  // Offline, the answer page can't be fetched from the server, so the answer opens right here (QA-09).
+  const [inlineAnswer, setInlineAnswer] = useState<string | null>(null);
   const capture = useRef<{ photo?: PhotoRef; blob?: Blob; label?: Promise<Awaited<ReturnType<typeof analyzeLabel>>> }>({});
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const resolving = useRef(false);
@@ -77,6 +80,7 @@ export function Home() {
     setSmell(undefined);
     setTexture(undefined);
     setSafety(null);
+    setInlineAnswer(null);
     setAudio(undefined);
     setText(personaText ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -139,6 +143,11 @@ export function Home() {
     if (c) { asked.current = true; window.history.replaceState(null, '', '/'); fromChip(c.type, c.text); }
   }, [card, fromChip]);
 
+  const openAnswer = useCallback((id: string) => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setInlineAnswer(id); return; }
+    router.push(`/answer/${id}`);
+  }, [router]);
+
   const submit = async (t: string, m: 'voice' | 'text') => {
     if (!card || !journey) return;
     resolving.current = true; // nothing resolves until classification hands over to go()
@@ -149,7 +158,7 @@ export function Home() {
     if (persona && t === persona.doubt.text) {
       // Example: the answer is prepared — no network, no AI.
       await new Promise((r) => setTimeout(r, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 900));
-      router.push(`/answer/${sampleAnswerId(persona.id, persona.doubt.id)}`);
+      openAnswer(sampleAnswerId(persona.id, persona.doubt.id));
       return;
     }
     go(await classify(t, card));
@@ -209,17 +218,19 @@ export function Home() {
           audioBlobId: audio ? await putBlob(audio) : undefined,
         });
         if (answer.safety) { setSafety(answer.safety); setStage('safety'); return; }
-        router.push(`/answer/${answer.id}`);
+        openAnswer(answer.id);
       } catch (e) {
         console.warn('answer failed', e);
         resolving.current = false;
         setStage('input');
       }
     })();
-  }, [stage, cls, journey, card, week, text, mode, effectKey, triggers, rumourKey, worth, smell, texture, audio, router, persona]);
+  }, [stage, cls, journey, card, week, text, mode, effectKey, triggers, rumourKey, worth, smell, texture, audio, openAnswer, persona]);
 
   if (!journey || !card) return <div className="flex-1" />;
   if (stage === 'safety' && safety) return <div className="mx-auto w-full max-w-[640px] pt-6"><SafetyCard kind={safety} /></div>;
+  if (inlineAnswer)
+    return <AnswerScreen id={inlineAnswer} onHome={() => { resolving.current = false; setInlineAnswer(null); setStage('input'); setCls(null); setText(''); }} />;
 
   const view = (): React.ReactNode => {
     if (stage === 'thinking') return <Thinking line={line} />;

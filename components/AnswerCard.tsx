@@ -17,6 +17,8 @@ export interface AnswerCardProps {
   now: DiptychNow;
   staticAudioSrc?: string;
   onReportBatch?: () => Promise<{ similar: number }>;
+  /** Shown inline (offline): "back to Home" actions call this instead of navigating. */
+  onHome?: () => void;
 }
 
 const LOOK: Record<Verdict, { soft: string; strong: string; tone: Tone; Icon: typeof Check; iconText: string }> = {
@@ -45,7 +47,7 @@ export function AnswerBanner({ answer, onListen, speaking }: { answer: Answer; o
   );
 }
 
-export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch }: AnswerCardProps) {
+export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, onHome }: AnswerCardProps) {
   const settings = useSettings();
   const [tipsOpen, setTipsOpen] = useState(false);
   const [reported, setReported] = useState<{ similar: number } | null>(null);
@@ -86,7 +88,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch }:
           <InkButton tone={tone} testId="next-step" onClick={async () => setReported((await onReportBatch?.()) ?? { similar: 0 })}>Report this batch</InkButton>
         );
       default:
-        return <InkButton tone={tone} href="/" testId="next-step">{check ? `Check again at week ${check}` : 'Done'}</InkButton>;
+        return <InkButton tone={tone} href={onHome ? undefined : '/'} onClick={onHome} testId="next-step">{check ? `Check again at week ${check}` : 'Done'}</InkButton>;
     }
   })();
 
@@ -121,9 +123,15 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch }:
             {reported.similar > 0 && <p className="mt-1 text-[15px]">{reported.similar} other reports this week</p>}
           </Sheet>
         )}
-        <Link href="/" className="inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="ask-again">
-          Ask something else
-        </Link>
+        {onHome ? (
+          <button type="button" onClick={onHome} className="inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="ask-again">
+            Ask something else
+          </button>
+        ) : (
+          <Link href="/" className="inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="ask-again">
+            Ask something else
+          </Link>
+        )}
       </div>
     </article>
   );

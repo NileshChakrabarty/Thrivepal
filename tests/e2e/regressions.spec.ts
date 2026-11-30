@@ -74,3 +74,14 @@ test('QA-07 a rumour we have no answer for asks "What did you read?"', async ({ 
   await page.locator('[data-testid^="rumour-"]:visible').first().click();
   await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R11_/, { timeout: 15_000 });
 });
+
+test('QA-08 answer screens pass colour contrast (green and doctor answers)', async ({ page }) => {
+  const AxeBuilder = (await import('@axe-core/playwright')).default;
+  for (const id of ['sample-kabir-now', 'sample-dev-now', 'sample-rohan-now', 'sample-arjun-now']) {
+    await page.goto(`/answer/${id}`);
+    await v(page, 'next-step').waitFor();
+    await page.waitForTimeout(600); // measuring at rest: entry animations fade colours in
+    const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    expect(r.violations.flatMap((x) => x.nodes.map((n) => `${id}: ${n.target.join(' ')}`))).toEqual([]);
+  }
+});

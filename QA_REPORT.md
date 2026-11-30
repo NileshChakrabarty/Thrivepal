@@ -394,3 +394,37 @@ Each fix has its own commit and a regression test in [`tests/e2e/regressions.spe
 | Copy check, typecheck, lint | pass | pass (lint: 0 errors) |
 
 **Left for your decision (P2/P3, not fixed):** QA-10 future start date · QA-11 Exit keeps example data · QA-12 silence becomes "झाल झाल" · QA-13 interrupted Listen falls back to the server and device voice · QA-14 a cancelled AI call turns AI off for the visit · QA-15 focus to the answer heading · QA-16 Escape closes the camera · QA-17 loading flicker · QA-18 branded 404 · QA-19 tomato badge contrast · QA-21 AI wording drift · QA-22 About link size · QA-23 doctor-summary label · QA-24 `noindex` (deliberate) · QA-25 Hinglish spelling ("semen oxidil" for "minoxidil" from the synthetic voice). Plus QA-27 (flaky blank answer page) to watch.
+
+## 8. Guided story (`/story`, added 1 December 2026)
+
+"Just looking? See how it works" now opens a 10-chapter story ([STORY_PROMPT.md](STORY_PROMPT.md)). QA-11 (Exit kept the example's data) is fixed as part of it.
+
+**5-second test: what a first-time viewer understands and does on each chapter**
+
+| # | Chapter | Understands in 5 s | Obvious next step |
+|---|---|---|---|
+| 1 | Meet Kabir | A short story about one man's treatment | **Start the story** (or Skip to the answer) |
+| 2 | The first week | He started minoxidil; these are his words | **Next** (or play his voice note) |
+| 3 | The app stays quiet | Nothing nags him; it takes months | **Next** |
+| 4 | Week 5, the drain | This is where people give up | **Next** |
+| 5 | He asks (real app) | This is the app; his question is typed | Tap the highlighted **See answer** |
+| 6 | The answer (real app) | One plain answer; the numbers explain the parts | **Check again at week 10** or Next |
+| 7 | Kabir keeps going | The answer changed what he did | **Next** |
+| 8 | Not just hair fall | Other products, and an honest "see a doctor" | Tap an example, or **Next** |
+| 9 | Why this matters | What the brand gets, labelled as expected, not proven | **Next** |
+| 10 | Your turn | Try it yourself | **Create a free account** |
+
+**Checks:**
+- **Coverage:** `tests/e2e/story.spec.ts` (8 tests) passes on the Pixel 7 profile. Every chapter passes axe (WCAG 2.2 AA) with 0 violations.
+- **Pace:** the whole story takes 10 taps of Next, or 9 if you tap "See answer" yourself. "Skip to the answer" still takes 2 taps.
+- **No server traffic:** the story makes no AI, voice, sync or file requests.
+- **Navigation:** keyboard only, Esc (which also clears the example), resuming after a reload and browser Back all work.
+- **Narration:** it's off by default, and each recording's words match the caption exactly.
+- **Images:** all are self-hosted, credited and have alt text. The three photos total 388 KB.
+
+**Lighthouse (live `/story`):**
+- Mobile: performance 91, accessibility 100, best practices 100, CLS 0. LCP 3.1 s is over the 2.5 s target; the first chapter's illustration is light, so this is mostly fonts and JS.
+- Desktop: 100 / 100 / 100, LCP 0.6 s.
+- SEO is 60 because the site is deliberately not indexed.
+
+**Narration:** Gemini TTS (`gemini-3.8-flash-tts`, voice "Charon") reached its free-tier daily limit partway through. The final state is in `public/story/audio/manifest.json`. Chapters without a recording use the device's voice with the same words. Re-run with `npx tsx scripts/story-audio.mjs` to fill the gaps, which skips anything already recorded.

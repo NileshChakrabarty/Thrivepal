@@ -1,0 +1,20 @@
+{
+ "mobile": {
+  "performance": 91,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 60,
+  "LCP": "3.1 s",
+  "CLS": "0",
+  "TBT": "180 ms"
+ },
+ "desktop": {
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 60,
+  "LCP": "0.6 s",
+  "CLS": "0",
+  "TBT": "0 ms"
+ }
+}

@@ -1,3 +1,8 @@
+import type { Metadata } from 'next';
+import { DoubtFlow } from '@/components/screens/DoubtFlow';
+
+export const metadata: Metadata = { title: 'Something feels off' };
+
 export default function Page() {
-  return <h1 className="text-h1 pt-6">doubt</h1>;
+  return <DoubtFlow />;
 }

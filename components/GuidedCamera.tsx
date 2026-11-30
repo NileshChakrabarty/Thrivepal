@@ -60,32 +60,37 @@ export function GuidedCamera({
   const needsAlign = !!ghost?.landmarks?.length && faceMode;
   const faceRef = useRef<import('@mediapipe/tasks-vision').FaceLandmarker | null | undefined>(undefined);
 
-  // Start camera
+  // Start camera. The stream lives in a ref: moving from "starting" to "live" must not stop it (QA-01).
+  // It is stopped only when the camera restarts (flip) or the modal closes.
+  const streamRef = useRef<MediaStream | null>(null);
+  const stopStream = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+  };
   useEffect(() => {
     if (state !== 'starting') return;
-    let stream: MediaStream | null = null;
     let cancelled = false;
     (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+        stopStream();
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
         if (cancelled) { stream.getTracks().forEach((t) => t.stop()); return; }
+        streamRef.current = stream;
         if (video.current) {
           video.current.srcObject = stream;
           await video.current.play().catch(() => {});
         }
         setState('live');
       } catch {
-        setState('error');
+        if (!cancelled) setState('error');
       }
     })();
     if (faceMode && faceRef.current === undefined) {
       getFaceLandmarker().then((f) => (faceRef.current = f));
     }
-    return () => {
-      cancelled = true;
-      stream?.getTracks().forEach((t) => t.stop());
-    };
+    return () => { cancelled = true; };
   }, [state, facing, faceMode]);
+  useEffect(() => () => stopStream(), []);
 
   const doCapture = useCallback(async () => {
     const v = video.current;
@@ -208,7 +213,7 @@ export function GuidedCamera({
                 <img src={ghost.url} alt="" aria-hidden="true" className={cx('pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35', facing === 'user' && '-scale-x-100')} data-testid="ghost-overlay" />
               )}
               <GuideFrame shape={shape} ready={ready} />
-              <button type="button" onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))} className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border-2 border-ink bg-card text-ink" aria-label="Flip camera">
+              <button type="button" onClick={() => { setFacing((f) => (f === 'user' ? 'environment' : 'user')); setState('starting'); }} className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border-2 border-ink bg-card text-ink" aria-label="Flip camera">
                 <RefreshCw size={20} strokeWidth={2} />
               </button>
             </>

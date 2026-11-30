@@ -1,0 +1,27 @@
+// Regression tests for the bugs fixed after the QA pass (QA_REPORT.md §7). AI disabled, like the rest of e2e.
+import { expect, test } from '@playwright/test';
+import { setupTyped, v } from './helpers';
+
+test.use({
+  launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+  permissions: ['camera', 'microphone'],
+});
+
+const trackState = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => ((document.querySelector('[data-testid="guided-camera"] video') as HTMLVideoElement | null)?.srcObject as MediaStream | null)?.getVideoTracks()[0]?.readyState ?? 'none');
+
+test('QA-01 the camera stream stays live after it starts, and after a flip', async ({ page }) => {
+  await setupTyped(page);
+  await v(page, 'typed-input').fill('my bottle has turned yellow');
+  await v(page, 'submit-text').click();
+  await v(page, 'take-photo').click();
+  await v(page, 'camera-allow').click();
+  await expect.poll(() => trackState(page)).toBe('live');
+  // the old bug ended the track right after "live"; give it time to happen
+  await page.waitForFunction(() => document.querySelector('[data-testid="guided-camera"] video') && (document.querySelector('[data-testid="guided-camera"] video') as HTMLVideoElement).currentTime > 0.5);
+  expect(await trackState(page)).toBe('live');
+  await page.getByRole('button', { name: 'Flip camera' }).click();
+  await expect.poll(() => trackState(page)).toBe('live');
+  await page.waitForFunction(() => (document.querySelector('[data-testid="guided-camera"] video') as HTMLVideoElement).currentTime > 0.5);
+  expect(await trackState(page)).toBe('live');
+});

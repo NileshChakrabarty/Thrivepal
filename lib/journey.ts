@@ -55,9 +55,19 @@ export async function startSample(personaId: string): Promise<Answer> {
   return bundle.preparedAnswer;
 }
 
+/** Leave the example and remove its records from this device (QA-11). Insight events stay for the For Mosaic view. */
 export async function exitSample() {
-  const own = (await db().journeys.toArray()).find((j) => !j.isSample);
+  const d = db();
+  const own = (await d.journeys.toArray()).find((j) => !j.isSample);
   setSettings({ activeJourneyId: own?.id ?? null });
+  const isSample = (id?: string) => String(id ?? '').startsWith('sample-');
+  await d.transaction('rw', [d.journeys, d.photos, d.shedCounts, d.answers, d.doubts], async () => {
+    await d.journeys.filter((x) => x.isSample || isSample(x.id)).delete();
+    await d.photos.filter((x) => isSample(x.journeyId)).delete();
+    await d.shedCounts.filter((x) => isSample(x.journeyId)).delete();
+    await d.answers.filter((x) => isSample(x.journeyId)).delete();
+    await d.doubts.filter((x) => isSample(x.journeyId)).delete();
+  });
   return own;
 }
 

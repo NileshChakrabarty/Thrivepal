@@ -1,4 +1,4 @@
-// Keyword fallbacks — used whenever Gemini is missing, slow or invalid (PRD §10.5, §10.6).
+// Keyword fallbacks — used whenever the AI model is missing, slow or invalid (PRD §10.5, §10.6).
 // Handles English, romanised Hinglish, and Devanagari (Sarvam codemix returns Hindi words in Devanagari).
 import type { CaptureNeed, Category, DoubtType, Marker, ProductCard } from './types';
 

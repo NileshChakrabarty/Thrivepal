@@ -6,8 +6,12 @@ import { PRODUCTS } from '@/content/products';
 import { db } from './db';
 import type { Comparison, Confidence, PhotoRef } from './types';
 
+// Groq's free tier allows ~8k tokens/minute and images are billed by size, so photos that only need
+// a visual trend go at 512 px (~830 tokens each). Labels keep 1024 px so small batch/expiry print stays legible.
+const TREND_PX = 512;
+
 export async function analyzeShed(blob: Blob) {
-  const image = await imageToBase64(blob);
+  const image = await imageToBase64(blob, TREND_PX);
   const r = await callAI('shed', { image }, ShedSchema);
   if (!r.data || !r.data.surfaceOk) return null;
   const [lo, hi] = r.data.range as [number, number];
@@ -15,7 +19,7 @@ export async function analyzeShed(blob: Blob) {
 }
 
 export async function analyzeCloseup(blob: Blob) {
-  const image = await imageToBase64(blob);
+  const image = await imageToBase64(blob, TREND_PX);
   const r = await callAI('closeup', { image }, CloseupSchema);
   return r.data;
 }
@@ -54,7 +58,7 @@ export async function analyzeCompare(dayOne: PhotoRef, now: PhotoRef, nowBlob: B
 
   let llm: { comparison: Comparison; confidence: Confidence; notes: string } | null = null;
   if (dayOneBlob) {
-    const [a, b] = await Promise.all([imageToBase64(dayOneBlob), imageToBase64(nowBlob)]);
+    const [a, b] = await Promise.all([imageToBase64(dayOneBlob, TREND_PX), imageToBase64(nowBlob, TREND_PX)]);
     const r = await callAI('compare', { dayOne: a, today: b, view: now.view, metrics: { aligned, lightOk, segResult } }, CompareSchema);
     llm = r.data;
   }

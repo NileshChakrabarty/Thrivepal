@@ -19,7 +19,7 @@ export default function About() {
 
       <section>
         <h2 className="text-h2">How it decides</h2>
-        <p className="mt-2 text-[15px] leading-[23px]">Every verdict — on track, too early to tell, or talk to a doctor — comes from fixed, published rules per product (R0–R12, visible under “Why this answer?”). AI never decides the verdict. Google Gemini reads labels and photos, sorts what you said, and writes the words within those rules. Sarvam AI transcribes Hinglish speech and reads answers aloud. MediaPipe runs in your browser to check light, steadiness and angle, and to separate hair from scalp. If any AI is unavailable, reviewed templates and keyword rules take over.</p>
+        <p className="mt-2 text-[15px] leading-[23px]">Every verdict — on track, too early to tell, or talk to a doctor — comes from fixed, published rules per product (R0–R12, visible under “Why this answer?”). AI never decides the verdict. Groq-hosted open models (Qwen, with GPT-OSS as a text fallback) read labels and photos, sorts what you said, and writes the words within those rules. Sarvam AI transcribes Hinglish speech and reads answers aloud. MediaPipe runs in your browser to check light, steadiness and angle, and to separate hair from scalp. If any AI is unavailable, reviewed templates and keyword rules take over.</p>
       </section>
 
       <section>

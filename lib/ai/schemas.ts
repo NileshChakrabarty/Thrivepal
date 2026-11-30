@@ -1,4 +1,4 @@
-// Structured-output contracts — shared by server (Gemini responseSchema + Zod re-validation) and client.
+// Structured-output contracts — shared by server (Groq JSON schema + Zod re-validation) and client.
 import { z } from 'zod';
 
 const conf = z.enum(['low', 'medium', 'high']);

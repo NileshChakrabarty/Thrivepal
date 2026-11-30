@@ -12,7 +12,6 @@
     "screens": "node scripts/screens.mjs"
   },
   "dependencies": {
-    "@google/genai": "^2.32.0",
     "@mediapipe/tasks-vision": "^1.2.3",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",

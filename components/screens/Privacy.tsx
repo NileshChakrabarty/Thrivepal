@@ -39,7 +39,7 @@ export function Privacy() {
           <li>— audio and photos ({counts?.blobs ?? 0} file{counts?.blobs === 1 ? '' : 's'}, {counts?.photos ?? 0} photo record{counts?.photos === 1 ? '' : 's'})</li>
           <li>— measurements ({counts?.shed ?? 0} hair count{counts?.shed === 1 ? '' : 's'}) and {counts?.answers ?? 0} answer{counts?.answers === 1 ? '' : 's'}</li>
         </ul>
-        <p>When you ask something, the words or photo pass through our server to Google Gemini (reasoning, vision) or Sarvam (speech) and come straight back. Our server keeps nothing and doesn’t log what you send.</p>
+        <p>When you ask something, the words or photo pass through our server to Groq (reasoning, vision) or Sarvam (speech) and come straight back. Our server keeps nothing and doesn’t log what you send.</p>
         <p className="text-ink-soft">No account. No phone number. No tracking.</p>
       </div>
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { aiRoute } from '@/lib/server/aiRoute';
-import { generateJSON } from '@/lib/server/gemini';
+import { generateJSON } from '@/lib/server/llm';
 import { AnswerCopySchema } from '@/lib/ai/schemas';
 
 const Input = z.object({

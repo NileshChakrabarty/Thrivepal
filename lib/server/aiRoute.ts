@@ -1,12 +1,12 @@
 import 'server-only';
 import { z } from 'zod';
-import { geminiKey } from './gemini';
+import { llmKey } from './llm';
 import { rateLimit, tooLarge, tooMany, unavailable } from './ratelimit';
 
 /** Common wrapper: key check, rate limit, size limit, input validation, no body logging. */
 export function aiRoute<I, O>(input: z.ZodType<I>, handler: (body: I) => Promise<O>, maxBytes = 3_000_000) {
   return async (req: Request) => {
-    if (!geminiKey()) return unavailable();
+    if (!llmKey()) return unavailable();
     if (!rateLimit(req)) return tooMany();
     if (Number(req.headers.get('content-length') ?? 0) > maxBytes) return tooLarge();
     const parsed = input.safeParse(await req.json().catch(() => null));
@@ -16,6 +16,7 @@ export function aiRoute<I, O>(input: z.ZodType<I>, handler: (body: I) => Promise
       return Response.json(out, { headers: { 'cache-control': 'no-store' } });
     } catch (e) {
       console.warn('ai route failed:', (e as Error).name, (e as Error).message?.slice(0, 120));
+      if ((e as Error).message === 'groq_429') return Response.json({ error: 'busy' }, { status: 429, headers: { 'retry-after': '30' } });
       return Response.json({ error: 'ai_failed' }, { status: 502 });
     }
   };

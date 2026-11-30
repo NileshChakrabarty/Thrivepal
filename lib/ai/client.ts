@@ -1,8 +1,8 @@
 'use client';
 // Browser → our own route handlers only. Keys never leave the server.
-// Every call has an 8 s budget and a local fallback; failures mark the provider degraded for the session.
+// Every call has an 8 s budget and a local fallback; outages (5xx, network) mark the provider degraded for the session.
 import type { z } from 'zod';
-import { geminiUsable, loadAIStatus, markDegraded } from './status';
+import { llmUsable, loadAIStatus, markDegraded } from './status';
 
 export type AISource = 'ai' | 'fallback';
 
@@ -13,7 +13,7 @@ export async function callAI<T>(
   timeoutMs = 9000,
 ): Promise<{ data: T; source: 'ai' } | { data: null; source: 'fallback' }> {
   await loadAIStatus();
-  if (!geminiUsable()) return { data: null, source: 'fallback' };
+  if (!llmUsable()) return { data: null, source: 'fallback' };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -24,13 +24,14 @@ export async function callAI<T>(
       signal: ctrl.signal,
     });
     if (!r.ok) {
-      if (r.status >= 500 || r.status === 429) markDegraded('gemini');
+      // 429 = provider busy (free-tier token limit): fall back for this call only, try AI again next time.
+      if (r.status >= 500) markDegraded('llm');
       return { data: null, source: 'fallback' };
     }
     const parsed = schema.safeParse(await r.json());
     return parsed.success ? { data: parsed.data, source: 'ai' } : { data: null, source: 'fallback' };
   } catch {
-    markDegraded('gemini');
+    markDegraded('llm');
     return { data: null, source: 'fallback' };
   } finally {
     clearTimeout(timer);

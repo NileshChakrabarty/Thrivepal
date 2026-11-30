@@ -51,13 +51,13 @@ flowchart LR
   subgraph Server["Next.js route handlers (stateless, no body logging, rate-limited)"]
     API[/api/ai/* · /api/voice/*/]
   end
-  API --> G[Google Gemini<br/>@google/genai · structured output + Zod]
+  API --> G[Groq<br/>Qwen 3.8 vision · GPT-OSS text fallback · JSON schema + Zod]
   API --> S[Sarvam AI<br/>saaras STT codemix · bulbul TTS]
 ```
 
-- **The verdict is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId`. Gemini only writes the words, under constraints (no promises, no diagnosis, quotes must be verbatim — checked client-side — and the template is used if anything fails).
+- **The verdict is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId`. The language model only writes the words, under constraints (no promises, no diagnosis, quotes must be verbatim — checked client-side — and the template is used if anything fails).
 - **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416 for self-harm). Nothing but the event type is logged.
-- **Photo analysis** compares the same view only; segmentation and Gemini must agree (±0.03), otherwise “about the same, low confidence”. Never hair counts or Norwood stages for scalp photos. Every measurement states its confidence and “Trends, not a diagnosis.”
+- **Photo analysis** compares the same view only; segmentation and the vision model must agree (±0.03), otherwise “about the same, low confidence”. Never hair counts or Norwood stages for scalp photos. Every measurement states its confidence and “Trends, not a diagnosis.”
 
 ## Run it
 
@@ -69,9 +69,9 @@ npm run dev                  # http://localhost:3000
 
 | Env var (server-side only) | Default | Notes |
 |---|---|---|
-| `GEMINI_API_KEY` | — | Reasoning + vision |
-| `GEMINI_MODEL` | `gemini-flash-latest` | Confirmed via `models.list` |
-| `GEMINI_FALLBACK_MODEL` | `gemini-flash-lite-latest` | Tried when the primary is overloaded or slow |
+| `GROQ_API_KEY` | — | Reasoning + vision |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Confirmed via `GET /openai/v1/models`; the only model on the account that reads images |
+| `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | Text-only calls, tried when the primary is rate-limited or slow |
 | `SARVAM_API_KEY` | — | STT + TTS |
 | `SARVAM_STT_MODEL` | `saaras:v3` | `mode: codemix`; `saaras:v4` also works |
 | `SARVAM_TTS_MODEL` / `SARVAM_TTS_SPEAKER` | `bulbul:v3` / `rahul` | mp3, preprocessing on |
@@ -95,7 +95,7 @@ npm run screens     # light + dark screenshots of every screen → docs/screens 
 ## AI tools used
 
 - **Coding agent:** Claude Code (Claude Opus 5.5) built the app from the PRD and design spec.
-- **Google Gemini** (`@google/genai`): label reading, photo comparison, shed-hair estimate, close-ups, baseline markers, doubt classification, answer wording. Structured JSON output from Zod schemas, re-validated with Zod, one corrective retry, then fallback.
+- **Groq** (OpenAI-compatible API, plain `fetch`): label reading, photo comparison, shed-hair estimate, close-ups, baseline markers, doubt classification, answer wording. `qwen/qwen3.8-27b` for everything (it is the account's only vision model), `openai/gpt-oss-20b` as the text fallback. JSON-schema output from Zod schemas, re-validated with Zod, one corrective retry, then fallback. Typical call ≈ 0.3–0.7 s.
 - **Sarvam AI**: speech-to-text (`saaras`, codemix, Hinglish) and text-to-speech (`bulbul`). Endpoints and field names taken from docs.sarvam.ai API reference.
 - **MediaPipe Tasks Vision** (in-browser): face landmarker for head pose/distance/alignment, multiclass selfie segmenter for hair vs scalp.
 
@@ -104,7 +104,7 @@ npm run screens     # light + dark screenshots of every screen → docs/screens 
 1. **Voice replies default off.** PRD §7.5 says auto read-aloud; DESIGN §5 (which wins) says “no sound by default”. A `▶ LISTEN` control is on every answer; turning on *Voice replies* in Settings makes answers read themselves.
 2. **Settings live in `localStorage`** (theme, discreet, language, demo offset), not the Dexie `settings` table, so theme and discreet mode apply before first paint. *Delete everything* clears both.
 3. **Sample audio**: the Sarvam account had no credits at build time, so the fictional personas’ day-one notes and read-aloud answers were generated offline with system voices and are labelled “sample voice”. Sample answers are fully precomputed; their verdicts still come from the rule engine (unit-tested against PRD §12).
-4. **Gemini model**: `gemini-flash-latest` was timing out under load while building, so the deployment sets `GEMINI_MODEL=gemini-3.5-flash` (≈ 3 s) with `gemini-flash-lite-latest` as fallback. The code default stays `gemini-flash-latest`.
+4. **AI provider**: the app was first built on Google Gemini and then switched to Groq at the owner’s request. Photos that only need a visual trend (scalp/beard comparison, drain, close-up) are sent at 512 px to fit Groq’s free-tier token limit; pack labels stay at 1024 px so batch and expiry print is legible. A rate-limited call (429) falls back for that one call only, rather than switching AI off for the session.
 5. **R10 “worth it”** needs to know whether things improved. For products without photos it asks one question (“Compared with your day one…”) and, for the energy card, offers clearly labelled demo health data.
 6. **R9 side effects** ask “Is any of this happening?” using the card’s `seeDoctorIf` list, so the rule can be applied honestly.
 7. **Pack size** defaults to the card’s first pack option (one fewer question). Dose is asked only when the card has two options.
@@ -116,6 +116,7 @@ npm run screens     # light + dark screenshots of every screen → docs/screens 
 
 ## Limitations
 
+- **Groq free tier:** about 7,000 input tokens per minute for `qwen/qwen3.8-27b`. A doubt that compares two photos uses roughly half of that, so two photo doubts within the same minute make the second one use the on-device fallback (“about the same, low confidence” and template wording). A paid Groq tier removes this.
 - **Sarvam:** the provided key returns *402 / no credits*. The proxies are implemented against the documented API and fail gracefully (browser speech recognition and `speechSynthesis` take over), but Hinglish transcription and Sarvam voice could not be verified live. Add credits and they switch on with no code change.
 - **Web Speech fallback** varies: Chrome sends audio to Google, Safari iOS support is partial, and Firefox has none (typing always works).
 - **Photo analysis** is a trend signal, not validated against dermatologist assessment (PRD §19). MediaPipe models load from Google’s CDN on camera screens only.

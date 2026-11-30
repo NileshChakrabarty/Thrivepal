@@ -94,10 +94,10 @@ function FooterSwitch() {
 function LimitedNote() {
   const st = useAIStatus();
   if (!st.loaded) return null;
-  const limited = !st.gemini || !st.sarvam || st.degraded.gemini || st.degraded.sarvam;
+  const limited = !st.llm || !st.sarvam || st.degraded.llm || st.degraded.sarvam;
   if (!limited) return null;
   const parts: string[] = [];
-  if (!st.gemini || st.degraded.gemini) parts.push('answers use reviewed templates and keyword matching');
+  if (!st.llm || st.degraded.llm) parts.push('answers use reviewed templates and keyword matching');
   if (!st.sarvam || st.degraded.sarvam) parts.push('voice uses your browser’s speech features');
   return (
     <details className="no-print group px-5 pb-4" data-testid="ai-limited">

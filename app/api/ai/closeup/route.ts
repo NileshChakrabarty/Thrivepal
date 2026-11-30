@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { aiRoute, b64 } from '@/lib/server/aiRoute';
-import { generateJSON, img } from '@/lib/server/gemini';
+import { generateJSON, img } from '@/lib/server/llm';
 import { CloseupSchema } from '@/lib/ai/schemas';
 
 export const POST = aiRoute(z.object({ image: b64 }), async ({ image }) =>

@@ -74,8 +74,8 @@ export function classifyDoubtFallback(text: string, card?: ProductCard): Fallbac
   // "I read that X" about a known rumour beats a product/side-effect keyword match.
   const rumourKey = card ? matchRumour(t, card) : undefined;
   if (scores.has('rumour') && rumourKey && doubtType !== 'product_issue') doubtType = 'rumour';
-  if (doubtType === 'rumour' && card && !rumourKey) {
-    // a rumour we have no card answer for → best effort
+  if (doubtType === 'rumour' && card && !rumourKey && !card.rumours.length) {
+    // Nothing to pick from → best effort. Otherwise Home asks "What did you read?" (QA-07).
     doubtType = 'other';
   }
   return {

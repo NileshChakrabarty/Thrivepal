@@ -65,3 +65,12 @@ test('QA-06 when the AI hangs, a question waits out one timeout at most', async 
   await expect(v(page, 'answer-card')).toBeVisible({ timeout: 30_000 });
   expect(Date.now() - t0).toBeLessThan(13_000);
 });
+
+test('QA-07 a rumour we have no answer for asks "What did you read?"', async ({ page }) => {
+  await setupTyped(page);
+  await v(page, 'typed-input').fill('I read on reddit that minoxidil is a scam');
+  await v(page, 'submit-text').click();
+  await expect(page.getByRole('heading', { name: 'What did you read?' })).toBeVisible();
+  await page.locator('[data-testid^="rumour-"]:visible').first().click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R11_/, { timeout: 15_000 });
+});

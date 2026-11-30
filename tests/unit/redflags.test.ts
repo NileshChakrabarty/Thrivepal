@@ -20,3 +20,4 @@ describe('ordinary sentences are not red flags', () => {
   for (const p of ['my hair fall has increased', 'mera mann nahi karta lagane ka', 'is it worth the money', 'I feel like it is not working', 'kuch farak nahi pada', 'jeans are tight', 'I live in Pune', 'the bottle smells different'])
     it(p, () => expect(detectRedFlag(p)).toBeNull());
 });
+

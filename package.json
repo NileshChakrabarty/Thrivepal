@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "next build && playwright test",
-    "screens": "node scripts/screens.mjs"
+    "screens": "node scripts/screens.mjs",
+    "check:copy": "node scripts/banned-words.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",

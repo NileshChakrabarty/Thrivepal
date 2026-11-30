@@ -1,78 +1,106 @@
 'use client';
-// Chrome pieces that need IndexedDB — loaded lazily so Dexie stays out of the first paint.
+// Header (title + menu) and the example banner. Loaded lazily because they read IndexedDB.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Bell } from 'lucide-react';
-import { setSettings, useSettings } from '@/lib/settings';
-import { exitSample, useActiveJourney } from '@/lib/journey';
-import { MonoLabel } from './primitives/note';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { exitSample, startSample, useActiveJourney } from '@/lib/journey';
+import { getPersona, PERSONAS } from '@/content/personas';
+import { Wordmark } from './primitives/mark';
+import { CATEGORY } from './illustrations/brand';
 
-/** Milestone nudges (simulated, in-app). Max 3 per course, neutral copy, no condition words. */
-export function NudgeBell() {
-  const { journey, card, week } = useActiveJourney();
-  const s = useSettings();
+const MENU: { href: string; label: string; testId: string }[] = [
+  { href: '/photos', label: 'My photos', testId: 'menu-photos' },
+  { href: '/answers', label: 'Past answers', testId: 'menu-answers' },
+  { href: '/decide?mode=refill', label: 'Refill', testId: 'menu-refill' },
+  { href: '/decide?mode=stop', label: 'I want to stop', testId: 'menu-stop' },
+  { href: '/privacy', label: 'Settings & privacy', testId: 'menu-privacy' },
+  { href: '/about', label: 'About', testId: 'menu-about' },
+];
+
+export function TopBar() {
+  const path = usePathname();
+  const { journey, card, week, loading } = useActiveJourney();
   const [open, setOpen] = useState(false);
-  const due = journey?.nudgesOn && card ? card.nudges.filter((n) => n.week <= week).slice(0, 3) : [];
-  const keyOf = (w: number) => `${journey?.id}:${w}`;
-  const unread = due.filter((n) => !s.dismissedNudges.includes(keyOf(n.week)));
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onClick = (e: MouseEvent) => { if (!panel.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onClick);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('mousedown', onClick); };
+  }, [open]);
+
+  const cat = card ? CATEGORY[card.category] : undefined;
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => {
-          setOpen((o) => !o);
-          if (!open && unread.length) setSettings({ dismissedNudges: [...s.dismissedNudges, ...unread.map((n) => keyOf(n.week))] });
-        }}
-        className="relative grid size-11 place-items-center rounded-full text-ink hover:text-kohl"
-        aria-label={unread.length ? `${unread.length} new note${unread.length > 1 ? 's' : ''}` : 'Notes'}
-        aria-expanded={open}
-        data-testid="nudge-bell"
-      >
-        <Bell size={20} strokeWidth={1.5} />
-        {unread.length > 0 && <span className="absolute right-[11px] top-[11px] size-[7px] rounded-full bg-saffron" aria-hidden="true" />}
-      </button>
-      {open && (
-        <div className="absolute right-0 top-12 z-40 w-[280px] rounded-[14px] border border-rule bg-sheet p-4 shadow-[0_1px_0_rgba(0,0,0,0.04)]" role="dialog" aria-label="Notes" data-testid="nudge-panel">
-          <MonoLabel as="p" className="mb-2">Notes · max 3 per course</MonoLabel>
-          {due.length === 0 ? (
-            <p className="font-serif text-[17px] italic text-ink-soft">Nothing yet. I’ll stay quiet.</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-rule">
-              {due.map((n) => (
-                <li key={n.week} className="py-2 text-[15px] leading-[21px]">
-                  <Link href="/journey" onClick={() => setOpen(false)} className="hover:text-kohl">
-                    {n.text}
+    <header className="no-print mx-auto flex h-[72px] w-full max-w-[1200px] items-center justify-between gap-3 px-5 md:px-8">
+      <Link href="/" className="-ml-1 flex min-h-11 items-center px-1" aria-label="thrivepal, home" data-testid="back-home">
+        <Wordmark />
+      </Link>
+      {!loading && journey && card && cat && (
+        <div className="flex min-w-0 items-center gap-2">
+          <Link
+            href="/"
+            className={`tp-press inline-flex min-h-10 min-w-0 items-center gap-1.5 truncate rounded-full border-2 border-ink px-4 text-[15px] font-bold ${cat.cls} ${cat.onStrong}`}
+            data-testid="home-title"
+          >
+            <span className="discreet-hide hidden truncate sm:inline">{card.shortName}</span>
+            <span className="discreet-only hidden sm:inline">Your treatment</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="shrink-0" data-testid="week-label">Week {week}</span>
+          </Link>
+          <div ref={panel} className="relative">
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              className="tp-press grid size-11 place-items-center rounded-full border-2 border-ink bg-card text-ink"
+              aria-label={open ? 'Close menu' : 'Menu'}
+              aria-expanded={open}
+              data-testid="menu-button"
+            >
+              {open ? <X size={22} strokeWidth={2} /> : <Menu size={22} strokeWidth={2} />}
+            </button>
+            {open && (
+              <nav className="tp-pop absolute right-0 top-14 z-40 w-[240px] overflow-hidden rounded-[24px] border-2 border-ink bg-card py-2 shadow-[var(--shadow-sticker)]" aria-label="Menu" data-testid="menu">
+                {MENU.map((m) => (
+                  <Link key={m.href} href={m.href} className="flex min-h-12 items-center px-5 text-[16px] font-semibold text-ink hover:bg-cream" data-testid={m.testId}>
+                    {m.label}
                   </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+                ))}
+              </nav>
+            )}
+          </div>
         </div>
       )}
-    </div>
+    </header>
   );
 }
 
-export function SampleBanner() {
-  const { activeJourneyId } = useSettings();
+/** Slim marigold bar across the very top while an example is open (DESIGN §6.1). */
+export function ExampleBanner() {
+  const { journey } = useActiveJourney();
   const router = useRouter();
   const path = usePathname();
-  if (!activeJourneyId?.startsWith('sample-') || path === '/' || path.startsWith('/insights') || path.startsWith('/about')) return null;
+  const persona = journey?.isSample && journey.personaId ? getPersona(journey.personaId) : undefined;
+  if (!persona || path.startsWith('/insights')) return null;
+  const next = PERSONAS[(PERSONAS.findIndex((p) => p.id === persona.id) + 1) % PERSONAS.length];
   return (
-    <div className="no-print mx-5 mb-2 flex items-center justify-between border-y border-rule py-1.5" data-testid="sample-banner">
-      <span className="label-mono text-ink-soft">You’re viewing a sample journey</span>
-      <button
-        type="button"
-        className="label-mono min-h-9 px-1 text-kohl underline underline-offset-4"
-        onClick={async () => {
-          const own = await exitSample();
-          router.push(own ? '/journey' : '/');
-        }}
-      >
-        Exit sample
-      </button>
+    <div className="no-print w-full border-b-2 border-ink bg-marigold text-on-color" data-testid="example-banner">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-2 gap-y-0 px-5 py-1.5 text-[14px] md:px-8">
+        <span className="font-bold">Example: {persona.name}, {persona.age}</span>
+        <span aria-hidden="true">·</span>
+        <span>{persona.banner}</span>
+        <span aria-hidden="true">·</span>
+        <button type="button" className="min-h-9 font-bold underline decoration-2 underline-offset-4" data-testid="try-another" onClick={async () => { await startSample(next.id); router.push('/'); }}>
+          Try another
+        </button>
+        <span aria-hidden="true">·</span>
+        <button type="button" className="min-h-9 font-bold underline decoration-2 underline-offset-4" data-testid="exit-example" onClick={async () => { await exitSample(); router.push('/'); }}>
+          Exit
+        </button>
+      </div>
     </div>
   );
 }
-

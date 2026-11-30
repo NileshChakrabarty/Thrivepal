@@ -57,7 +57,7 @@ export type RuleId =
   | 'R11_rumour'
   | 'R12_default';
 
-/** Plain-language description of each rule, shown in "Why this answer?". */
+/** Plain-language description of each rule (for the README, tests and debugging; not shown in the app). */
 export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
   R0_red_flag: 'You mentioned a warning sign. Safety comes before everything else.',
   R1_product_unsafe: 'The pack looks expired, very dark, or its smell/texture changed — so this bottle should not be used.',
@@ -66,11 +66,11 @@ export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
   R4_shedding_spike: 'Shedding is outside the expected window and well above your own earlier counts (more than 1.5×).',
   R5_shedding_outside_window: 'Shedding is outside the expected window but not sharply up versus your own counts.',
   R6_no_change_early: 'It is before the earliest fair week to judge this product.',
-  R7_no_change_honest: 'It is past the fair week to judge, and your aligned photos look about the same as day one.',
-  R8_no_change_improving: 'It is past the fair week to judge, and your aligned photos show less visible scalp than day one.',
+  R7_no_change_honest: 'It is past the fair week to judge, and your lined-up photos look about the same as when you started.',
+  R8_no_change_improving: 'It is past the fair week to judge, and your lined-up photos show less visible scalp than when you started.',
   R9_side_effect_known: 'This matches a known, usually manageable effect, with none of the see-a-doctor signs.',
   R9_side_effect_doctor: 'This effect is unfamiliar for this product or comes with a see-a-doctor sign.',
-  R10_worth_it: 'Based on your own change versus day one, and where you are on the timeline.',
+  R10_worth_it: 'Based on your own change since you started, and which week you are in.',
   R11_rumour: 'An evidence note for this claim, plus what switching would cost you.',
   R12_default: 'Not enough to go on yet. Too early to tell; a doctor can help if it persists.',
 };

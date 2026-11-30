@@ -7,32 +7,91 @@
   "isRx": false,
   "courseWeeks": 12,
   "judgeAtWeek": 12,
-  "packOptions": [{ "label": "200 ml · about 2 months", "days": 60 }],
-  "captureType": ["none"],
+  "packOptions": [
+    {
+      "label": "200 ml · about 2 months",
+      "days": 60
+    }
+  ],
+  "captureType": [
+    "none"
+  ],
   "photoViews": [],
-  "dimensions": ["shedding", "dryness", "confidence_social"],
+  "dimensions": [
+    "shedding",
+    "dryness",
+    "confidence_social"
+  ],
   "phases": [
-    { "fromWeek": 0, "toWeek": 4, "name": "starting", "whatsNormal": "A shampoo is in contact with the scalp briefly. Expect little visible change." },
-    { "fromWeek": 4, "toWeek": 12, "name": "settling", "whatsNormal": "Some people feel less breakage. It is supportive, not a treatment on its own." },
-    { "fromWeek": 12, "toWeek": 16, "name": "judge results", "whatsNormal": "A fair time to decide whether it's worth continuing." }
+    {
+      "fromWeek": 0,
+      "toWeek": 4,
+      "name": "starting",
+      "whatsNormal": "Expect little visible change from a shampoo yet."
+    },
+    {
+      "fromWeek": 4,
+      "toWeek": 12,
+      "name": "settling",
+      "whatsNormal": "Some feel less breakage. It helps, but isn't a treatment alone."
+    },
+    {
+      "fromWeek": 12,
+      "toWeek": 16,
+      "name": "judge results",
+      "whatsNormal": "A fair time to decide if it's worth it."
+    }
   ],
   "expectations": {
     "early": "This is supportive care alongside a treatment, not a treatment on its own.",
     "whenChangeShows": "Any change in breakage usually shows by week 12.",
     "whatWorkingMeans": "Working means less breakage and a scalp that feels comfortable."
   },
-  "signalsOfWorking": ["Less breakage when washing"],
+  "signalsOfWorking": [
+    "Less breakage when washing"
+  ],
   "commonEffects": [
-    { "key": "dryness", "label": "Dryness on thin hair", "tips": ["Use a light conditioner on the lengths only.", "Wash every other day instead of daily.", "Rinse with lukewarm, not hot, water."], "seeDoctorIf": ["Scalp cracks or bleeds"] }
+    {
+      "key": "dryness",
+      "label": "Dryness on thin hair",
+      "tips": [
+        "Use a light conditioner on the lengths only.",
+        "Wash every other day instead of daily.",
+        "Rinse with lukewarm, not hot, water."
+      ],
+      "seeDoctorIf": [
+        "Scalp cracks or bleeds"
+      ]
+    }
   ],
-  "redFlags": ["Severe rash or swelling"],
+  "redFlags": [
+    "Severe rash or swelling"
+  ],
   "rumours": [
-    { "key": "shampoo_enough", "claim": "A DHT shampoo alone is enough", "answer": "Shampoos sit on the scalp for minutes. They are supportive; for pattern hair loss a doctor-prescribed treatment does most of the work." }
+    {
+      "key": "shampoo_enough",
+      "claim": "A DHT shampoo alone is enough",
+      "answer": "A shampoo sits on your scalp for minutes, so it can only support treatment.",
+      "switchingCost": "For pattern hair loss, a doctor-prescribed treatment does most of the work."
+    }
   ],
-  "storage": ["Store below 30°C."],
-  "essentials": "If money is tight, any gentle shampoo is fine. The prescribed treatment matters more.",
-  "nudges": [{ "week": 12, "text": "Week 12 — a fair moment to decide if this is worth it." }],
+  "storage": [
+    "Store below 30°C."
+  ],
+  "essentials": "If money is tight, any gentle shampoo is fine.",
+  "nudges": [
+    {
+      "week": 12,
+      "text": "Week 12 check"
+    }
+  ],
   "evidenceNote": "Supportive, not a treatment on its own.",
-  "sources": [{ "title": "DermNet — Male pattern hair loss", "url": "https://dermnetnz.org/topics/male-pattern-hair-loss" }],
-  "sourceStatus": "to_verify"
+  "sources": [
+    {
+      "title": "DermNet — Male pattern hair loss",
+      "url": "https://dermnetnz.org/topics/male-pattern-hair-loss"
+    }
+  ],
+  "sourceStatus": "to_verify",
+  "sideEffectChip": "Dry hair or scalp"
 }

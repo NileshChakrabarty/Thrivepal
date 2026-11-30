@@ -1,4 +1,4 @@
-// Single-weight ink line drawings (DESIGN §3.5). No real faces, no photos.
+// Example drawings (stand-ins for photos in the examples). No real faces, no photos.
 import { mulberry32 } from '@/lib/wave';
 import type { Illustration } from '@/lib/types';
 
@@ -107,7 +107,7 @@ export function IllustrationView({ ill, className, batch }: { ill: Illustration;
   return <Stipple view={ill.view} density={ill.density} seed={ill.seed} className={className} />;
 }
 
-/** Simple line portraits — a few strokes, no facial detail (DESIGN §3.5). */
+/** Simple line portraits — a few strokes, no facial detail. */
 export function LinePortrait({ variant, className }: { variant: string; className?: string }) {
   const hair: Record<string, string> = {
     a: 'M30 44c2-16 14-26 30-26s28 9 30 24c-6-6-12-8-18-8-6 4-16 6-26 4-6 0-12 2-16 6z', // receding temples

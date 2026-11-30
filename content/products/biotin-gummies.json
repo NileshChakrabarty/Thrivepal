@@ -7,34 +7,105 @@
   "isRx": false,
   "courseWeeks": 12,
   "judgeAtWeek": 12,
-  "packOptions": [{ "label": "30 gummies · 1 month", "days": 30 }, { "label": "60 gummies · 2 months", "days": 60 }],
-  "captureType": ["none"],
+  "packOptions": [
+    {
+      "label": "30 gummies · 1 month",
+      "days": 30
+    },
+    {
+      "label": "60 gummies · 2 months",
+      "days": 60
+    }
+  ],
+  "captureType": [
+    "none"
+  ],
   "photoViews": [],
-  "dimensions": ["breakage", "nails", "shedding", "confidence_social"],
+  "dimensions": [
+    "breakage",
+    "nails",
+    "shedding",
+    "confidence_social"
+  ],
   "phases": [
-    { "fromWeek": 0, "toWeek": 4, "name": "starting", "whatsNormal": "No visible change is expected yet." },
-    { "fromWeek": 4, "toWeek": 12, "name": "settling", "whatsNormal": "Some people notice stronger nails or less breakage. Many notice nothing." },
-    { "fromWeek": 12, "toWeek": 16, "name": "judge results", "whatsNormal": "A fair time to decide whether it is worth continuing." }
+    {
+      "fromWeek": 0,
+      "toWeek": 4,
+      "name": "starting",
+      "whatsNormal": "No visible change is expected yet."
+    },
+    {
+      "fromWeek": 4,
+      "toWeek": 12,
+      "name": "settling",
+      "whatsNormal": "Some notice stronger nails or less breakage. Many notice nothing."
+    },
+    {
+      "fromWeek": 12,
+      "toWeek": 16,
+      "name": "judge results",
+      "whatsNormal": "A fair time to decide if it's worth it."
+    }
   ],
   "expectations": {
     "early": "Gummies are a support, not a regrowth treatment. Expect nothing visible in the first month.",
     "whenChangeShows": "Any change, like less breakage or stronger nails, tends to show by week 12.",
     "whatWorkingMeans": "Working means less breakage or stronger nails. It does not mean new hair on its own."
   },
-  "signalsOfWorking": ["Less breakage when combing", "Stronger nails (subjective)"],
+  "signalsOfWorking": [
+    "Less breakage when combing",
+    "Stronger nails (subjective)"
+  ],
   "commonEffects": [
-    { "key": "stomach", "label": "Mild stomach upset", "tips": ["Take it with food.", "Keep to the dose on the pack."], "seeDoctorIf": ["It keeps happening"] }
+    {
+      "key": "stomach",
+      "label": "Mild stomach upset",
+      "tips": [
+        "Take it with food.",
+        "Keep to the dose on the pack."
+      ],
+      "seeDoctorIf": [
+        "It keeps happening"
+      ]
+    }
   ],
-  "redFlags": ["Severe rash", "Swelling of face or lips"],
+  "redFlags": [
+    "Severe rash",
+    "Swelling of face or lips"
+  ],
   "rumours": [
-    { "key": "biotin_regrows", "claim": "Biotin regrows hair", "answer": "Biotin mainly helps people who are low in it, which is uncommon. For pattern hair loss it is a support, not a treatment.", "switchingCost": "Dropping the gummies does not affect your topical treatment." },
-    { "key": "lab_tests", "claim": "Biotin is harmless before blood tests", "answer": "High-dose biotin can interfere with some blood tests, including some thyroid and heart tests. Tell the lab or doctor that you take it." }
+    {
+      "key": "biotin_regrows",
+      "claim": "Biotin regrows hair",
+      "answer": "Biotin mainly helps people who are low in it, which is uncommon.",
+      "switchingCost": "Dropping the gummies doesn't affect your hair treatment."
+    },
+    {
+      "key": "lab_tests",
+      "claim": "Biotin is harmless before blood tests",
+      "answer": "High-dose biotin can upset some blood tests, including thyroid and heart tests.",
+      "switchingCost": "Tell the lab or doctor that you take it."
+    }
   ],
-  "storage": ["Store in a cool, dry place.", "Keep the lid closed so gummies don't stick together."],
-  "essentials": "If money is tight, the topical treatment matters more than gummies for pattern hair loss. Ask a doctor before dropping anything prescribed.",
+  "storage": [
+    "Store in a cool, dry place.",
+    "Keep the lid closed so gummies don't stick together."
+  ],
+  "essentials": "If money is tight, your hair treatment matters more than gummies.",
   "smallerPack": "A 30-gummy pack instead of 60 (simulated).",
-  "nudges": [{ "week": 12, "text": "Week 12 — a fair moment to decide if this is worth it." }],
+  "nudges": [
+    {
+      "week": 12,
+      "text": "Week 12 check"
+    }
+  ],
   "evidenceNote": "Biotin mainly helps people with a deficiency. It is a support, not a regrowth treatment.",
-  "sources": [{ "title": "NIH Office of Dietary Supplements — Biotin fact sheet", "url": "https://ods.od.nih.gov/factsheets/Biotin-HealthProfessional/" }],
-  "sourceStatus": "to_verify"
+  "sources": [
+    {
+      "title": "NIH Office of Dietary Supplements — Biotin fact sheet",
+      "url": "https://ods.od.nih.gov/factsheets/Biotin-HealthProfessional/"
+    }
+  ],
+  "sourceStatus": "to_verify",
+  "sideEffectChip": "Upset stomach"
 }

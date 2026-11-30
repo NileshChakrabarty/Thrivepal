@@ -1,48 +1,50 @@
 # thrivepal
 
-**Is it working? Ask your day one.**
-A quiet companion for Man Matters treatments (hair, beard, energy, dandruff). Concept built for the Mosaic Fellowship — not an official Man Matters product, not medical advice.
+**Is your Man Matters treatment working? Ask, and get a straight answer.**
+Concept built for the Mosaic Fellowship — not an official Man Matters product, not medical advice.
 
 > **Live:** https://thrivepal.vercel.app
 
-## Reviewer quick start (≈ 30 seconds)
+## Reviewer quick start (≈ 20 seconds)
 
-1. Open the live link (phone or laptop — on a laptop the app sits on a “desk” with notes in the margin).
-2. Tap any of the four index cards under **Try a sample journey** — Kabir, Arjun, Rohan or Dev.
-3. Watch his words type in, then read the **Answer Card**: his day one beside today, where he is on the product’s real timeline, one honest next step. Tap **Why this answer?** to see which rule fired.
+1. Open the live link on a laptop.
+2. Click **Just looking? See an example**. You land on the real Home screen as Kabir (21, week 5 of minoxidil), with his question already filled in.
+3. Click **See answer**. That's it — two clicks, no sign-up, no network AI.
+4. Use **Try another** in the marigold bar to cycle Kabir → Arjun → Rohan → Dev, and **Exit** to start your own (4 short questions).
 
-That is one tap, no sign-up, no network AI. Then explore: *← back to your journey*, the ruler of weeks, Rohan’s **doctor summary** (prints to A4), Dev’s **Report this batch**, **For Mosaic** in the landing footer, and **Settings → Demo tools** to move time forward and see milestone nudges.
+| Example | Their question | Answer |
+|---|---|---|
+| Kabir, 21 · minoxidil wk 5 | “Hair fall has increased. Should I switch?” | This is normal for week 5. |
+| Arjun, 22 · energy capsules wk 8 | “Is this even worth ₹1,000?” | You’ve improved since you started. |
+| Rohan, 24 · minoxidil wk 20 | “I’ve used it every day. Nothing is changing.” | This doesn’t seem to be working. Talk to a doctor. |
+| Dev, 23 · minoxidil wk 3 | “My bottle has turned yellow. Is it safe?” | Your bottle is fine to use. |
 
 ## The problem
 
 Young men on Man Matters treatments quit in months 1–3 — before slow treatments can work — because they judge change from memory against price, read normal effects (early shedding, a yellow bottle) as failure, and decide alone. Many switch to another brand of the *same drug*. Genuine non-responders are never routed to a better plan.
 
-Thrivepal takes ~90 seconds on day one (pack scan, guided photos, a 30-second voice note), then stays silent. At a moment of doubt the customer talks, taps or points his camera and gets **one card** ending in one of three verdicts: **On track · Too early to tell · Talk to a doctor**. Every doubt and quit reason becomes anonymised insight for Mosaic.
+Thrivepal asks four short questions once (product, when you started, what bothers you, an optional photo), then stays out of the way. When he's worried he talks, taps or types, and gets **one answer** in plain words: *This is normal* · *Too early to tell* · *Talk to a doctor*. What people ask and why they stop becomes anonymous data for Mosaic.
 
-## What’s built (PRD §5)
+## The flow
 
-| | Route |
+| Screen | Route |
 |---|---|
-| Landing with 4 sample journeys + “Start my own” | `/` |
-| Day Zero: pack scan → guided photos → voice baseline → expectations → quiet promise | `/start` |
-| Journey home: Almanac timeline, “Something feels off?”, last answer, next sensible check, supply | `/journey` |
-| Doubt flow: voice / chips / typing → classification → one capture (or none) → thinking → answer | `/doubt` |
-| Answer Card (deep-linkable) | `/answer/:id` |
-| Refill check and “I want to stop” (six tailored paths) | `/decide?mode=refill \| stop` |
-| Honest verdict + doctor summary (print-friendly A4), simulated consult booking | `/doctor-summary/:journeyId` |
-| Rumour answers (“ask before you switch”), quality report + batch alert | inside `/doubt` |
-| Mosaic Insights (six panels, ~300 seeded events + this session’s) | `/insights` |
-| Privacy & settings, delete everything, discreet mode, language, theme, demo time-travel | `/privacy` |
-| About, disclaimers, clinical-review status, sources | `/about` |
+| Setup (first visit): product → when you started → what's bothering you → photo (hair/beard only) | `/` |
+| Home: “Where you are” (week, progress strip, one plain line) beside “How's it going?” (Tap to talk, text box, chips) | `/` |
+| Follow-up, only when it changes the answer: one question, or one photo (camera modal with upload + skip) | `/` |
+| Answer: plain headline + icon, Before / Now, two-sentence Why, one button, Listen | `/answer/:id` |
+| Menu: My photos · Past answers · Refill · I want to stop · Settings & privacy · About | `/photos` `/answers` `/decide` `/privacy` `/about` |
+| Book a free doctor call (notes print to A4) | `/doctor-summary/:id` |
+| For Mosaic (linked only from About) | `/insights` |
 
-Six product cards across four categories live in `content/products/*.json` (minoxidil 5%, biotin gummies, beard minoxidil, shilajit + ashwagandha capsules, 1% ketoconazole shampoo, DHT-blocker shampoo). **All clinical content is a conservative draft — “Reviewed by: pending clinical review”.** Every card’s `sourceStatus` is `to_verify`: the linked pages were checked to exist and match the topic, but no claim has been clinically verified.
+Six product cards across four categories live in `content/products/*.json`. **All clinical content is a conservative draft — not yet reviewed by a doctor.** Every card's `sourceStatus` is `to_verify`.
 
 ## How it decides
 
 ```mermaid
 flowchart LR
   subgraph Browser["Browser (all customer data in IndexedDB)"]
-    UI[Screens & primitives] --> V[Verdict engine R0–R12<br/>deterministic]
+    UI[Screens] --> V[Answer rules R0–R12<br/>deterministic]
     UI --> CV[MediaPipe<br/>light · steady · angle · hair segmentation]
     UI --> FB[Fallbacks<br/>keyword classifier · templates · Web Speech]
     V --> UI
@@ -55,9 +57,9 @@ flowchart LR
   API --> S[Sarvam AI<br/>saaras STT codemix · bulbul TTS]
 ```
 
-- **The verdict is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId`. The language model only writes the words, under constraints (no promises, no diagnosis, quotes must be verbatim — checked client-side — and the template is used if anything fails).
-- **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416 for self-harm). Nothing but the event type is logged.
-- **Photo analysis** compares the same view only; segmentation and the vision model must agree (±0.03), otherwise “about the same, low confidence”. Never hair counts or Norwood stages for scalp photos. Every measurement states its confidence and “Trends, not a diagnosis.”
+- **The answer is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId` on the answer (`data-rule` in the page, for reviewers). The language model only writes the words, under constraints (no promises, no diagnosis, ≤ 2 sentences, quotes verbatim — checked client-side — template used if anything fails).
+- **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
+- **Photos are asked for only when they can change the answer** (e.g. no hair-fall photo in weeks 2–8, where more hair fall is normal whatever the count).
 
 ## Run it
 
@@ -73,55 +75,63 @@ npm run dev                  # http://localhost:3000
 | `GROQ_MODEL` | `qwen/qwen3.8-27b` | Confirmed via `GET /openai/v1/models`; the only model on the account that reads images |
 | `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | Text-only calls, tried when the primary is rate-limited or slow |
 | `SARVAM_API_KEY` | — | STT + TTS |
-| `SARVAM_STT_MODEL` | `saaras:v3` | `mode: codemix`; `saaras:v4` also works |
+| `SARVAM_STT_MODEL` | `saaras:v3` | `mode: codemix` |
 | `SARVAM_TTS_MODEL` / `SARVAM_TTS_SPEAKER` | `bulbul:v3` / `rahul` | mp3, preprocessing on |
 | `THRIVEPAL_DISABLE_AI` | — | `1` forces every fallback (used by e2e) |
 
-With any key missing the app still works end to end, and a subtle “Some AI features are limited” note appears.
+With any key missing the app still works end to end, and a small “Some features are limited” note appears in the footer.
 
 ### Tests
 
 ```bash
-npm test            # 79 unit tests: verdict rules R0–R12, week/supply, fallbacks (EN + Hinglish + Devanagari), quality checks, WAV, personas, seed
-npm run test:e2e    # Playwright (13): four sample journeys (1 tap, <10 s, zero AI requests), typed Day Zero + doubt with AI disabled,
-                    # capture routing + skips, red flags, six stop reasons, refill, discreet mode, time travel, nudges, delete everything
-npm run screens     # light + dark screenshots of every screen → docs/screens (needs a running server on :3100)
+npm test            # 79 unit tests: answer rules R0–R12, week/supply, fallbacks (EN + Hinglish + Devanagari), quality checks, WAV, examples, seed
+npm run test:e2e    # 15 Playwright tests: each example in ≤ 3 clicks with zero AI requests, desktop two-column layout, own setup typed-only,
+                    # photo only when it helps, red flags, six stop reasons, refill, discreet mode, time travel, delete everything
+npm run check:copy  # fails if a banned concept word ("journey", "doubt", "day one", "verdict", …) appears in any user-facing string
+npm run screens     # every screen at 1440×900 and 390×844 → docs/screens (needs a running server on :3100)
 ```
 
 ## Design
 
-`Thrivapal_DESIGN.md` overrides PRD §13. The look is paper and ink: warm paper with a faint grain, hairline rules, Instrument Serif for things he should *feel*, Geist for things he should *do*, JetBrains Mono for things he should *check*. Primitives (`components/primitives`): `Sheet`, `Diptych`, `InkLine` (voice — a hairline that becomes a live ink trace; no orb), `Almanac` (ruler of weeks; no progress bars), `VerdictMark` (word + drawn circle / dotted underline / margin bracket — never colour alone), `ContactSheet` frames with wipe compare, `GuideFrame`, `LabelCard`, `MonoLabel`, `SerifQuote`, `InkButton`, `TextChip`, `MarginNote`, `ThenNowMark`. Screenshots: `docs/screens/`.
+`DESIGN.md` (v2) overrides PRD §13: **website first, warm and vibrant.** Cream page, flat solid colour blocks (marigold, tomato, teal, cobalt, lime, blush, sky, mint), Bricolage Grotesque headings, Plus Jakarta Sans body with tabular numbers, 28px rounded cards, pill buttons, a 4px ink “sticker” shadow only on the question and answer cards, flat bold SVG illustrations with 2.5px ink outlines. Answer colours: normal `#1FA463`, too early `#E89B00`, doctor `#2F5BFF`, safety `#D92D20` — always with a heading and an icon, never colour alone. Light is the default; dark exists only as a setting. No gradients, glass, sparkles, chat bubbles or emoji.
+
+Key pieces: `TopBar` + `ExampleBanner` (`components/ChromeLive.tsx`), `TreatmentShell` / `WhereYouAre` / `ProgressStrip` (`components/screens/Shell.tsx`), `TalkBox` (round marigold Tap to talk → tomato with pulsing ring and live sound bars), `AnswerBanner` + `Diptych` (Before / Now), `GuidedCamera` (modal), `ProductArt` / `StepArt` (`components/illustrations/brand.tsx`). Screenshots: `docs/screens/` (`*-desktop.png`, `*-mobile.png`).
+
+## Copy rules
+
+Every screen: one question or statement as the title (≈ 8 words) plus at most one short line, one primary button, plain words, second person — never describing the app. Banned in the UI: quiet companion, day one, journey, moment, doubt, baseline, signal, nudge, insight, verdict, persona, sample journey, almanac, then & now (enforced by `npm run check:copy`). Loading text is just “Checking…” / “Comparing your photos…”.
 
 ## AI tools used
 
 - **Coding agent:** Claude Code (Claude Opus 5.5) built the app from the PRD and design spec.
-- **Groq** (OpenAI-compatible API, plain `fetch`): label reading, photo comparison, shed-hair estimate, close-ups, baseline markers, doubt classification, answer wording. `qwen/qwen3.8-27b` for everything (it is the account's only vision model), `openai/gpt-oss-20b` as the text fallback. JSON-schema output from Zod schemas, re-validated with Zod, one corrective retry, then fallback. Typical call ≈ 0.3–0.7 s.
-- **Sarvam AI**: speech-to-text (`saaras`, codemix, Hinglish) and text-to-speech (`bulbul`). Endpoints and field names taken from docs.sarvam.ai API reference.
+- **Groq** (OpenAI-compatible API, plain `fetch`): label reading, photo comparison, shed-hair estimate, close-ups, starting-point markers, question classification, answer wording. JSON-schema output from Zod schemas, re-validated with Zod, one corrective retry, then fallback. Typical call ≈ 0.3–0.7 s.
+- **Sarvam AI**: speech-to-text (`saaras`, codemix, Hinglish) and text-to-speech (`bulbul`).
 - **MediaPipe Tasks Vision** (in-browser): face landmarker for head pose/distance/alignment, multiclass selfie segmenter for hair vs scalp.
 
-## Decisions made where the spec was ambiguous (calmer, simpler, more honest)
+## Decisions made where the spec was ambiguous (simpler, calmer, more honest)
 
-1. **Voice replies default off.** PRD §7.5 says auto read-aloud; DESIGN §5 (which wins) says “no sound by default”. A `▶ LISTEN` control is on every answer; turning on *Voice replies* in Settings makes answers read themselves.
-2. **Settings live in `localStorage`** (theme, discreet, language, demo offset), not the Dexie `settings` table, so theme and discreet mode apply before first paint. *Delete everything* clears both.
-3. **Sample audio**: the Sarvam account had no credits at build time, so the fictional personas’ day-one notes and read-aloud answers were generated offline with system voices and are labelled “sample voice”. Sample answers are fully precomputed; their verdicts still come from the rule engine (unit-tested against PRD §12).
-4. **AI provider**: the app was first built on Google Gemini and then switched to Groq at the owner’s request. Photos that only need a visual trend (scalp/beard comparison, drain, close-up) are sent at 512 px to fit Groq’s free-tier token limit; pack labels stay at 1024 px so batch and expiry print is legible. A rate-limited call (429) falls back for that one call only, rather than switching AI off for the session.
-5. **R10 “worth it”** needs to know whether things improved. For products without photos it asks one question (“Compared with your day one…”) and, for the energy card, offers clearly labelled demo health data.
-6. **R9 side effects** ask “Is any of this happening?” using the card’s `seeDoctorIf` list, so the rule can be applied honestly.
-7. **Pack size** defaults to the card’s first pack option (one fewer question). Dose is asked only when the card has two options.
-8. **“Use a saved photo”** is offered for pack, bottle, drain and close-up shots, never for aligned scalp/beard photos, where the shutter only enables after light, steadiness and angle checks pass.
-9. **Switching brand** is detected from the free-text “Something else” stop reason rather than adding a seventh option.
-10. **Live partial transcripts** appear only with the browser’s speech recognition. With Sarvam the line shows “listening…” and then the final, editable transcript (allowed by PRD §10.9).
-11. **Doctor summary “Share”** uses the Web Share API. Since data is on-device only, the fallback tells you to use *Download PDF* for a doctor.
-12. **Framer Motion was replaced with CSS animations** (same ink-draw, stamp and sheet-reveal motions) to keep mobile Lighthouse ≥ 90.
+1. **Spoken answers don't auto-play.** Every answer has a **Listen** button; *Read answers out loud* in Settings makes them read themselves (off by default, never in discreet mode).
+2. **Dose and pack size aren't asked.** Setup is four questions; dose defaults to the product's standard dose and pack to its first option (used only for the refill estimate).
+3. **The starting point is step 3** (“What's bothering you most right now?”) — saved silently, with markers extracted in the background.
+4. **One photo at setup** (the product's first view), not three. Photos later are asked for only when they can change the answer; **Upload a photo instead** is always offered (laptops).
+5. **Home chips** vary by category (no “More hair fall” for energy or dandruff; the side-effect chip uses the product's own wording). The bottle and rumour paths are reached by typing (“my bottle turned yellow”).
+6. **Primary button on a “normal / too early” answer** reads “Check again at week N” (DESIGN §6.4) and returns Home.
+7. **Milestone reminders and the in-app bell were removed** — Home shows nothing but “Where you are” and “How's it going?”.
+8. **Examples** are the same Home screen with the question pre-filled; their answers are precomputed (no network) and their answer audio was regenerated offline with system voices, labelled “Example voice”.
+9. **AI provider:** first built on Gemini, switched to Groq at the owner's request. Trend photos go at 512 px to fit Groq's free tier; a rate-limited call falls back for that one call only.
+10. **Settings live in `localStorage`** so theme and discreet mode apply before first paint. *Delete everything* clears both.
+11. **Doctor call** is simulated (“Demo — no call was booked”); the notes print cleanly to A4.
 
 ## Limitations
 
-- **Groq free tier:** about 7,000 input tokens per minute for `qwen/qwen3.8-27b`. A doubt that compares two photos uses roughly half of that, so two photo doubts within the same minute make the second one use the on-device fallback (“about the same, low confidence” and template wording). A paid Groq tier removes this.
+- **Groq free tier:** about 7,000 input tokens per minute for `qwen/qwen3.8-27b`. A question that compares two photos uses roughly half of that, so two photo questions within the same minute make the second one use the on-device fallback (“about the same, low confidence” and template wording). A paid Groq tier removes this.
 - **Sarvam:** the provided key returns *402 / no credits*. The proxies are implemented against the documented API and fail gracefully (browser speech recognition and `speechSynthesis` take over), but Hinglish transcription and Sarvam voice could not be verified live. Add credits and they switch on with no code change.
 - **Web Speech fallback** varies: Chrome sends audio to Google, Safari iOS support is partial, and Firefox has none (typing always works).
 - **Photo analysis** is a trend signal, not validated against dermatologist assessment (PRD §19). MediaPipe models load from Google’s CDN on camera screens only.
 - **Health data** is simulated (web apps can’t read Health Connect / HealthKit).
-- **Lighthouse (mobile, local production build):** accessibility 100 and best practices 100 everywhere; performance 92–96 on landing, journey, answer, doctor summary, decide, start, privacy and about. `/insights` scores ≈ 87 because its report is computed client-side and charts are heavy.
+- **Lighthouse** was measured on the earlier paper-and-ink version (performance 92–96, accessibility and best practices 100). The v2 redesign adds two web fonts and has not been re-measured.
+- **Answer in place:** on desktop the answer replaces the right column while “Where you are” stays put, but it is technically a new route (`/answer/:id`) so answers stay linkable; the left column re-renders identically.
+- **Safari / iOS** and real-camera capture were checked by hand only; the e2e suite runs headless Chromium.
 - Rate limiting is in-memory per serverless instance (fine for a demo, not for abuse at scale).
 - No real auth, ordering, payments or Man Matters integration — all simulated and labelled.
 

@@ -1,7 +1,7 @@
 'use client';
-// The Diptych — DESIGN §6.1. Two sheets like an open notebook: DAY 1 (aged) beside TODAY.
+// Before / Now — DESIGN §6.4: two side-by-side cards, "When you started" (soft colour) and "Today" (white).
 import type { Confidence, PhotoRef } from '@/lib/types';
-import { MonoLabel, SerifQuote, TextChip, ThenNowMark } from './base';
+import { MonoLabel, SerifQuote } from './base';
 import { Frame, PlayStrip, photoCaption } from './media';
 
 export interface DiptychThen {
@@ -22,56 +22,32 @@ export interface DiptychNow {
   batch?: string;
 }
 
-export function Diptych({ then, now, week }: { then: DiptychThen; now: DiptychNow; week: number }) {
+export function Diptych({ then, now, week, soft = 'bg-sky' }: { then: DiptychThen; now: DiptychNow; week: number; soft?: string }) {
   return (
-    <div className="relative" data-testid="diptych">
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2">
-        {/* DAY 1 */}
-        <section aria-label="Day one" className="rounded-t-[14px] border border-rule bg-sheet-aged p-3.5 min-[360px]:rounded-l-[14px] min-[360px]:rounded-tr-none min-[360px]:border-r-0">
-          <MonoLabel as="h3" className="mb-2">Day 1 · week 0</MonoLabel>
-          {then.quote && <SerifQuote size="sm" className="text-ink/85">{then.quote}</SerifQuote>}
-          {then.markers.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap gap-1">
-              {then.markers.slice(0, 3).map((m) => (
-                <TextChip key={m} size="sm" className="border-ink/30 text-ink-soft">
-                  {m}
-                </TextChip>
-              ))}
-            </div>
-          )}
-          {then.photo && <Frame photo={then.photo} caption={photoCaption(then.photo)} size="sm" className="mt-3" />}
-          {(then.audioSrc || then.audioBlobId) && (
-            <div className="mt-3">
-              <PlayStrip ticks={then.waveform ?? []} src={then.audioSrc} blobId={then.audioBlobId} sample={then.sampleAudio} testId="play-day-one" />
-            </div>
-          )}
-        </section>
-
-        {/* TODAY */}
-        <section
-          aria-label={`Today, week ${week}`}
-          style={{ ['--d' as string]: '220ms' }}
-          className="tp-slide relative rounded-b-[14px] border border-rule bg-sheet p-3.5 min-[360px]:rounded-r-[14px] min-[360px]:rounded-bl-none"
-        >
-          {/* notebook spine */}
-          <span className="absolute inset-x-3 top-0 h-px bg-rule-strong min-[360px]:inset-x-auto min-[360px]:inset-y-3 min-[360px]:left-0 min-[360px]:h-auto min-[360px]:w-px" aria-hidden="true" />
-          <MonoLabel as="h3" className="mb-2 text-ink">Today · week {week}</MonoLabel>
-          {now.quote && <SerifQuote size="sm">{now.quote}</SerifQuote>}
-          {now.finding && <p className="mt-2 text-[14px] leading-5 text-ink">{now.finding}</p>}
-          {now.photo && <Frame photo={now.photo} caption={photoCaption(now.photo)} size="sm" className="mt-3" batch={now.batch} />}
-          {now.measurementLine && (
-            <p className="data-mono mt-3 text-[12px] leading-[17px] text-ink" data-testid="measurement-line">
-              {now.measurementLine}
-              {now.confidence && !/confidence/.test(now.measurementLine) && <> · confidence: {now.confidence}</>}
-            </p>
-          )}
-          {(now.photo || now.measurementLine) && <p className="label-mono mt-1.5 text-[10px] text-ink-soft">Trends, not a diagnosis.</p>}
-        </section>
-      </div>
-      {/* then → now connector over the spine */}
-      <span className="pointer-events-none absolute left-1/2 top-[13px] hidden -translate-x-1/2 bg-paper px-0.5 text-ink min-[360px]:block" aria-hidden="true">
-        <ThenNowMark size={7} />
-      </span>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="diptych">
+      <section aria-label="Before, when you started" style={{ ['--d' as string]: '80ms' }} className={`tp-pop rounded-[28px] border-2 border-ink p-5 text-on-color ${soft}`}>
+        <MonoLabel as="h3" className="mb-1 !text-on-color">Before</MonoLabel>
+        <p className="mb-3 font-display text-[20px] font-bold leading-6">When you started</p>
+        {then.quote ? <SerifQuote size="sm" className="!text-on-color">{then.quote}</SerifQuote> : <p className="text-[15px]">You didn’t say anything when you started.</p>}
+        {then.photo && <Frame photo={then.photo} caption={photoCaption(then.photo)} className="mt-4" />}
+        {(then.audioSrc || then.audioBlobId) && (
+          <div className="mt-4">
+            <PlayStrip ticks={then.waveform ?? []} src={then.audioSrc} blobId={then.audioBlobId} sample={then.sampleAudio} label="Play your first voice note" testId="play-first" />
+          </div>
+        )}
+      </section>
+      <section aria-label={`Now, week ${week}`} style={{ ['--d' as string]: '160ms' }} className="tp-pop rounded-[28px] border-2 border-ink bg-card p-5">
+        <MonoLabel as="h3" className="mb-1">Now · week {week}</MonoLabel>
+        <p className="mb-3 font-display text-[20px] font-bold leading-6">Today</p>
+        {now.quote && <SerifQuote size="sm">{now.quote}</SerifQuote>}
+        {now.finding && <p className="mt-2 text-[15px] text-ink">{now.finding}</p>}
+        {now.photo && <Frame photo={now.photo} caption={photoCaption(now.photo)} className="mt-4" batch={now.batch} />}
+        {now.measurementLine && (
+          <p className="mt-4 rounded-2xl bg-cream px-4 py-3 text-[15px] font-semibold leading-[22px] text-ink" data-testid="measurement-line">
+            {now.measurementLine}
+          </p>
+        )}
+      </section>
     </div>
   );
 }

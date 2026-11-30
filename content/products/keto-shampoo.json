@@ -7,33 +7,110 @@
   "isRx": false,
   "courseWeeks": 6,
   "judgeAtWeek": 4,
-  "packOptions": [{ "label": "100 ml · about 6 weeks", "days": 42 }],
-  "captureType": ["closeup"],
-  "photoViews": ["scalp_closeup"],
-  "dimensions": ["flakes", "itch", "redness", "confidence_social"],
+  "packOptions": [
+    {
+      "label": "100 ml · about 6 weeks",
+      "days": 42
+    }
+  ],
+  "captureType": [
+    "closeup"
+  ],
+  "photoViews": [
+    "scalp_closeup"
+  ],
+  "dimensions": [
+    "flakes",
+    "itch",
+    "redness",
+    "confidence_social"
+  ],
   "phases": [
-    { "fromWeek": 0, "toWeek": 2, "name": "relief starting", "whatsNormal": "Itch often eases first. Flakes take a little longer." },
-    { "fromWeek": 2, "toWeek": 4, "name": "clearer", "whatsNormal": "Most people see fewer flakes by now." },
-    { "fromWeek": 4, "toWeek": 8, "name": "maintenance", "whatsNormal": "Often 1–2 times a week. Dandruff can return with season or sweat." }
+    {
+      "fromWeek": 0,
+      "toWeek": 2,
+      "name": "relief starting",
+      "whatsNormal": "Itch often eases first. Flakes take a little longer."
+    },
+    {
+      "fromWeek": 2,
+      "toWeek": 4,
+      "name": "clearer",
+      "whatsNormal": "Most people see fewer flakes by now."
+    },
+    {
+      "fromWeek": 4,
+      "toWeek": 8,
+      "name": "maintenance",
+      "whatsNormal": "Once or twice a week is usually enough now."
+    }
   ],
   "expectations": {
     "early": "Itch usually eases in the first two weeks.",
     "whenChangeShows": "Fewer flakes usually by week 2–4.",
     "whatWorkingMeans": "Working means fewer flakes and less itch. Then you can use it less often."
   },
-  "signalsOfWorking": ["Less itch", "Fewer flakes on shoulders", "Less redness"],
+  "signalsOfWorking": [
+    "Less itch",
+    "Fewer flakes on shoulders",
+    "Less redness"
+  ],
   "commonEffects": [
-    { "key": "dryness", "label": "Dry hair or scalp", "tips": ["Condition the lengths of your hair.", "Don't over-wash — use as directed.", "Leave it on for the time on the label, then rinse well."], "seeDoctorIf": ["Scalp cracks or bleeds"] },
-    { "key": "irritation", "label": "Irritation or burning", "tips": ["Rinse thoroughly.", "Use it less often for a week."], "seeDoctorIf": ["Rash or swelling", "Burning that doesn't stop after rinsing"] }
+    {
+      "key": "dryness",
+      "label": "Dry hair or scalp",
+      "tips": [
+        "Condition the lengths of your hair.",
+        "Don't over-wash — use as directed.",
+        "Leave it on for the time on the label, then rinse well."
+      ],
+      "seeDoctorIf": [
+        "Scalp cracks or bleeds"
+      ]
+    },
+    {
+      "key": "irritation",
+      "label": "Irritation or burning",
+      "tips": [
+        "Rinse thoroughly.",
+        "Use it less often for a week."
+      ],
+      "seeDoctorIf": [
+        "Rash or swelling",
+        "Burning that doesn't stop after rinsing"
+      ]
+    }
   ],
-  "redFlags": ["Severe rash or swelling", "Blisters on the scalp"],
+  "redFlags": [
+    "Severe rash or swelling",
+    "Blisters on the scalp"
+  ],
   "rumours": [
-    { "key": "every_day", "claim": "Using it every day clears dandruff faster", "answer": "Using it more than directed tends to dry the scalp without clearing flakes faster. Follow the label; then drop to 1–2 times a week." }
+    {
+      "key": "every_day",
+      "claim": "Using it every day clears dandruff faster",
+      "answer": "Using it more than directed dries your scalp without clearing flakes faster.",
+      "switchingCost": "Follow the label, then drop to once or twice a week."
+    }
   ],
-  "storage": ["Store below 30°C.", "Close the cap after use."],
-  "essentials": "Once flakes are under control, using it 1–2 times a week makes one bottle last much longer.",
+  "storage": [
+    "Store below 30°C.",
+    "Close the cap after use."
+  ],
+  "essentials": "Once flakes settle, twice a week makes a bottle last longer.",
   "smallerPack": "A smaller bottle (simulated).",
-  "nudges": [{ "week": 4, "text": "Week 4 — a good moment for a quick look." }],
-  "sources": [{ "title": "DermNet — Seborrhoeic dermatitis", "url": "https://dermnetnz.org/topics/seborrhoeic-dermatitis" }],
-  "sourceStatus": "to_verify"
+  "nudges": [
+    {
+      "week": 4,
+      "text": "Week 4 check"
+    }
+  ],
+  "sources": [
+    {
+      "title": "DermNet — Seborrhoeic dermatitis",
+      "url": "https://dermnetnz.org/topics/seborrhoeic-dermatitis"
+    }
+  ],
+  "sourceStatus": "to_verify",
+  "sideEffectChip": "Dry, itchy or burning"
 }

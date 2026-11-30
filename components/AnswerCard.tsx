@@ -1,120 +1,114 @@
 'use client';
-// The Answer Card — PRD §7.5 / DESIGN §7. One moment, one answer, one next step.
+// The answer — DESIGN §6.4: a banner in the answer's soft colour with the answer as a plain heading + icon,
+// Before / Now cards, a two-sentence "Why", one big button in the answer's strong colour, "Ask something else", Listen.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { Answer, ProductCard } from '@/lib/types';
-import { RULE_DESCRIPTIONS, type RuleId } from '@/lib/verdict';
-import { verdictText } from '@/lib/copy';
+import { Check, Clock, Pause, Stethoscope, Volume2 } from 'lucide-react';
+import type { Answer, Verdict } from '@/lib/types';
+import { answerHeadline, twoSentences } from '@/lib/copy';
 import { speak, stopSpeaking } from '@/lib/voice/tts';
 import { useSettings } from '@/lib/settings';
-import { Almanac } from './primitives/Almanac';
 import { Diptych, type DiptychNow, type DiptychThen } from './primitives/Diptych';
-import { VerdictMark } from './primitives/VerdictMark';
-import { Disclosure, InkButton, MonoLabel, Sheet } from './primitives/base';
+import { InkButton, MonoLabel, Sheet, type Tone } from './primitives/base';
 
 export interface AnswerCardProps {
   answer: Answer;
-  card: ProductCard;
   then: DiptychThen;
   now: DiptychNow;
   staticAudioSrc?: string;
   onReportBatch?: () => Promise<{ similar: number }>;
 }
 
-export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBatch }: AnswerCardProps) {
+const LOOK: Record<Verdict, { soft: string; strong: string; tone: Tone; Icon: typeof Check; iconText: string }> = {
+  on_track: { soft: 'bg-normal-soft', strong: 'bg-normal', tone: 'normal', Icon: Check, iconText: 'text-white' },
+  too_early: { soft: 'bg-early-soft', strong: 'bg-early', tone: 'early', Icon: Clock, iconText: 'text-on-color' },
+  talk_to_doctor: { soft: 'bg-doctor-soft', strong: 'bg-doctor', tone: 'doctor', Icon: Stethoscope, iconText: 'text-white' },
+};
+
+/** The answer as a plain sentence, with an icon so it never relies on colour alone. */
+export function AnswerBanner({ answer, onListen, speaking }: { answer: Answer; onListen?: () => void; speaking?: boolean }) {
+  const l = LOOK[answer.verdict];
+  return (
+    <div className={`tp-drop sticker flex items-start gap-4 rounded-[28px] p-5 text-on-color md:p-8 ${l.soft}`} data-testid="verdict-mark" data-verdict={answer.verdict}>
+      <span className={`grid size-12 shrink-0 place-items-center rounded-full border-2 border-ink md:size-14 ${l.strong} ${l.iconText}`} aria-hidden="true">
+        <l.Icon size={26} strokeWidth={2.5} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h1 className="font-display text-[28px] font-extrabold leading-[33px] tracking-[-0.01em] md:text-[40px] md:leading-[46px]" data-testid="headline">{answerHeadline(answer)}</h1>
+        {onListen && (
+          <button type="button" onClick={onListen} className="tp-press mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-card px-4 text-[15px] font-bold text-ink" data-testid="listen" aria-label={speaking ? 'Stop reading aloud' : 'Listen to this answer'}>
+            {speaking ? <Pause size={18} strokeWidth={2} /> : <Volume2 size={18} strokeWidth={2} />} {speaking ? 'Stop' : 'Listen'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch }: AnswerCardProps) {
   const settings = useSettings();
   const [tipsOpen, setTipsOpen] = useState(false);
   const [reported, setReported] = useState<{ similar: number } | null>(null);
   const [speaking, setSpeaking] = useState(false);
-  const spokeOnce = useRef(false);
+  const spoke = useRef(false);
+  const why = twoSentences(answer.whatItMeans);
+  const spoken = `${answerHeadline(answer)} ${why}`;
+  const tone = LOOK[answer.verdict].tone;
 
-  const spokenText = answer.spoken ?? `${verdictText(answer)}. ${answer.whatItMeans} ${answer.nextStep.label}.`;
   const listen = async () => {
     if (speaking) { stopSpeaking(); setSpeaking(false); return; }
     setSpeaking(true);
-    const how = await speak({ text: spokenText, cacheKey: answer.id, staticSrc: staticAudioSrc, language: settings.language, onEnd: () => setSpeaking(false) }).catch(() => 'none');
+    const how = await speak({ text: spoken, cacheKey: answer.id, staticSrc: staticAudioSrc, language: settings.language, onEnd: () => setSpeaking(false) }).catch(() => 'none');
     if (how === 'none') setSpeaking(false);
   };
 
-  // Auto read-aloud only when voice replies are on and discreet mode is off (PRD §7.5, DESIGN §5).
+  // Reads itself aloud only when "Read answers out loud" is on and discreet mode is off.
   useEffect(() => {
-    if (spokeOnce.current || !settings.voiceReplies || settings.discreet) return;
-    spokeOnce.current = true;
-    try { navigator.vibrate?.(8); } catch {}
+    if (spoke.current || !settings.voiceReplies || settings.discreet) return;
+    spoke.current = true;
     listen();
     return () => stopSpeaking();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.voiceReplies, settings.discreet]);
-
   useEffect(() => () => stopSpeaking(), []);
 
-  const rise = (i: number) => ({ className: 'tp-rise', style: { ['--d' as string]: `${80 * i}ms` } });
-
-  const action = answer.nextStep.action;
+  const check = answer.nextStep.checkAtWeek;
   const primary = (() => {
-    const label = answer.nextStep.label;
-    switch (action) {
-      case 'keep_going':
-        return <InkButton href="/journey" testId="next-step">{label}</InkButton>;
+    switch (answer.nextStep.action) {
       case 'doctor_summary':
-        return <InkButton href={`/doctor-summary/${answer.journeyId}`} testId="next-step">{label}</InkButton>;
+        return <InkButton tone={tone} href={`/doctor-summary/${answer.journeyId}`} testId="next-step">Book a free doctor call</InkButton>;
       case 'refill':
-        return <InkButton href="/decide?mode=refill" testId="next-step">{label}</InkButton>;
+        return <InkButton tone={tone} href="/decide?mode=refill" testId="next-step">Check my refill</InkButton>;
       case 'tips':
-        return <InkButton onClick={() => setTipsOpen((o) => !o)} testId="next-step">{label}</InkButton>;
+        return <InkButton tone={tone} onClick={() => setTipsOpen((o) => !o)} testId="next-step">{tipsOpen ? 'Hide tips' : 'Show what helps'}</InkButton>;
       case 'report_batch':
         return reported ? null : (
-          <InkButton
-            testId="next-step"
-            onClick={async () => setReported((await onReportBatch?.()) ?? { similar: 0 })}
-          >
-            {label}
-          </InkButton>
+          <InkButton tone={tone} testId="next-step" onClick={async () => setReported((await onReportBatch?.()) ?? { similar: 0 })}>Report this batch</InkButton>
         );
       default:
-        return null;
+        return <InkButton tone={tone} href="/" testId="next-step">{check ? `Check again at week ${check}` : 'Done'}</InkButton>;
     }
   })();
 
   return (
     <article aria-live="polite" aria-label="Your answer" data-testid="answer-card" data-rule={answer.ruleId} className="flex flex-col gap-5">
-      <header style={{ ['--d' as string]: '0ms' }} className="tp-rise flex items-center justify-between gap-3 pt-1">
-        <VerdictMark verdict={answer.verdict} label={answer.verdictLabel} />
-        <button
-          type="button"
-          onClick={listen}
-          className="label-mono min-h-11 shrink-0 px-1 text-ink hover:text-kohl"
-          aria-label={speaking ? 'Stop reading aloud' : 'Listen to this answer'}
-          data-testid="listen"
-        >
-          {speaking ? '■ stop' : '▶ listen'}
-        </button>
-      </header>
+      <AnswerBanner answer={answer} onListen={listen} speaking={speaking} />
 
-      <div {...rise(1)}>
-        <Diptych then={then} now={now} week={answer.week} />
-      </div>
+      <Diptych then={then} now={now} week={answer.week} />
 
-      <section {...rise(2)} aria-label="Where you are">
-        <MonoLabel as="h3" className="mb-1">Where you are</MonoLabel>
-        <p className="mb-3 text-[15px] leading-[22px] text-ink">{answer.whereYouAre}</p>
-        <Almanac card={card} week={answer.week} mini caption=" " discreet={settings.discreet} />
+      <section style={{ ['--d' as string]: '240ms' }} className="tp-pop rounded-[28px] border-2 border-line bg-card p-5 md:p-7" aria-label="Why">
+        <MonoLabel as="h2" className="mb-1.5">Why</MonoLabel>
+        <p className="text-[19px] font-medium leading-[29px] text-ink md:text-[21px] md:leading-[31px]" data-testid="what-it-means">{why}</p>
       </section>
 
-      <section {...rise(3)} aria-label="What it means">
-        <MonoLabel as="h3" className="mb-1.5">What it means</MonoLabel>
-        <p className="font-serif text-[21px] leading-[28px] text-ink" data-testid="what-it-means">{answer.whatItMeans}</p>
-      </section>
-
-      <div style={{ ['--d' as string]: '320ms' }} className="tp-rise flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         {primary}
         {tipsOpen && answer.tips && (
-          <Sheet className="p-4" data-testid="tips">
-            <MonoLabel as="h3" className="mb-2">What usually helps</MonoLabel>
-            <ul className="flex flex-col gap-2">
+          <Sheet className="tp-pop p-5" data-testid="tips">
+            <ul className="flex flex-col gap-2.5">
               {answer.tips.map((t) => (
-                <li key={t} className="flex gap-3 text-[15px] leading-[22px]">
-                  <span className="mt-[11px] h-px w-3 shrink-0 bg-ink" aria-hidden="true" />
+                <li key={t} className="flex gap-3 text-[16px] leading-[24px]">
+                  <span className="mt-2 size-2.5 shrink-0 rounded-full bg-marigold" aria-hidden="true" />
                   {t}
                 </li>
               ))}
@@ -122,60 +116,34 @@ export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBa
           </Sheet>
         )}
         {reported && (
-          <Sheet className="p-4" data-testid="batch-reported">
-            <p className="font-serif text-[19px] leading-6">Thanks — we’ve flagged batch <span className="data-mono">{answer.batch ?? 'on your pack'}</span> for checking.</p>
-            {reported.similar > 0 && <p className="label-mono mt-2 text-ink-soft">{reported.similar} similar reports this week</p>}
+          <Sheet className="tp-pop bg-mint p-5 text-on-color" data-testid="batch-reported">
+            <p className="text-[18px] font-bold">Reported. We’ll get batch {answer.batch ?? 'on your pack'} checked.</p>
+            {reported.similar > 0 && <p className="mt-1 text-[15px]">{reported.similar} other reports this week</p>}
           </Sheet>
         )}
-        {action === 'report_batch' && answer.tips && !tipsOpen && (
-          <button type="button" onClick={() => setTipsOpen(true)} className="min-h-11 self-start text-[15px] text-kohl underline decoration-rule-strong underline-offset-[5px]">
-            How to store it
-          </button>
-        )}
-        {action !== 'doctor_summary' && answer.verdict === 'talk_to_doctor' && (
-          <InkButton variant="quiet" href={`/doctor-summary/${answer.journeyId}`}>Prepare doctor summary</InkButton>
-        )}
+        <Link href="/" className="inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="ask-again">
+          Ask something else
+        </Link>
       </div>
-
-      <footer style={{ ['--d' as string]: '400ms' }} className="tp-rise border-t border-rule pt-3">
-        <Disclosure summary="Why this answer?" testId="why">
-          <p>
-            <span className="data-mono text-ink" data-testid="rule-id">{answer.ruleId.split('_')[0]}</span> · {RULE_DESCRIPTIONS[answer.ruleId as RuleId] ?? ''}
-          </p>
-          <p className="mt-1">
-            The verdict comes from fixed rules for {card.shortName}, not from AI.{' '}
-            {answer.copySource === 'ai' ? 'The wording was written by AI within those rules.' : answer.copySource === 'precomputed' ? 'This is a precomputed sample.' : 'The wording is a reviewed template.'}
-          </p>
-        </Disclosure>
-        <p className="text-small mt-2 text-ink-soft">Not a diagnosis. If something feels very wrong, talk to a doctor.</p>
-        <p className="mt-1 font-serif text-[17px] italic text-ink-soft">I’m here if anything changes.</p>
-        <div className="mt-3">
-          <Link href="/journey" className="label-mono inline-flex min-h-11 items-center text-ink-soft hover:text-kohl">← back to your journey</Link>
-        </div>
-      </footer>
     </article>
   );
 }
 
-/** Safety card — DESIGN §6.11. The only place `alert` appears. Nothing else on screen. */
+/** Safety card — DESIGN §6.6: plain, red-accented, big call buttons, nothing else. */
 export function SafetyCard({ kind }: { kind: 'medical' | 'self_harm' }) {
   return (
-    <article className="rounded-[14px] border border-rule bg-sheet p-5 pl-6 [border-left:4px_solid_var(--alert)]" data-testid="safety-card" role="alert">
-      <h1 className="text-h1 mb-3 text-ink">{kind === 'self_harm' ? 'You don’t have to carry this alone.' : 'Please get medical help now.'}</h1>
-      {kind === 'self_harm' ? (
-        <p className="mb-5 text-[17px] leading-[26px]">
-          What you’re feeling matters. Please talk to someone right now — a trained counsellor at Tele-MANAS is free, confidential and available all day, every day. If you are in immediate danger, call 112.
-        </p>
-      ) : (
-        <p className="mb-5 text-[17px] leading-[26px]">Please stop using the product and get medical help now. If it’s an emergency, call 112.</p>
-      )}
+    <article className="rounded-[28px] border-2 border-alert bg-alert-soft p-6 text-on-color md:p-8" data-testid="safety-card" role="alert">
+      <h1 className="mb-3 font-display text-[30px] font-extrabold leading-9">{kind === 'self_harm' ? 'You don’t have to carry this alone.' : 'Please get medical help now.'}</h1>
+      <p className="mb-6 text-[18px] leading-[27px]">
+        {kind === 'self_harm' ? 'Talk to someone now. Tele-MANAS is free and open all day.' : 'Stop using the product. In an emergency, call 112.'}
+      </p>
       <div className="flex flex-col gap-3">
-        <a href="tel:112" className="flex min-h-14 items-center justify-center rounded-full border-[1.5px] border-alert font-serif text-[22px] text-alert">
-          Call 112
+        <a href={kind === 'self_harm' ? 'tel:14416' : 'tel:112'} className="tp-press flex min-h-16 items-center justify-center rounded-full border-2 border-ink bg-alert text-[22px] font-bold text-white">
+          {kind === 'self_harm' ? 'Call Tele-MANAS · 14416' : 'Call 112'}
         </a>
         {kind === 'self_harm' && (
-          <a href="tel:14416" className="flex min-h-14 items-center justify-center rounded-full border border-ink/70 font-serif text-[22px] text-ink">
-            Call Tele-MANAS · 14416
+          <a href="tel:112" className="tp-press flex min-h-14 items-center justify-center rounded-full border-2 border-ink bg-card text-[18px] font-bold text-ink">
+            In danger right now? Call 112
           </a>
         )}
       </div>

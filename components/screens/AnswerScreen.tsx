@@ -3,11 +3,14 @@ import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { buildPersona } from '@/content/personas';
+import { appNow, useSettings } from '@/lib/settings';
 import { findProduct } from '@/content/products';
-import { appNow } from '@/lib/settings';
+import { weekOf } from '@/lib/time';
+import { TreatmentShell } from './Shell';
 import { reportBatch } from '@/lib/journey';
 import { AnswerCard, SafetyCard } from '@/components/AnswerCard';
-import { InkButton, ThenNowMark } from '@/components/primitives/base';
+import { Thinking } from '@/components/Thinking';
+import { InkButton } from '@/components/primitives/base';
 import type { Answer, Journey, PhotoRef } from '@/lib/types';
 
 interface Loaded { answer: Answer; journey: Journey; photos: PhotoRef[] }
@@ -22,10 +25,11 @@ export function AnswerScreen({ id }: { id: string }) {
     return { answer, journey, photos } as Loaded;
   }, [id]);
   const [fallback, setFallback] = useState<Loaded | null | undefined>(undefined);
+  useSettings(); // re-render when demo time moves
 
   useEffect(() => {
     if (fromDb !== null) return;
-    // Deep link to a sample answer on a fresh device: rebuild it from content (no network).
+    // A link to an example answer on a fresh device: rebuild it from content (no network).
     const m = /^sample-([a-z]+)-/.exec(id);
     if (!m) { setFallback(null); return; }
     try {
@@ -36,46 +40,39 @@ export function AnswerScreen({ id }: { id: string }) {
   }, [fromDb, id]);
 
   const data = fromDb ?? fallback;
-  if (data === undefined) {
-    return (
-      <div className="grid flex-1 place-items-center text-ink" aria-busy="true">
-        <ThenNowMark size={14} drawing />
-      </div>
-    );
-  }
+  if (data === undefined) return <Thinking line="Checking…" />;
   if (data === null) {
     return (
-      <div className="flex flex-1 flex-col justify-center gap-6">
+      <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-5">
         <h1 className="text-h1">This answer isn’t on this device.</h1>
-        <p className="text-ink-soft">Answers are stored only on the phone that asked. Nothing is kept on a server.</p>
-        <InkButton href="/">Go home</InkButton>
+        <p className="text-ink-soft">Answers stay on the device that asked.</p>
+        <InkButton href="/">Go to home</InkButton>
       </div>
     );
   }
   const { answer, journey, photos } = data;
-  if (answer.safety) return <div className="pt-4"><SafetyCard kind={answer.safety} /></div>;
+  if (answer.safety) return <div className="mx-auto w-full max-w-[640px] pt-6"><SafetyCard kind={answer.safety} /></div>;
   const card = findProduct(journey.productId);
   if (!card) return null;
   const byId = (pid?: string) => (pid ? photos.find((p) => p.id === pid) : undefined);
   const isPrepared = journey.isSample && answer.id.endsWith('-now');
   return (
-    <div className="pt-2">
-      <AnswerCard
-        answer={answer}
-        card={card}
-        then={{
-          quote: answer.then.quote,
-          markers: answer.then.markers,
-          photo: byId(answer.then.photoId),
-          audioSrc: journey.baseline.audioSrc,
-          audioBlobId: answer.then.audioBlobId ?? journey.baseline.audioBlobId,
-          waveform: journey.baseline.waveform,
-          sampleAudio: journey.isSample,
-        }}
-        now={{ ...answer.now, photo: byId(answer.now.photoId), batch: journey.batch }}
-        staticAudioSrc={isPrepared ? `/audio/${journey.personaId}-answer.m4a` : undefined}
-        onReportBatch={() => reportBatch(journey)}
-      />
-    </div>
+    <TreatmentShell journey={journey} card={card} week={weekOf(journey.startDate, appNow())} showBefore={false}>
+    <AnswerCard
+      answer={answer}
+      then={{
+        quote: answer.then.quote,
+        markers: answer.then.markers,
+        photo: byId(answer.then.photoId),
+        audioSrc: journey.baseline.audioSrc,
+        audioBlobId: answer.then.audioBlobId ?? journey.baseline.audioBlobId,
+        waveform: journey.baseline.waveform,
+        sampleAudio: journey.isSample,
+      }}
+      now={{ ...answer.now, photo: byId(answer.now.photoId), batch: journey.batch }}
+      staticAudioSrc={isPrepared ? `/audio/${journey.personaId}-answer.m4a` : undefined}
+      onReportBatch={() => reportBatch(journey)}
+    />
+    </TreatmentShell>
   );
 }

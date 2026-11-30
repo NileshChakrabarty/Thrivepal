@@ -1,4 +1,4 @@
-// Screenshot every screen in light + dark (DESIGN §10). Usage: node scripts/screens.mjs [baseUrl] [outDir] [filter]
+// Screenshot every screen in light + dark. Usage: node scripts/screens.mjs [baseUrl] [outDir] [filter]
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 
@@ -7,61 +7,79 @@ const OUT = process.argv[3] ?? 'docs/screens';
 const FILTER = process.argv[4];
 fs.mkdirSync(OUT, { recursive: true });
 
-const shots = [
-  { name: '01-landing', go: async (p) => p.goto(BASE + '/') },
-  { name: '02-sample-playback', go: async (p) => { await p.goto(BASE + '/doubt?sample=kabir'); await p.waitForTimeout(900); } },
-  { name: '03-answer-kabir-on-track', go: async (p) => sample(p, 'kabir') },
-  { name: '04-answer-arjun-worth-it', go: async (p) => sample(p, 'arjun') },
-  { name: '05-answer-rohan-doctor', go: async (p) => sample(p, 'rohan') },
-  { name: '06-answer-dev-bottle', go: async (p) => sample(p, 'dev') },
-  { name: '07-journey-kabir', go: async (p) => { await sample(p, 'kabir'); await p.goto(BASE + '/journey'); await p.waitForSelector('[data-testid=journey-home]'); } },
-  { name: '08-doctor-summary-rohan', go: async (p) => { await sample(p, 'rohan'); await p.goto(BASE + '/doctor-summary/sample-rohan'); await p.waitForSelector('[data-testid=doctor-summary]'); } },
-  { name: '09-doubt-input', go: async (p) => { await sample(p, 'kabir'); await p.goto(BASE + '/doubt'); await p.waitForSelector('[data-testid=doubt-input]'); } },
-  { name: '10-doubt-rumour', go: async (p) => { await sample(p, 'kabir'); await p.goto(BASE + '/doubt?chip=rumour'); await p.waitForSelector('[data-testid=doubt-step]'); } },
-  { name: '11-doubt-capture-drain', go: async (p) => { await sample(p, 'kabir'); await p.goto(BASE + '/doubt?chip=shedding_increase'); await p.waitForSelector('[data-testid=guided-camera]'); } },
-  { name: '12-start-pack', go: async (p) => { await p.goto(BASE + '/start'); await p.waitForSelector('[data-testid=day-zero]'); } },
-  { name: '13-start-voice', go: async (p) => { await p.goto(BASE + '/start'); await p.click('[data-testid=choose-instead]'); await p.click('[data-testid=pick-minoxidil-5]'); await p.click('[data-testid=start-today]'); await p.click('[data-testid=dose-twice]'); await p.click('[data-testid=step-next]'); await p.click('[data-testid=skip-photos]'); } },
-  { name: '14-start-expectations', go: async (p) => { await p.goto(BASE + '/start'); await p.click('[data-testid=choose-instead]'); await p.click('[data-testid=pick-t-booster]'); await p.click('[data-testid=start-today]'); await p.click('[data-testid=step-next]'); await p.fill('[data-testid=typed-input]', 'I am wiped out by 4pm and skip the gym. Sleep is bad.'); await p.click('[data-testid=baseline-extract]'); await p.waitForSelector('[data-testid=marker-chips]'); await p.click('[data-testid=step-next]'); } },
-  { name: '15-decide-stop', go: async (p) => { await sample(p, 'kabir'); await p.goto(BASE + '/decide?mode=stop'); await p.waitForSelector('[data-testid=stop-flow]'); } },
-  { name: '16-decide-refill', go: async (p) => { await sample(p, 'arjun'); await p.goto(BASE + '/decide?mode=refill'); await p.waitForSelector('[data-testid=refill-flow]'); } },
-  { name: '17-insights', go: async (p) => { await p.goto(BASE + '/insights'); await p.waitForSelector('[data-testid=insights]'); await p.waitForTimeout(800); } },
-  { name: '18-privacy', go: async (p) => { await p.goto(BASE + '/privacy'); await p.waitForSelector('[data-testid=privacy]'); } },
-  { name: '19-about', go: async (p) => { await p.goto(BASE + '/about'); } },
-  { name: '20-safety-card', go: async (p) => { await sample(p, 'kabir'); await p.goto(BASE + '/doubt'); await p.fill('[data-testid=typed-input]', 'I have chest pain and feel dizzy'); await p.click('[data-testid=submit-text]'); await p.waitForSelector('[data-testid=safety-card]'); } },
-];
+const v = (p, id) => p.locator(`[data-testid="${id}"]:visible`).first();
+const ORDER = ['kabir', 'arjun', 'rohan', 'dev'];
 
-async function sample(p, id) {
-  await p.goto(BASE + `/doubt?sample=${id}`);
-  await p.waitForSelector('[data-testid=answer-card]', { timeout: 15000 });
+async function example(p, id) {
+  await p.goto(BASE + '/');
+  await v(p, 'see-example').click();
+  await v(p, 'home').waitFor();
+  for (let i = 0; i < ORDER.indexOf(id); i++) {
+    const before = await v(p, 'example-banner').innerText();
+    await v(p, 'try-another').click();
+    await p.waitForFunction((b) => document.querySelector('[data-testid="example-banner"]')?.textContent !== b, before);
+  }
+  await p.waitForTimeout(300);
+}
+async function answer(p, id) {
+  await example(p, id);
+  await v(p, 'submit-text').click();
+  await v(p, 'answer-card').waitFor({ timeout: 15000 });
   await p.waitForTimeout(900);
 }
+async function own(p, product = 'minoxidil-5', when = 'start-2-4') {
+  await p.goto(BASE + '/');
+  await v(p, `pick-${product}`).click();
+  await v(p, when).click();
+  await v(p, 'typed-input').fill('Hair fall, Thinning on top');
+  await v(p, 'submit-text').click();
+  if (product === 'minoxidil-5') await v(p, 'skip-photos').click();
+  await v(p, 'home').waitFor();
+}
+
+const shots = [
+  { name: '01-setup-product', go: async (p) => { await p.goto(BASE + '/'); await v(p, 'product-tiles').waitFor(); } },
+  { name: '02-setup-when', go: async (p) => { await p.goto(BASE + '/'); await v(p, 'pick-minoxidil-5').click(); } },
+  { name: '03-setup-bothering', go: async (p) => { await p.goto(BASE + '/'); await v(p, 'pick-minoxidil-5').click(); await v(p, 'start-2-4').click(); } },
+  { name: '04-setup-photo', go: async (p) => { await p.goto(BASE + '/'); await v(p, 'pick-minoxidil-5').click(); await v(p, 'start-2-4').click(); await v(p, 'typed-input').fill('Hair fall'); await v(p, 'submit-text').click(); } },
+  { name: '05-home', go: async (p) => own(p) },
+  { name: '06-home-example-kabir', go: async (p) => example(p, 'kabir') },
+  { name: '07-answer-kabir-normal', go: async (p) => answer(p, 'kabir') },
+  { name: '08-answer-arjun-improved', go: async (p) => answer(p, 'arjun') },
+  { name: '09-answer-rohan-doctor', go: async (p) => answer(p, 'rohan') },
+  { name: '10-answer-dev-bottle', go: async (p) => answer(p, 'dev') },
+  { name: '11-photo-step-drain', go: async (p) => { await own(p, 'minoxidil-5', 'start-3m'); await v(p, 'typed-input').fill('My hair fall is more than before'); await v(p, 'submit-text').click(); await v(p, 'capture-intro').waitFor(); } },
+  { name: '12-follow-up-worth', go: async (p) => { await own(p); await v(p, 'chip-worth_it').click(); await v(p, 'worth-better').waitFor(); } },
+  { name: '13-menu', go: async (p) => { await own(p); await v(p, 'menu-button').click(); } },
+  { name: '14-past-answers', go: async (p) => { await answer(p, 'rohan'); await p.goto(BASE + '/answers'); await v(p, 'past-answers').waitFor(); } },
+  { name: '15-my-photos', go: async (p) => { await answer(p, 'rohan'); await p.goto(BASE + '/photos'); await v(p, 'my-photos').waitFor(); } },
+  { name: '16-doctor-call', go: async (p) => { await answer(p, 'rohan'); await v(p, 'next-step').click(); await v(p, 'doctor-summary').waitFor(); } },
+  { name: '17-refill', go: async (p) => { await own(p); await p.goto(BASE + '/decide?mode=refill'); await v(p, 'refill-flow').waitFor(); } },
+  { name: '18-stop', go: async (p) => { await own(p); await p.goto(BASE + '/decide?mode=stop'); await v(p, 'stop-flow').waitFor(); } },
+  { name: '19-stop-too-early', go: async (p) => { await own(p); await p.goto(BASE + '/decide?mode=stop'); await v(p, 'reason-too_early').click(); await v(p, 'stop-path-too_early').waitFor(); } },
+  { name: '20-settings-privacy', go: async (p) => { await own(p); await p.goto(BASE + '/privacy'); await v(p, 'privacy').waitFor(); } },
+  { name: '21-about', go: async (p) => { await own(p); await p.goto(BASE + '/about'); await v(p, 'about').waitFor(); } },
+  { name: '22-for-mosaic', go: async (p) => { await p.goto(BASE + '/insights'); await v(p, 'insights').waitFor(); await p.waitForTimeout(800); } },
+  { name: '24-camera', go: async (p) => { await p.goto(BASE + '/'); await v(p, 'pick-minoxidil-5').click(); await v(p, 'start-2-4').click(); await v(p, 'typed-input').fill('Hair fall'); await v(p, 'submit-text').click(); await v(p, 'take-photo').click(); await v(p, 'guided-camera').waitFor(); }, viewportOnly: true },
+  { name: '23-safety', go: async (p) => { await own(p); await v(p, 'typed-input').fill('I have chest pain and feel dizzy'); await v(p, 'submit-text').click(); await v(p, 'safety-card').waitFor(); } },
+];
 
 const browser = await chromium.launch();
-for (const scheme of ['light', 'dark']) {
-  for (const vp of [{ tag: 'mobile', width: 390, height: 844 }]) {
-    for (const s of shots) {
-      if (FILTER && !s.name.includes(FILTER)) continue;
-      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' });
-      const page = await ctx.newPage();
-      page.on('pageerror', (e) => console.log(`[${s.name}] pageerror`, e.message));
-      try {
-        await s.go(page);
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${OUT}/${s.name}-${scheme}.png`, fullPage: true });
-        console.log('ok', s.name, scheme);
-      } catch (e) {
-        console.log('FAIL', s.name, scheme, e.message.split('\n')[0]);
-      }
-      await ctx.close();
-    }
-  }
-  if (!FILTER || 'desktop'.includes(FILTER)) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 }, colorScheme: scheme, reducedMotion: 'reduce' });
+// DESIGN §10: every screen at 1440×900 (desktop, primary) and 390×844 (mobile). Light is the default theme.
+for (const vp of [{ tag: 'desktop', width: 1440, height: 900, dpr: 1 }, { tag: 'mobile', width: 390, height: 844, dpr: 2 }]) {
+  for (const s of shots) {
+    if (FILTER && !s.name.includes(FILTER)) continue;
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr, colorScheme: 'light', reducedMotion: 'reduce' });
     const page = await ctx.newPage();
-    await page.goto(BASE + '/');
-    await page.screenshot({ path: `${OUT}/00-desktop-landing-${scheme}.png` });
-    await sample(page, 'rohan');
-    await page.screenshot({ path: `${OUT}/00-desktop-answer-${scheme}.png` });
+    page.on('pageerror', (e) => console.log(`[${s.name}] pageerror`, e.message));
+    try {
+      await s.go(page);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/${s.name}-${vp.tag}.png`, fullPage: !s.viewportOnly });
+      console.log('ok', s.name, vp.tag);
+    } catch (e) {
+      console.log('FAIL', s.name, vp.tag, e.message.split('\n')[0]);
+    }
     await ctx.close();
   }
 }

@@ -1,222 +1,221 @@
 @import "tailwindcss";
 
-/* ───────── Paper & ink — DESIGN.md §3 ───────── */
+/* ───────── Warm. Clear. Alive. — DESIGN.md §3 ───────── */
+/* Light is the default. Dark exists only as an explicit setting. */
 :root,
-[data-theme='day'] {
-  --paper: #f4efe6;
-  --sheet: #fbf8f2;
-  --sheet-aged: #efe7d8;
-  --ink: #1b1a17;
-  --ink-soft: #5e5a52;
-  --rule: #ddd4c4;
-  --rule-strong: #c9bea9;
-  --kohl: #1e3a4c;
-  --saffron: #c9822b;
-  --saffron-ink: #8f5a17; /* saffron for small text, AA on paper */
-  --moss: #3f6b4e;
-  --ochre: #a47a1e;
-  --ochre-ink: #7d5c12;
-  --indigo-ink: #2c3f73;
-  --alert: #a23b2a;
-  --desk: #e8e1d3;
-  --grain-opacity: 0.03;
+[data-theme='day'],
+[data-theme='system'] {
+  --cream: #fff8ee;
+  --card: #ffffff;
+  --ink: #1c1a26;
+  --ink-soft: #5c5870;
+  --line: #efe6d8;
+  --line-strong: #ddd0bc;
+  --marigold: #ffb020;
+  --tomato: #ff5a3c;
+  --teal: #00a6a6;
+  --teal-ink: #00777a; /* teal for link text: AA on cream and white */
+  --cobalt: #2f5bff;
+  --lime: #b8e04a;
+  --blush: #ffd6c9;
+  --sky: #cdebff;
+  --mint: #d4f5e4;
+  --normal: #1fa463;
+  --normal-soft: #dff7ea;
+  --early: #e89b00;
+  --early-soft: #fff1d1;
+  --doctor: #2f5bff;
+  --doctor-soft: #e3eaff;
+  --alert: #d92d20;
+  --alert-soft: #fde7e5;
   color-scheme: light;
 }
 
 [data-theme='night'] {
-  --paper: #121211;
-  --sheet: #1a1917;
-  --sheet-aged: #22201c;
-  --ink: #ede7da;
-  --ink-soft: #a39c8e;
-  --rule: #34312b;
-  --rule-strong: #4a463d;
-  --kohl: #8fb3c9;
-  --saffron: #e0a35a;
-  --saffron-ink: #e0a35a;
-  --moss: #8dbb98;
-  --ochre: #d6ae55;
-  --ochre-ink: #d6ae55;
-  --indigo-ink: #a9b8e8;
-  --alert: #e48a77;
-  --desk: #0b0b0a;
-  --grain-opacity: 0.015;
+  --cream: #17151f;
+  --card: #221f2d;
+  --ink: #f6f1e8;
+  --ink-soft: #b8b2c8;
+  --line: #38334a;
+  --line-strong: #4b4560;
+  --teal-ink: #4fd1d1;
+  --blush: #4a2e28;
+  --sky: #1f3a4f;
+  --mint: #1e3d30;
+  --normal-soft: #173b28;
+  --early-soft: #3d2f0d;
+  --doctor-soft: #1d2650;
+  --alert-soft: #45201c;
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-theme='system'] {
-    --paper: #121211;
-    --sheet: #1a1917;
-    --sheet-aged: #22201c;
-    --ink: #ede7da;
-    --ink-soft: #a39c8e;
-    --rule: #34312b;
-    --rule-strong: #4a463d;
-    --kohl: #8fb3c9;
-    --saffron: #e0a35a;
-    --saffron-ink: #e0a35a;
-    --moss: #8dbb98;
-    --ochre: #d6ae55;
-    --ochre-ink: #d6ae55;
-    --indigo-ink: #a9b8e8;
-    --alert: #e48a77;
-    --desk: #0b0b0a;
-    --grain-opacity: 0.015;
-    color-scheme: dark;
-  }
-}
-
 @theme inline {
-  /* Remove Tailwind's default palette so slate greys can't sneak in (DESIGN §11). */
+  /* No default Tailwind palette: no grey-on-grey (DESIGN §2). */
   --color-*: initial;
-  --color-paper: var(--paper);
-  --color-sheet: var(--sheet);
-  --color-sheet-aged: var(--sheet-aged);
+  --color-cream: var(--cream);
+  --color-card: var(--card);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
-  --color-kohl: var(--kohl);
-  --color-saffron: var(--saffron);
-  --color-saffron-ink: var(--saffron-ink);
-  --color-moss: var(--moss);
-  --color-ochre: var(--ochre);
-  --color-ochre-ink: var(--ochre-ink);
-  --color-indigo-ink: var(--indigo-ink);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-marigold: var(--marigold);
+  --color-tomato: var(--tomato);
+  --color-teal: var(--teal);
+  --color-teal-ink: var(--teal-ink);
+  --color-cobalt: var(--cobalt);
+  --color-lime: var(--lime);
+  --color-blush: var(--blush);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-normal: var(--normal);
+  --color-normal-soft: var(--normal-soft);
+  --color-early: var(--early);
+  --color-early-soft: var(--early-soft);
+  --color-doctor: var(--doctor);
+  --color-doctor-soft: var(--doctor-soft);
   --color-alert: var(--alert);
-  --color-desk: var(--desk);
+  --color-alert-soft: var(--alert-soft);
+  --color-white: #ffffff;
+  --color-on-color: #1c1a26; /* ink that stays dark on bright blocks, even in night mode */
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --font-serif: var(--font-instrument), 'Newsreader', Georgia, serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  /* Aliases so older class names land on the new palette. */
+  --color-paper: var(--cream);
+  --color-sheet: var(--card);
+  --color-sheet-aged: var(--cream);
+  --color-rule: var(--line);
+  --color-rule-strong: var(--line-strong);
+  --color-kohl: var(--teal-ink);
+  --color-moss: var(--normal);
+  --color-ochre-ink: var(--ink);
+  --color-indigo-ink: var(--doctor);
+  --color-saffron: var(--marigold);
+  --color-saffron-ink: var(--tomato);
 
-  --radius-sheet: 14px;
-  --ease-ink: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --font-display: var(--font-bricolage), 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-sans);
+
+  --shadow-sticker: 4px 4px 0 #1c1a26;
+  --ease-pop: cubic-bezier(0.2, 0.8, 0.2, 1.2);
 }
 
 html {
-  background: var(--paper);
+  background: var(--cream);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--paper);
+  background: var(--cream);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 24px;
-  font-feature-settings: 'ss01', 'cv11';
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-
-/* Paper grain — never affects contrast (pointer-events none, tiny opacity). */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 100;
-  background-image: url('/textures/grain.png');
-  background-size: 96px 96px;
-  opacity: var(--grain-opacity);
-  mix-blend-mode: multiply;
-}
-[data-theme='night'] body::before {
-  mix-blend-mode: screen;
+@media (min-width: 768px) {
+  body { font-size: 17px; line-height: 27px; }
 }
 
 :lang(hi) body,
 .deva {
   font-family: var(--font-mukta), var(--font-sans);
 }
-:lang(hi) .font-serif,
-.deva .font-serif {
-  font-family: var(--font-tiro), var(--font-serif);
-}
 
 ::selection {
-  background: color-mix(in srgb, var(--kohl) 22%, transparent);
+  background: color-mix(in srgb, var(--marigold) 45%, transparent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--kohl);
+  outline: 3px solid var(--cobalt);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* ───────── Typographic utilities ───────── */
+/* ───────── Type scale — DESIGN §4 (mobile → desktop) ───────── */
 @utility label-mono {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 @utility data-mono {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 18px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
   font-variant-numeric: tabular-nums;
 }
-@utility text-display {
-  font-family: var(--font-serif);
-  font-size: 40px;
-  line-height: 44px;
+@utility text-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 36px;
+  line-height: 40px;
   letter-spacing: -0.01em;
+  @media (min-width: 768px) { font-size: 56px; line-height: 60px; }
 }
-@utility text-h1 {
-  font-family: var(--font-serif);
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 800;
   font-size: 30px;
   line-height: 36px;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
+  @media (min-width: 768px) { font-size: 40px; line-height: 46px; }
+}
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+  @media (min-width: 768px) { font-size: 40px; line-height: 46px; }
 }
 @utility text-h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 22px;
   line-height: 28px;
+  letter-spacing: -0.01em;
+  @media (min-width: 768px) { font-size: 28px; line-height: 34px; }
 }
 @utility text-small {
   font-size: 13px;
   line-height: 18px;
+  @media (min-width: 768px) { font-size: 14px; line-height: 20px; }
 }
-@utility hairline {
-  border-color: var(--rule);
+@utility sticker {
+  box-shadow: var(--shadow-sticker);
+  border: 2px solid #1c1a26;
 }
 
-/* ───────── Motion: ink and paper (DESIGN §5). 160–320 ms, no overshoot. ───────── */
-.tp-rise { animation: tp-rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
-.tp-fade { animation: tp-fade 240ms ease-out both; animation-delay: var(--d, 0ms); }
-.tp-slide { animation: tp-slide 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
-.tp-stamp { animation: tp-stamp 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.tp-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tp-stroke 600ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards; animation-delay: var(--d, 180ms); }
-.tp-scalex { transform-box: fill-box; transform-origin: left center; animation: tp-scalex 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
-@keyframes tp-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* ───────── Motion — DESIGN §7: friendly and quick, 150–250 ms, ease-out. ───────── */
+.tp-rise { animation: tp-rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.tp-fade { animation: tp-fade 200ms ease-out both; animation-delay: var(--d, 0ms); }
+.tp-slide { animation: tp-slide 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.tp-drop { animation: tp-drop 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.tp-pop { animation: tp-pop 220ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both; animation-delay: var(--d, 0ms); }
+.tp-press { transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out; }
+.tp-press:active { transform: scale(0.97); }
+@keyframes tp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes tp-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes tp-slide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
-@keyframes tp-stamp { from { opacity: 0; transform: scale(1.04); filter: blur(1px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes tp-stroke { to { stroke-dashoffset: 0; } }
-@keyframes tp-scalex { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .tp-rise, .tp-slide, .tp-stamp { animation-name: tp-fade; }
-  .tp-stroke { stroke-dashoffset: 0; animation: none; }
-  .tp-scalex { animation: none; }
-}
+@keyframes tp-slide { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes tp-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes tp-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
 
-/* then → now loading glyph: the connecting line draws, holds, and undraws. */
-.tp-draw {
-  stroke-dasharray: 1;
-  animation: tp-draw 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
-}
-@keyframes tp-draw {
-  0% { stroke-dashoffset: 1; }
-  60%, 85% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -1; }
-}
+/* Loading: a moving marigold bar (no bouncing dots). */
+.tp-progress { position: relative; overflow: hidden; }
+.tp-progress::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 999px; background: var(--marigold); animation: tp-progress 1.1s ease-in-out infinite; }
+@keyframes tp-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* Recording: pulsing ring. */
+.tp-pulse { animation: tp-pulse 1.2s ease-out infinite; }
+@keyframes tp-pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tomato) 55%, transparent); } to { box-shadow: 0 0 0 22px transparent; } }
 
 /* Discreet mode: photos are covered until tapped (handled in ContactSheet), condition words hidden. */
 [data-discreet='on'] .discreet-hide {
@@ -237,7 +236,7 @@ html:not([data-discreet='on']) .discreet-only {
   }
 }
 
-/* ───────── Print (doctor summary) — DESIGN §6.10 ───────── */
+/* ───────── Print (doctor summary) — DESIGN §6.6: clean, white, printable ───────── */
 @media print {
   @page {
     size: A4;
@@ -245,20 +244,12 @@ html:not([data-discreet='on']) .discreet-only {
   }
   :root,
   [data-theme] {
-    --paper: #fff;
-    --sheet: #fff;
-    --sheet-aged: #fff;
+    --cream: #fff;
+    --card: #fff;
     --ink: #000;
     --ink-soft: #333;
-    --rule: #bbb;
-    --kohl: #000;
-    --moss: #000;
-    --ochre: #000;
-    --indigo-ink: #000;
+    --line: #bbb;
     color-scheme: light;
-  }
-  body::before {
-    display: none;
   }
   body {
     font-size: 11pt;

@@ -7,35 +7,119 @@
   "isRx": false,
   "courseWeeks": 12,
   "judgeAtWeek": 8,
-  "packOptions": [{ "label": "60 capsules · 1 month", "days": 30 }, { "label": "30 capsules · 2 weeks", "days": 15 }],
-  "captureType": ["none"],
+  "packOptions": [
+    {
+      "label": "60 capsules · 1 month",
+      "days": 30
+    },
+    {
+      "label": "30 capsules · 2 weeks",
+      "days": 15
+    }
+  ],
+  "captureType": [
+    "none"
+  ],
   "photoViews": [],
-  "dimensions": ["energy_afternoon", "gym", "sleep", "mood", "intimacy"],
+  "dimensions": [
+    "energy_afternoon",
+    "gym",
+    "sleep",
+    "mood",
+    "intimacy"
+  ],
   "phases": [
-    { "fromWeek": 0, "toWeek": 4, "name": "starting", "whatsNormal": "Most people feel little in the first weeks." },
-    { "fromWeek": 4, "toWeek": 8, "name": "settling", "whatsNormal": "If it helps you, sleep and afternoon energy are often the first to shift." },
-    { "fromWeek": 8, "toWeek": 12, "name": "judge results", "whatsNormal": "A fair time to compare with your day one and decide." }
+    {
+      "fromWeek": 0,
+      "toWeek": 4,
+      "name": "starting",
+      "whatsNormal": "Most people feel little in the first weeks."
+    },
+    {
+      "fromWeek": 4,
+      "toWeek": 8,
+      "name": "settling",
+      "whatsNormal": "If it helps, sleep and afternoon energy shift first."
+    },
+    {
+      "fromWeek": 8,
+      "toWeek": 12,
+      "name": "judge results",
+      "whatsNormal": "A fair time to compare and decide."
+    }
   ],
   "expectations": {
     "early": "Herbal ingredients work gently, if at all. Expect little in the first month.",
     "whenChangeShows": "If it helps you, it usually shows in sleep, energy and workouts by week 8.",
-    "whatWorkingMeans": "Working means your own energy, sleep or workouts are better than your day one. Effects vary and are modest for many."
+    "whatWorkingMeans": "Working means your energy, sleep or workouts are better than when you started. Effects are modest for many."
   },
-  "signalsOfWorking": ["Less of an afternoon crash", "More workouts than day one", "Better sleep quality"],
+  "signalsOfWorking": [
+    "Less of an afternoon crash",
+    "More workouts",
+    "Better sleep"
+  ],
   "commonEffects": [
-    { "key": "stomach", "label": "Stomach upset", "tips": ["Take it after a meal.", "Drink enough water."], "seeDoctorIf": ["It doesn't settle within a week"] },
-    { "key": "sleep_change", "label": "Sleep feels different", "tips": ["Take it in the morning instead of at night."], "seeDoctorIf": ["You can't sleep for several nights"] }
+    {
+      "key": "stomach",
+      "label": "Stomach upset",
+      "tips": [
+        "Take it after a meal.",
+        "Drink enough water."
+      ],
+      "seeDoctorIf": [
+        "It doesn't settle within a week"
+      ]
+    },
+    {
+      "key": "sleep_change",
+      "label": "Sleep feels different",
+      "tips": [
+        "Take it in the morning instead of at night."
+      ],
+      "seeDoctorIf": [
+        "You can't sleep for several nights"
+      ]
+    }
   ],
-  "redFlags": ["Palpitations or a racing heart", "Chest pain", "Yellowing of eyes or skin", "You are diabetic or on regular medication and haven't asked a doctor"],
+  "redFlags": [
+    "Palpitations or a racing heart",
+    "Chest pain",
+    "Yellowing of eyes or skin",
+    "You are diabetic or on regular medication and haven't asked a doctor"
+  ],
   "rumours": [
-    { "key": "steroid", "claim": "Testosterone boosters are steroids", "answer": "These capsules are herbal (shilajit and ashwagandha). They are not testosterone or steroids, and their effects are gentler and vary from person to person." },
-    { "key": "instant", "claim": "You should feel it in a week", "answer": "Herbal products, if they help, tend to work over weeks. Week 8 is a fair time to compare with your day one." }
+    {
+      "key": "steroid",
+      "claim": "Testosterone boosters are steroids",
+      "answer": "These capsules are herbal — shilajit and ashwagandha — not testosterone or steroids.",
+      "switchingCost": "Their effects are gentler and vary from person to person."
+    },
+    {
+      "key": "instant",
+      "claim": "You should feel it in a week",
+      "answer": "Herbal products, if they help, work over weeks, not days.",
+      "switchingCost": "Week 8 is a fair time to compare."
+    }
   ],
-  "storage": ["Store in a cool, dry place.", "Keep the lid closed."],
-  "essentials": "If money is tight: sleep, daylight, food and movement matter more than any capsule. A smaller pack or a pause is completely fine.",
+  "storage": [
+    "Store in a cool, dry place.",
+    "Keep the lid closed."
+  ],
+  "essentials": "If money is tight, sleep, food and movement matter more than capsules.",
   "smallerPack": "A 2-week pack instead of a month (simulated).",
-  "nudges": [{ "week": 8, "text": "Week 8 — a good moment to compare with your day one." }],
-  "evidenceNote": "Herbal ingredients; effects vary and are modest for many people. Thrivepal reflects your own change, not promises.",
-  "sources": [{ "title": "NCCIH — Ashwagandha", "url": "https://www.nccih.nih.gov/health/ashwagandha" }],
-  "sourceStatus": "to_verify"
+  "nudges": [
+    {
+      "week": 8,
+      "text": "Week 8 check"
+    }
+  ],
+  "evidenceNote": "Herbal ingredients. Effects vary and are modest for many people.",
+  "sources": [
+    {
+      "title": "NCCIH — Ashwagandha",
+      "url": "https://www.nccih.nih.gov/health/ashwagandha"
+    }
+  ],
+  "sourceStatus": "to_verify",
+  "sideEffectChip": "Stomach or sleep trouble"
 }

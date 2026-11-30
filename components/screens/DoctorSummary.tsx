@@ -1,5 +1,5 @@
 'use client';
-// Doctor summary — PRD §7.7, DESIGN §6.10. A clinical letter that prints cleanly on A4.
+// Doctor call: one button to book, then the notes the doctor reads first (prints cleanly on A4).
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
@@ -8,9 +8,9 @@ import { findProduct } from '@/content/products';
 import { appNow } from '@/lib/settings';
 import { estimateAdherence } from '@/lib/supply';
 import { formatDate, formatMonth, weekOf } from '@/lib/time';
-import { VERDICT_WORDS } from '@/lib/copy';
+import { answerHeadline } from '@/lib/copy';
 import type { Answer, Doubt, Journey, PhotoRef, ShedCount } from '@/lib/types';
-import { InkButton, MonoLabel, ThenNowMark } from '@/components/primitives/base';
+import { InkButton, MonoLabel, Wordmark } from '@/components/primitives/base';
 import { Frame, photoCaption } from '@/components/primitives/media';
 
 interface Data { journey: Journey; answers: Answer[]; photos: PhotoRef[]; shed: ShedCount[]; doubts: Doubt[] }
@@ -55,7 +55,7 @@ export function DoctorSummary({ id }: { id: string }) {
 
   const data = fromDb ?? fallback;
   if (data === undefined) return <div className="flex-1" aria-busy="true" />;
-  if (data === null) return <p className="pt-6 text-ink-soft">No journey with this summary on this device.</p>;
+  if (data === null) return <p className="pt-6 text-ink-soft">These notes aren’t on this device.</p>;
   const { journey, answers, photos, shed } = data;
   const card = findProduct(journey.productId)!;
   const now = appNow();
@@ -63,7 +63,6 @@ export function DoctorSummary({ id }: { id: string }) {
   const effectivePack = journey.packDays * (journey.doseFrequency === 'once' && card.doseOptions?.includes('twice') ? 2 : 1);
   const adh = estimateAdherence(journey.startDate, journey.refillDates ?? (journey.lastRefillDate ? [journey.lastRefillDate] : []), effectivePack, now);
   const latest = answers[answers.length - 1];
-  const honest = latest?.verdict === 'talk_to_doctor';
   const views = [...new Set(photos.map((p) => p.view))].filter((v) => photos.some((p) => p.view === v && p.week === 0));
   const pairs = views.map((v) => {
     const same = photos.filter((p) => p.view === v).sort((a, b) => a.week - b.week);
@@ -72,22 +71,26 @@ export function DoctorSummary({ id }: { id: string }) {
   const symptoms = answers.filter((a) => /^R(3|4|5|9)/.test(a.ruleId));
 
   return (
-    <div className="pt-2" data-testid="doctor-summary">
-      {honest && (
-        <div className="no-print mb-6">
-          <p className="font-serif text-[24px] leading-[30px]">This doesn’t look like it’s working for you yet. That’s not your fault, and it doesn’t mean nothing will.</p>
-          <p className="mt-2 text-ink-soft">Here’s a summary a doctor can use.</p>
+    <div className="mx-auto w-full max-w-[820px] pt-2 md:pt-8" data-testid="doctor-summary">
+      <div className="no-print mb-6 pt-2">
+        <h1 className="text-h1">Talk to a doctor, free.</h1>
+        <p className="mt-2 text-ink-soft">The doctor reads these notes before your call.</p>
+        <div className="mt-6">
+          {booked ? (
+            <p className="rounded-[24px] border-2 border-ink bg-doctor-soft p-5 text-[18px] font-bold text-on-color" role="status" data-testid="consult-booked">Call requested. A Man Matters doctor will call you.<span className="mt-1 block text-[13px] font-medium">Demo — no call was booked.</span></p>
+          ) : (
+            <div className="max-w-[420px]"><InkButton tone="doctor" onClick={() => setBooked(true)} testId="book-consult">Book a free doctor call</InkButton></div>
+          )}
         </div>
-      )}
+      </div>
 
-      <article className="print-plain rounded-[14px] border border-rule bg-sheet p-5 text-[15px] leading-[22px]">
-        <header className="flex items-start justify-between border-b border-ink pb-3">
-          <div className="flex items-center gap-2">
-            <ThenNowMark size={9} />
-            <span className="font-serif text-[22px] leading-none">thrivepal</span>
-          </div>
+      <article className="print-plain overflow-hidden rounded-[28px] border-2 border-line bg-white text-[15px] leading-[22px] text-[#1c1a26]">
+        <div className="h-3 bg-doctor print:bg-[#2f5bff]" aria-hidden="true" />
+        <div className="p-5 md:p-8">
+        <header className="flex items-start justify-between border-b-2 border-[#1c1a26] pb-3">
+          <Wordmark />
           <div className="text-right">
-            <p className="label-mono text-ink">Pre-consult summary</p>
+            <p className="label-mono text-ink">Notes for the doctor</p>
             <p className="label-mono text-ink-soft">{formatDate(now.toISOString())}</p>
           </div>
         </header>
@@ -99,27 +102,27 @@ export function DoctorSummary({ id }: { id: string }) {
           <dt className="text-ink-soft">WEEKS</dt><dd>{week} of {card.courseWeeks} (judge from week {card.judgeAtWeek})</dd>
           {journey.doseFrequency && (<><dt className="text-ink-soft">DOSE</dt><dd>{journey.doseFrequency === 'twice' ? 'twice daily' : 'once daily'}</dd></>)}
           <dt className="text-ink-soft">ADHERENCE</dt><dd>{adh.label} (estimated from refills · {Math.round(adh.ratio * 100)}% of days covered{adh.gapDays ? `, ${adh.gapDays} gap days` : ''})</dd>
-          {journey.isSample && (<><dt className="text-ink-soft">NOTE</dt><dd>Sample journey — fictional person</dd></>)}
+          {journey.isSample && (<><dt className="text-ink-soft">NOTE</dt><dd>Example — not a real person</dd></>)}
         </dl>
 
         <section className="print-avoid-break mt-5">
-          <MonoLabel as="h2" className="mb-1.5 text-ink">Day one</MonoLabel>
-          <p className="font-serif text-[18px] italic leading-6">“{journey.baseline.transcript}”</p>
-          <p className="text-small mt-1.5 text-ink-soft">Markers: {journey.baseline.markers.map((m) => m.label).join(' · ') || '—'}</p>
+          <MonoLabel as="h2" className="mb-1.5 text-ink">When he started</MonoLabel>
+          <p className="text-[17px] font-medium italic leading-6">{journey.baseline.transcript ? `“${journey.baseline.transcript}”` : '—'}</p>
+          {journey.baseline.markers.length > 0 && <p className="text-small mt-1.5 text-ink-soft">Main concerns: {journey.baseline.markers.map((m) => m.label).join(' · ')}</p>}
         </section>
 
         {pairs.length > 0 && (
           <section className="print-avoid-break mt-5">
-            <MonoLabel as="h2" className="mb-2 text-ink">Aligned photos · day 1 vs latest</MonoLabel>
+            <MonoLabel as="h2" className="mb-2 text-ink">Photos · first vs latest</MonoLabel>
             <div className="flex flex-wrap gap-4">
               {pairs.map((p) => (
-                <div key={p.then.id} className="flex gap-2">
+                <div key={p.then.id} className="flex gap-5">
                   <Frame photo={p.then} caption={photoCaption(p.then)} size="sm" />
                   {p.now && <Frame photo={p.now} caption={photoCaption(p.now)} size="sm" />}
                 </div>
               ))}
             </div>
-            <p className="text-small mt-1.5 text-ink-soft">Illustrated trends, not a diagnosis.{journey.isSample ? ' Sample journeys use drawings instead of photos.' : ''}</p>
+            <p className="text-small mt-1.5 text-ink-soft">Same view each time. Not a diagnosis.{journey.isSample ? ' Examples use drawings instead of photos.' : ''}</p>
           </section>
         )}
 
@@ -153,8 +156,8 @@ export function DoctorSummary({ id }: { id: string }) {
           <ul className="flex flex-col gap-1">
             {answers.map((a) => (
               <li key={a.id} className="flex gap-2">
-                <span className="data-mono w-[92px] shrink-0 text-ink-soft">wk {a.week} · {a.ruleId.split('_')[0]}</span>
-                <span>{a.verdictLabel ?? VERDICT_WORDS[a.verdict]}{a.now.measurementLine ? <span className="text-ink-soft"> — {a.now.measurementLine}</span> : null}</span>
+                <span className="data-mono w-[52px] shrink-0 text-ink-soft">wk {a.week}</span>
+                <span>{answerHeadline(a)}{a.now.measurementLine ? <span className="text-ink-soft"> — {a.now.measurementLine}</span> : null}</span>
               </li>
             ))}
           </ul>
@@ -162,8 +165,8 @@ export function DoctorSummary({ id }: { id: string }) {
 
         {latest && (
           <section className="print-avoid-break mt-5">
-            <MonoLabel as="h2" className="mb-1.5 text-ink">His own words today</MonoLabel>
-            <p className="font-serif text-[18px] italic leading-6">“{latest.now.quote}”</p>
+            <MonoLabel as="h2" className="mb-1.5 text-ink">In his words, today</MonoLabel>
+            <p className="text-[17px] font-medium italic leading-6">“{latest.now.quote}”</p>
           </section>
         )}
 
@@ -187,28 +190,24 @@ export function DoctorSummary({ id }: { id: string }) {
           </ol>
         </section>
 
-        <footer className="mt-6 border-t border-rule pt-2">
-          <p className="text-small text-ink-soft">Generated on the patient’s device by Thrivepal (concept). Self-reported data and illustrative trends — not a diagnosis. Clinical content pending review.</p>
+        <footer className="mt-6 border-t-2 border-[#efe6d8] pt-2">
+          <p className="text-small text-ink-soft">Made on the patient’s device. Self-reported, not a diagnosis. Product information not yet reviewed by a doctor.</p>
         </footer>
+        </div>
       </article>
 
       <div className="no-print mt-6 flex flex-col gap-3">
-        {booked ? (
-          <p className="rounded-[14px] border border-rule bg-sheet p-4 font-serif text-[19px] leading-6" role="status" data-testid="consult-booked">Requested. A Man Matters doctor will see this summary before your call.<span className="label-mono mt-1 block text-ink-soft">simulated — no booking was made</span></p>
-        ) : (
-          <InkButton onClick={() => setBooked(true)} testId="book-consult">Book free consult</InkButton>
-        )}
-        <InkButton variant="outline" onClick={() => window.print()}>Download PDF</InkButton>
+        <InkButton variant="quiet" onClick={() => window.print()} className="self-start">Download as PDF</InkButton>
         <button
           type="button"
           className="min-h-11 self-start text-[15px] text-kohl underline decoration-rule-strong underline-offset-[5px]"
           onClick={async () => {
             const url = window.location.href;
             if (navigator.share) {
-              try { await navigator.share({ title: 'My treatment summary', url }); return; } catch { return; }
+              try { await navigator.share({ title: 'Notes for my doctor', url }); return; } catch { return; }
             }
-            try { await navigator.clipboard.writeText(url); setShareNote('Link copied. It opens only on this device — for a doctor, use Download PDF.'); }
-            catch { setShareNote('This summary lives only on this device. Use Download PDF to share it.'); }
+            try { await navigator.clipboard.writeText(url); setShareNote('Link copied. It only opens on this device — send the PDF instead.'); }
+            catch { setShareNote('These notes only live on this device. Send the PDF instead.'); }
           }}
         >
           Share

@@ -1,5 +1,5 @@
 'use client';
-// Mosaic Insights — PRD §7.9, DESIGN §7. A printed research report, not a dashboard.
+// Mosaic page — PRD §7.9, DESIGN §6.6: simple bar charts in brand colours on white cards.
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -65,33 +65,33 @@ function Report() {
   const [weekAgo] = useState(() => new Date(Date.now() - 7 * 86_400_000).toISOString());
 
   return (
-    <div className="flex flex-col gap-10" data-testid="insights">
-      <p className="-mt-6 text-[15px] leading-[22px] text-ink-soft" data-testid="insights-count">
-        {events.length} events · {SEED_EVENTS.length} synthetic (seeded, deterministic){sessionCount ? ` · ${sessionCount} from this session` : ''}. No names, no transcripts — only event types and weeks.
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2" data-testid="insights">
+      <p className="-mt-2 text-[15px] leading-[22px] text-ink-soft md:col-span-2" data-testid="insights-count">
+        {events.length} events · {SEED_EVENTS.length} made-up demo events{sessionCount ? ` · ${sessionCount} from this visit` : ''}. No names or words — only what was asked, and when.
       </p>
 
-      <Panel n="1" title="Where doubt happens" note={`${clusterShare}% of doubt clusters in weeks ${bestStart}–${bestStart + 3}.`} testId="panel-doubt">
+      <Panel n="1" title="When people worry" note={`${clusterShare}% of questions come in weeks ${bestStart}–${bestStart + 3}.`} testId="panel-doubt">
         <DoubtByWeek data={byWeek} />
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           {Object.entries(TYPE_TONES).map(([k, t]) => (
-            <li key={k} className="label-mono flex items-center gap-1.5 text-[10px] text-ink-soft"><span className="h-2 w-2" style={{ background: t.color }} aria-hidden="true" />{t.label}</li>
+            <li key={k} className="label-mono flex items-center gap-1.5 text-[10px] text-ink-soft"><span className="size-3 rounded-full border border-ink" style={{ background: t.color }} aria-hidden="true" />{t.label}</li>
           ))}
         </ul>
       </Panel>
 
-      <Panel n="2" title="Why people leave" note={`${Math.round((switched / Math.max(1, quits.length)) * 100)}% switched to a competitor’s version of the same drug.`} testId="panel-quit">
+      <Panel n="2" title="Why people stop" note={`${Math.round((switched / Math.max(1, quits.length)) * 100)}% switched to another brand of the same drug.`} testId="panel-quit">
         <QuitReasons data={reasonCounts} />
       </Panel>
 
-      <Panel n="3" title="Moments saved" note="Shedding in weeks 2–8 is commonly expected; these people heard that and stayed." testId="panel-saved">
-        <p className="font-serif text-[22px] leading-[29px]"><span className="data-mono text-[20px]">{saved.length}</span> customers reported more shedding in weeks 2–8 and kept going.</p>
+      <Panel n="3" title="Stayed after more hair fall" note="More hair fall in weeks 2–8 is common. These people heard that and kept going." testId="panel-saved">
+        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato">{saved.length}</span> customers reported more shedding in weeks 2–8 and kept going.</p>
       </Panel>
 
-      <Panel n="4" title="Non-responders routed to doctors" note="Honest verdicts, not quiet churn." testId="panel-routed">
-        <p className="font-serif text-[22px] leading-[29px]"><span className="data-mono text-[20px]">{routed.length}</span> were told plainly it wasn’t working yet and handed a doctor summary — median week <span className="data-mono text-[20px]">{median(routed.map((r) => r.week))}</span>.</p>
+      <Panel n="4" title="Sent to a doctor" note="Told plainly, instead of quietly leaving." testId="panel-routed">
+        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato">{routed.length}</span> were told it wasn’t working yet and offered a free doctor call — median week <span className="font-display text-[28px] font-extrabold text-tomato">{median(routed.map((r) => r.week))}</span>.</p>
       </Panel>
 
-      <Panel n="5" title="Batch alerts" note="Two or more reports in a week flags a batch for checking." testId="panel-batch">
+      <Panel n="5" title="Batch reports" note="Two or more reports in a week gets a batch checked." testId="panel-batch">
         <table className="data-mono w-full text-left text-[12px]">
           <thead><tr className="border-b border-ink text-ink-soft"><th className="py-1.5 font-normal">BATCH</th><th className="font-normal">PRODUCT</th><th className="font-normal">REPORTS</th><th className="font-normal">FIRST SEEN</th><th className="font-normal">STATUS</th></tr></thead>
           <tbody>
@@ -111,11 +111,11 @@ function Report() {
         </table>
       </Panel>
 
-      <Panel n="6" title="Treatment gap days" note="Late refills quietly become missed weeks." testId="panel-gap">
-        <p className="font-serif text-[22px] leading-[29px]">Median gap from a late refill: <span className="data-mono text-[20px]">{median(gaps)}</span> days. Longest: <span className="data-mono text-[20px]">{Math.max(...gaps)}</span>.</p>
+      <Panel n="6" title="Days without treatment" note="Late refills turn into missed weeks." testId="panel-gap">
+        <p className="text-[20px] font-semibold leading-[29px]">Median gap from a late refill: <span className="font-display text-[28px] font-extrabold text-tomato">{median(gaps)}</span> days. Longest: <span className="font-display text-[28px] font-extrabold text-tomato">{Math.max(...gaps)}</span>.</p>
         <svg viewBox="0 0 300 24" className="mt-3 h-6 w-full" aria-hidden="true">
           <line x1="0" y1="12" x2="300" y2="12" stroke="var(--ink)" strokeWidth="1" />
-          {gaps.map((g, i) => <circle key={i} cx={(Math.min(g, 24) / 24) * 296 + 2} cy={12 + ((i % 3) - 1) * 5} r="2" fill="var(--kohl)" />)}
+          {gaps.map((g, i) => <circle key={i} cx={(Math.min(g, 24) / 24) * 296 + 2} cy={12 + ((i % 3) - 1) * 5} r="3" fill="var(--tomato)" />)}
         </svg>
         <div className="label-mono flex justify-between text-[10px] text-ink-soft"><span>0 days</span><span>24</span></div>
       </Panel>
@@ -125,13 +125,13 @@ function Report() {
 
 function Panel({ n, title, note, children, testId }: { n: string; title: string; note: string; children: React.ReactNode; testId: string }) {
   return (
-    <section data-testid={testId} className="border-t border-ink pt-3">
+    <section data-testid={testId} className="rounded-[28px] border-2 border-line bg-card p-5 md:p-7">
       <div className="mb-3 flex items-baseline gap-3">
-        <span className="label-mono text-ink-soft">{n.padStart(2, '0')}</span>
+        <span className="grid size-8 place-items-center rounded-full border-2 border-ink bg-marigold text-[13px] font-bold text-on-color">{n}</span>
         <h2 className="text-h2">{title}</h2>
       </div>
       {children}
-      <p className="mt-3 border-l border-rule pl-3 font-serif text-[16px] italic leading-[22px] text-ink-soft">{note}</p>
+      <p className="mt-3 rounded-2xl bg-cream px-4 py-2.5 text-[15px] font-medium leading-[22px] text-ink-soft">{note}</p>
     </section>
   );
 }

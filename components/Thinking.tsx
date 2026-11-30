@@ -1,7 +1,6 @@
 'use client';
-// Thinking — DESIGN §6.9. The then→now line draws; one honest line of serif text changes in place.
+// Loading — DESIGN §7: a short plain line ("Checking…") with a moving marigold bar. No bouncing dots.
 import { useEffect, useState } from 'react';
-import { ThenNowMark } from './primitives/base';
 
 export function Thinking({ line }: { line: string }) {
   const [slow, setSlow] = useState(false);
@@ -10,13 +9,11 @@ export function Thinking({ line }: { line: string }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <div className="flex flex-1 flex-col justify-center gap-6 py-16" role="status" aria-live="polite" data-testid="thinking">
-      <span className="text-ink"><ThenNowMark size={20} drawing /></span>
-      <div className="relative min-h-[64px]">
-        <p key={slow ? 'slow' : line} className="tp-fade font-serif text-[26px] leading-[32px] text-ink">
-          {slow ? 'Taking a little longer — still here.' : line}
-        </p>
-      </div>
+    <div className="flex flex-1 flex-col justify-center gap-5 py-16" role="status" aria-live="polite" data-testid="thinking">
+      <p key={slow ? 'slow' : line} className="tp-fade font-display text-[28px] font-extrabold leading-[34px] text-ink md:text-[34px] md:leading-[40px]">
+        {slow ? 'Still checking…' : line}
+      </p>
+      <div className="tp-progress h-3 w-full max-w-[360px] rounded-full border-2 border-ink bg-card" aria-hidden="true" />
     </div>
   );
 }

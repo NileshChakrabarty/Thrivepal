@@ -1,0 +1,84 @@
+'use client';
+// Home layout — DESIGN §6.3: "Where you are" (40%) beside the main card (60%). On mobile, "Where you are"
+// becomes a compact strip on top and the main card fills the screen. The answer replaces the right column.
+import type { ReactNode } from 'react';
+import type { Journey, ProductCard } from '@/lib/types';
+import { phaseLine, pickQuote } from '@/lib/copy';
+import { phaseFor } from '@/lib/verdict';
+import { CATEGORY } from '@/components/illustrations/brand';
+import { MonoLabel, SerifQuote } from '@/components/primitives/base';
+import { PlayStrip } from '@/components/primitives/media';
+
+const SEGMENT = ['bg-marigold', 'bg-tomato', 'bg-teal', 'bg-cobalt', 'bg-lime'];
+
+/** Colourful strip of the treatment weeks, current week marked with a bold dot. */
+export function ProgressStrip({ card, week }: { card: ProductCard; week: number }) {
+  const end = Math.max(card.courseWeeks, ...card.phases.map((p) => p.toWeek));
+  const pos = Math.min(week, end) / end;
+  const current = phaseFor(card, week);
+  return (
+    <div data-testid="progress-strip">
+      <div className="relative">
+        <div className="flex h-4 overflow-hidden rounded-full border-2 border-ink" aria-hidden="true">
+          {card.phases.map((p, i) => (
+            <span
+              key={p.fromWeek}
+              className={`${SEGMENT[i % SEGMENT.length]} ${p === current ? '' : 'opacity-35'} border-r-2 border-ink last:border-r-0`}
+              style={{ width: `${((Math.min(p.toWeek, end) - p.fromWeek) / end) * 100}%` }}
+            />
+          ))}
+        </div>
+        <span
+          className="absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-[#1c1a26] shadow-[0_0_0_2px_#1c1a26]"
+          style={{ left: `clamp(10px, ${pos * 100}%, calc(100% - 10px))` }}
+          aria-hidden="true"
+        />
+      </div>
+      <div className="mt-1.5 flex justify-between text-[12px] font-semibold text-on-color/70" aria-hidden="true">
+        <span>Week 0</span>
+        <span>Week {end}</span>
+      </div>
+      <p className="sr-only">Week {week} of {card.courseWeeks}.</p>
+    </div>
+  );
+}
+
+export function WhereYouAre({ journey, card, week, showBefore = true }: { journey: Journey; card: ProductCard; week: number; showBefore?: boolean }) {
+  const cat = CATEGORY[card.category];
+  const quote = pickQuote(journey.baseline.transcript, 20);
+  return (
+    <aside aria-label="Where you are" className="flex flex-col gap-4" data-testid="where-you-are">
+      <section className={`rounded-[28px] border-2 border-ink p-5 text-on-color md:p-7 ${cat.softCls}`}>
+        <MonoLabel as="h2" className="!text-on-color/75">Where you are</MonoLabel>
+        <p className="mt-1 text-[17px] font-bold">
+          <span className="discreet-hide">{card.shortName}</span>
+          <span className="discreet-only">Your treatment</span>
+        </p>
+        <p className="font-display text-[44px] font-extrabold leading-[48px] tracking-[-0.02em] md:text-[64px] md:leading-[66px]">Week {week}</p>
+        <div className="mt-4">
+          <ProgressStrip card={card} week={week} />
+        </div>
+        <p className="mt-4 text-[16px] font-medium leading-6" data-testid="phase-line">{phaseLine(card, week)}</p>
+      </section>
+      {showBefore && <section className="hidden rounded-[28px] border-2 border-line bg-card p-5 md:block md:p-6" aria-label="When you started">
+        <MonoLabel as="h2">Before</MonoLabel>
+        <p className="mb-2 font-display text-[19px] font-bold">When you started</p>
+        {quote ? <SerifQuote size="sm">{quote}</SerifQuote> : <p className="text-ink-soft">You didn’t say anything when you started.</p>}
+        {(journey.baseline.audioSrc || journey.baseline.audioBlobId) && (
+          <div className="mt-3">
+            <PlayStrip ticks={journey.baseline.waveform ?? []} src={journey.baseline.audioSrc} blobId={journey.baseline.audioBlobId} sample={journey.isSample} label="Play your first voice note" />
+          </div>
+        )}
+      </section>}
+    </aside>
+  );
+}
+
+export function TreatmentShell({ journey, card, week, children, showBefore }: { journey: Journey; card: ProductCard; week: number; children: ReactNode; showBefore?: boolean }) {
+  return (
+    <div className="grid flex-1 grid-cols-1 items-start gap-6 pt-2 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8 md:pt-6">
+      <WhereYouAre journey={journey} card={card} week={week} showBefore={showBefore} />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}

@@ -34,6 +34,7 @@ export interface PersonaData {
   name: string;
   age: number;
   label: string;
+  banner: string; // "week 5 of minoxidil" — shown in the example banner
   productId: string;
   alsoUsing?: string[];
   week: number;

@@ -1,52 +1,94 @@
 import { expect, test } from '@playwright/test';
+import { openExample, v } from './helpers';
 
-const PERSONAS = [
-  { id: 'kabir', verdict: 'on_track', rule: 'R3' },
-  { id: 'arjun', verdict: 'on_track', rule: 'R10' },
-  { id: 'rohan', verdict: 'talk_to_doctor', rule: 'R7' },
-  { id: 'dev', verdict: 'on_track', rule: 'R2' },
-];
+const EXAMPLES = [
+  { id: 'kabir', verdict: 'on_track', rule: 'R3', headline: 'This is normal for week 5.', banner: 'Kabir, 21' },
+  { id: 'arjun', verdict: 'on_track', rule: 'R10', headline: 'You’ve improved since you started.', banner: 'Arjun, 22' },
+  { id: 'rohan', verdict: 'talk_to_doctor', rule: 'R7', headline: 'This doesn’t seem to be working. Talk to a doctor.', banner: 'Rohan, 24' },
+  { id: 'dev', verdict: 'on_track', rule: 'R2', headline: 'Your bottle is fine to use.', banner: 'Dev, 23' },
+] as const;
 
-for (const p of PERSONAS) {
-  test(`sample ${p.id}: one tap to the answer card in < 10 s, no network AI`, async ({ page }) => {
+for (const p of EXAMPLES) {
+  test(`example ${p.id}: from first open to the answer in ≤ 3 taps, no network AI`, async ({ page }) => {
     const aiCalls: string[] = [];
     page.on('request', (r) => { if (/\/api\/(ai|voice)\//.test(r.url())) aiCalls.push(r.url()); });
-    await page.goto('/');
     const t0 = Date.now();
-    await page.getByTestId(`persona-${p.id}`).click(); // tap 1
-    const card = page.getByTestId('answer-card');
+    await openExample(page, p.id); // tap 1 (+ "Try another" taps to reach this example)
+    await expect(v(page, 'example-banner')).toContainText(`Example: ${p.banner}`);
+    await expect(v(page, 'typed-input')).not.toHaveValue(''); // question already chosen
+    await v(page, 'submit-text').click(); // "See answer"
+    const card = v(page, 'answer-card');
     await expect(card).toBeVisible({ timeout: 10_000 });
-    expect(Date.now() - t0).toBeLessThan(10_000);
-    await expect(page.getByTestId('verdict-mark')).toHaveAttribute('data-verdict', p.verdict);
-    await page.getByText('Why this answer?').click(); // tap 2 (optional)
-    await expect(page.getByTestId('rule-id')).toHaveText(p.rule);
-    await expect(page.getByText('Not a diagnosis. If something feels very wrong')).toBeVisible();
+    expect(Date.now() - t0).toBeLessThan(15_000);
+    await expect(card).toHaveAttribute('data-rule', new RegExp(`^${p.rule}_`));
+    await expect(v(page, 'verdict-mark')).toHaveAttribute('data-verdict', p.verdict);
+    await expect(v(page, 'headline')).toHaveText(p.headline);
+    await expect(card).toContainText('Before');
+    await expect(card).toContainText('Now');
+    await expect(page.locator('footer')).toContainText('Not medical advice');
+    await expect(v(page, 'where-you-are')).toContainText(`Week`); // his week stays visible beside the answer
+    await expect(v(page, 'ask-again')).toHaveText('Ask something else');
+    // "Why" is at most two sentences
+    const why = await v(page, 'what-it-means').innerText();
+    expect(why.split(/(?<=[.!?])\s+/).length).toBeLessThanOrEqual(2);
     expect(aiCalls).toEqual([]);
   });
 }
 
-test('sample journeys are explorable: journey home, history dots, doctor summary for Rohan', async ({ page }) => {
-  await page.goto('/doubt?sample=rohan');
-  await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 10_000 });
-  await page.getByTestId('next-step').click();
-  await expect(page.getByTestId('doctor-summary')).toBeVisible();
-  await expect(page.getByTestId('summary-meta')).toContainText('MX2311');
-  await page.getByTestId('book-consult').click();
-  await expect(page.getByTestId('consult-booked')).toContainText('Requested');
-  await page.goto('/journey');
-  await expect(page.getByTestId('week-label')).toContainText('Week 20 of 24');
-  await expect(page.locator('a[aria-label^="Answer from week"]')).toHaveCount(4);
-  await expect(page.getByTestId('sample-banner')).toBeVisible();
+test('Kabir is two taps from first open: See an example → See answer', async ({ page }) => {
+  await page.goto('/');
+  await v(page, 'see-example').click();
+  await v(page, 'submit-text').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R3_/);
 });
 
-test('Dev reports the batch and sees similar reports; insights reflects session events', async ({ page }) => {
-  await page.goto('/doubt?sample=dev');
-  await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 10_000 });
-  await page.getByTestId('next-step').click();
-  await expect(page.getByTestId('batch-reported')).toContainText('GX2611');
-  await expect(page.getByTestId('batch-reported')).toContainText('2 similar reports this week');
-  await page.goto('/insights');
-  for (const id of ['panel-doubt', 'panel-quit', 'panel-saved', 'panel-routed', 'panel-batch', 'panel-gap']) await expect(page.getByTestId(id)).toBeVisible();
-  await expect(page.getByTestId('insights')).toContainText('from this session');
-  await expect(page.getByTestId('panel-batch')).toContainText('GX2611');
+test('Rohan books a doctor call; Try another cycles all four and back; Exit returns to setup', async ({ page }) => {
+  await openExample(page, 'rohan');
+  await v(page, 'submit-text').click();
+  await v(page, 'next-step').click();
+  await expect(v(page, 'doctor-summary')).toBeVisible();
+  await expect(v(page, 'summary-meta')).toContainText('MX2311');
+  await v(page, 'book-consult').click();
+  await expect(v(page, 'consult-booked')).toContainText('Call requested');
+  await page.goto('/answers');
+  await expect(page.locator('[data-testid="past-answer"]:visible')).toHaveCount(4);
+  await page.goto('/');
+  await expect(v(page, 'home-title')).toContainText('Week 20');
+  await v(page, 'try-another').click();
+  await expect(v(page, 'example-banner')).toContainText('Dev, 23');
+  await v(page, 'try-another').click();
+  await expect(v(page, 'example-banner')).toContainText('Kabir, 21');
+  await v(page, 'exit-example').click();
+  await expect(v(page, 'product-tiles')).toBeVisible();
+});
+
+test('Dev reports the batch; Mosaic page is reachable from About and shows this visit', async ({ page }) => {
+  await openExample(page, 'dev');
+  await v(page, 'submit-text').click();
+  await v(page, 'next-step').click();
+  await expect(v(page, 'batch-reported')).toContainText('GX2611');
+  await expect(v(page, 'batch-reported')).toContainText('2 other reports this week');
+  await page.goto('/');
+  await v(page, 'menu-button').click();
+  await v(page, 'menu-about').click();
+  await v(page, 'for-mosaic').click();
+  for (const id of ['panel-doubt', 'panel-quit', 'panel-saved', 'panel-routed', 'panel-batch', 'panel-gap']) await expect(v(page, id)).toBeVisible();
+  await expect(v(page, 'insights')).toContainText('from this visit');
+  await expect(v(page, 'panel-batch')).toContainText('GX2611');
+});
+
+test('desktop is a full-width website: setup card, no phone frame, no margin notes', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto('/');
+  await expect(v(page, 'product-tiles')).toBeVisible();
+  const main = await page.locator('main').evaluate((e) => e.getBoundingClientRect().width);
+  expect(main).toBeGreaterThan(1100);
+  await expect(v(page, 'step-count')).toHaveText('1 of 4');
+  await expect(page.getByText('Sample journeys')).toHaveCount(0);
+  await expect(page.locator('aside')).toHaveCount(0);
+  // Home is two columns on desktop: "Where you are" beside "How's it going?"
+  await v(page, 'see-example').click();
+  const [left, right] = await Promise.all([v(page, 'where-you-are').boundingBox(), v(page, 'home').boundingBox()]);
+  expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);
+  await page.close();
 });

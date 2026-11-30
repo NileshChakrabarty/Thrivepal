@@ -1,50 +1,53 @@
 'use client';
-// Base primitives — DESIGN.md §11. Paper, ink, and nothing that shouts.
+// Base primitives — DESIGN.md §5: big rounded shapes, flat solid colour, ink "sticker" shadow on key cards only.
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
+/** White card, 28px corners. `sticker` adds the 2px ink outline + 4px offset shadow (question & answer cards only). */
 export function Sheet({
   children,
-  aged,
+  sticker,
   className,
   as: As = 'div',
   ...rest
-}: { children: ReactNode; aged?: boolean; className?: string; as?: 'div' | 'section' | 'article' } & Omit<ComponentProps<'div'>, 'ref'>) {
+}: { children: ReactNode; sticker?: boolean; className?: string; as?: 'div' | 'section' | 'article' } & Omit<ComponentProps<'div'>, 'ref'>) {
   return (
-    <As
-      className={cx(
-        'rounded-[14px] border border-rule',
-        aged ? 'bg-sheet-aged' : 'bg-sheet',
-        'shadow-[0_1px_0_rgba(27,26,23,0.04)]',
-        className,
-      )}
-      {...rest}
-    >
+    <As className={cx('rounded-[28px] bg-card', sticker ? 'sticker' : 'border border-line', className)} {...rest}>
       {children}
     </As>
   );
 }
 
-export { MonoLabel, MarginNote } from './note';
+export { MonoLabel } from './note';
 
 export function SerifQuote({ children, className, size = 'md' }: { children: ReactNode; className?: string; size?: 'sm' | 'md' | 'lg' }) {
-  const s = size === 'lg' ? 'text-[24px] leading-[30px]' : size === 'sm' ? 'text-[16px] leading-[21px]' : 'text-[19px] leading-[24px]';
+  const s = size === 'lg' ? 'text-[22px] leading-[30px]' : size === 'sm' ? 'text-[16px] leading-[24px]' : 'text-[18px] leading-[27px]';
   return (
-    <blockquote className={cx('font-serif italic text-ink', s, className)}>
-      <span aria-hidden="true">“</span>
+    <blockquote className={cx('font-medium text-ink', s, className)}>
+      <span aria-hidden="true" className="font-display font-extrabold text-marigold">“</span>
       {children}
-      <span aria-hidden="true">”</span>
+      <span aria-hidden="true" className="font-display font-extrabold text-marigold">”</span>
     </blockquote>
   );
 }
+
+export type Tone = 'marigold' | 'normal' | 'early' | 'doctor' | 'alert';
+const TONE_BTN: Record<Tone, string> = {
+  marigold: 'bg-marigold text-on-color hover:shadow-[var(--shadow-sticker)]',
+  normal: 'bg-normal text-white hover:shadow-[var(--shadow-sticker)]',
+  early: 'bg-early text-on-color hover:shadow-[var(--shadow-sticker)]',
+  doctor: 'bg-doctor text-white hover:shadow-[var(--shadow-sticker)]',
+  alert: 'bg-alert text-white hover:shadow-[var(--shadow-sticker)]',
+};
 
 type InkButtonProps = {
   children: ReactNode;
   href?: string;
   onClick?: () => void;
   variant?: 'primary' | 'outline' | 'quiet';
+  tone?: Tone;
   className?: string;
   disabled?: boolean;
   type?: 'button' | 'submit';
@@ -52,16 +55,14 @@ type InkButtonProps = {
   testId?: string;
 };
 
-/** Full-width ink-outlined button with a serif label (primary actions). */
-export function InkButton({ children, href, onClick, variant = 'primary', className, disabled, type = 'button', ariaLabel, testId }: InkButtonProps) {
+/** Pill button. Primary = solid colour block (marigold by default, or an answer colour). */
+export function InkButton({ children, href, onClick, variant = 'primary', tone = 'marigold', className, disabled, type = 'button', ariaLabel, testId }: InkButtonProps) {
   const base =
     variant === 'quiet'
-      ? 'inline-flex min-h-11 items-center gap-1 text-[15px] text-kohl underline decoration-rule-strong decoration-1 underline-offset-[5px] hover:decoration-kohl'
+      ? 'inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px] hover:decoration-teal'
       : cx(
-          'flex min-h-[52px] w-full items-center justify-center rounded-full px-6 text-center font-serif text-[20px] leading-6 transition-colors duration-200',
-          variant === 'primary'
-            ? 'border-[1.5px] border-kohl bg-kohl text-sheet hover:bg-transparent hover:text-kohl'
-            : 'border border-ink/70 text-ink hover:border-kohl hover:text-kohl',
+          'tp-press flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full px-7 text-center text-[18px] font-bold leading-6',
+          variant === 'primary' ? cx('border-2 border-ink', TONE_BTN[tone]) : 'border-2 border-ink bg-card text-ink hover:bg-cream',
           disabled && 'pointer-events-none opacity-40',
         );
   if (href)
@@ -76,13 +77,13 @@ export function InkButton({ children, href, onClick, variant = 'primary', classN
     </button>
   );
 }
+export const PrimaryButton = InkButton;
 
-/** Handwritten-style tag: mono text in a thin outlined pill. */
+/** Pill chip, 52px tall (DESIGN §6.2). `sm` is a small tag. */
 export function TextChip({
   children,
   selected,
   onClick,
-  onRemove,
   className,
   size = 'md',
   testId,
@@ -90,88 +91,38 @@ export function TextChip({
   children: ReactNode;
   selected?: boolean;
   onClick?: () => void;
-  onRemove?: () => void;
   className?: string;
   size?: 'sm' | 'md';
   testId?: string;
 }) {
   const cls = cx(
-    'inline-flex items-center gap-1.5 rounded-full border transition-colors duration-200',
-    size === 'sm' ? 'rounded-[7px] px-2 py-[3px] text-left font-mono text-[11px] leading-[14px] tracking-[0.01em]' : 'min-h-11 px-4 text-[15px]',
-    selected ? 'border-kohl bg-kohl text-sheet' : 'border-rule-strong text-ink',
-    onClick && !selected && 'hover:border-kohl hover:text-kohl',
+    'tp-press inline-flex items-center gap-1.5 rounded-full border-2 font-semibold',
+    size === 'sm' ? 'px-2.5 py-0.5 text-[12px]' : 'min-h-[52px] px-5 text-[16px]',
+    selected ? 'border-ink bg-ink text-cream' : 'border-line-strong bg-card text-ink',
+    onClick && !selected && 'hover:border-ink',
     className,
-  );
-  const inner = (
-    <>
-      <span>{children}</span>
-      {onRemove && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove();
-          }}
-          aria-label={`Remove ${typeof children === 'string' ? children : 'tag'}`}
-          className="-mr-1 grid size-6 place-items-center rounded-full text-ink-soft hover:text-kohl"
-        >
-          ×
-        </button>
-      )}
-    </>
   );
   if (onClick)
     return (
       <button type="button" onClick={onClick} className={cls} aria-pressed={selected} data-testid={testId}>
-        {inner}
+        {children}
       </button>
     );
-  return (
-    <span className={cls} data-testid={testId}>
-      {inner}
-    </span>
-  );
+  return <span className={cls} data-testid={testId}>{children}</span>;
 }
 
-export { ThenNowMark, Wordmark } from './mark';
-
-/** A thin rule that draws left → right on first view. */
-export function InkRule({ className, delay = 0 }: { className?: string; delay?: number }) {
-  return (
-    <svg className={cx('block h-px w-full overflow-visible', className)} preserveAspectRatio="none" viewBox="0 0 100 1" aria-hidden="true">
-      <line x1="0" y1="0.5" x2="100" y2="0.5" stroke="var(--rule)" strokeWidth="1" vectorEffect="non-scaling-stroke" className="tp-scalex" style={{ ['--d' as string]: `${delay * 1000}ms` }} />
-    </svg>
-  );
-}
+export { Wordmark } from './mark';
 
 export function Toggle({ checked, onChange, label, testId }: { checked: boolean; onChange: (v: boolean) => void; label: string; testId?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} data-testid={testId} className="relative inline-flex h-11 w-[52px] shrink-0 items-center">
-      <span className={`absolute inset-x-0 h-[26px] rounded-full border transition-colors ${checked ? 'border-kohl bg-kohl' : 'border-rule-strong bg-transparent'}`} />
-      <span className={`relative size-5 rounded-full transition-transform duration-200 ${checked ? 'translate-x-[28px] bg-sheet' : 'translate-x-[4px] bg-ink-soft'}`} />
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} data-testid={testId} className="relative inline-flex h-11 w-[56px] shrink-0 items-center">
+      <span className={`absolute inset-x-0 h-[30px] rounded-full border-2 border-ink transition-colors ${checked ? 'bg-teal' : 'bg-card'}`} />
+      <span className={`relative size-5 rounded-full border-2 border-ink transition-transform duration-200 ${checked ? 'translate-x-[30px] bg-white' : 'translate-x-[5px] bg-line-strong'}`} />
     </button>
   );
 }
 
-export function StepTicks({ total, current }: { total: number; current: number }) {
-  return (
-    <div className="flex items-center gap-3" aria-label={`Step ${current} of ${total}`}>
-      <span className="label-mono text-ink">
-        {String(current).padStart(2, '0')} / {String(total).padStart(2, '0')}
-      </span>
-      <span className="flex items-end gap-[6px]" aria-hidden="true">
-        {Array.from({ length: total }, (_, i) => (
-          <span
-            key={i}
-            className={cx('w-px transition-all duration-300', i < current ? 'h-4 bg-ink' : 'h-2.5 bg-rule-strong', i === current - 1 && 'w-[2px] bg-kohl')}
-          />
-        ))}
-      </span>
-    </div>
-  );
-}
-
-/** Ruled rows — options set like a form on paper (stop flow, rumour list). */
+/** A big rounded option row (one tap = one choice). */
 export function RuledOption({ children, onClick, selected, testId, hint }: { children: ReactNode; onClick: () => void; selected?: boolean; testId?: string; hint?: string }) {
   return (
     <button
@@ -180,27 +131,13 @@ export function RuledOption({ children, onClick, selected, testId, hint }: { chi
       data-testid={testId}
       aria-pressed={selected}
       className={cx(
-        'group flex min-h-[56px] w-full items-baseline justify-between gap-4 border-b border-rule py-3.5 text-left transition-colors',
-        selected ? 'text-kohl' : 'text-ink hover:text-kohl',
+        'tp-press mb-2.5 flex min-h-[56px] w-full items-center justify-between gap-4 rounded-full border-2 px-6 py-3 text-left text-[17px] font-semibold transition-colors',
+        selected ? 'border-ink bg-ink text-cream' : 'border-line-strong bg-card text-ink hover:border-ink',
       )}
     >
-      <span className="font-serif text-[21px] leading-[26px]">{children}</span>
-      {hint ? <span className="label-mono shrink-0 text-ink-soft">{hint}</span> : <span aria-hidden="true" className="text-ink-soft transition-transform group-hover:translate-x-0.5">→</span>}
+      <span>{children}</span>
+      {hint ? <span className="text-small shrink-0 text-ink-soft">{hint}</span> : <span aria-hidden="true" className="text-ink-soft">→</span>}
     </button>
-  );
-}
-
-export function Disclosure({ summary, children, testId }: { summary: string; children: ReactNode; testId?: string }) {
-  return (
-    <details className="group" data-testid={testId}>
-      <summary className="label-mono flex min-h-11 cursor-pointer list-none items-center gap-2 text-ink-soft hover:text-kohl [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
-          ›
-        </span>
-        {summary}
-      </summary>
-      <div className="pb-2 pl-4 text-small text-ink-soft">{children}</div>
-    </details>
   );
 }
 

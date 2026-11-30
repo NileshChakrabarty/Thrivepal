@@ -1,5 +1,5 @@
 'use client';
-// PlayStrip (his day-one voice as ink ticks) + ContactSheet frames — DESIGN §6.1, §6.5.
+// PlayStrip (his first voice note as ink ticks) + photo frames.
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { PhotoRef } from '@/lib/types';
@@ -22,9 +22,9 @@ export function Waveform({ ticks, progress = 0, className, height = 28 }: { tick
             x2={i * 4 + 2}
             y1={(height - h) / 2}
             y2={(height + h) / 2}
-            stroke={played ? 'var(--kohl)' : 'var(--ink)'}
-            strokeOpacity={played ? 1 : 0.55}
-            strokeWidth="1.5"
+            stroke={played ? 'var(--tomato)' : 'var(--ink)'}
+            strokeOpacity={played ? 1 : 0.7}
+            strokeWidth="2"
             strokeLinecap="round"
           />
         );
@@ -38,7 +38,7 @@ export function PlayStrip({
   ticks,
   src,
   blobId,
-  label = 'Play your day one',
+  label = 'Play your first voice note',
   sample,
   testId,
 }: {
@@ -76,12 +76,12 @@ export function PlayStrip({
   return (
     <div>
       <button type="button" onClick={toggle} data-testid={testId} className="group flex min-h-11 w-full items-center gap-2.5 text-left" aria-label={playing ? 'Pause' : label}>
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/60 text-ink transition-colors group-hover:border-kohl group-hover:text-kohl">
-          {playing ? <Pause size={14} strokeWidth={1.5} /> : <Play size={14} strokeWidth={1.5} className="translate-x-px" />}
+        <span className="tp-press grid size-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold text-on-color">
+          {playing ? <Pause size={18} strokeWidth={2} fill="currentColor" /> : <Play size={18} strokeWidth={2} fill="currentColor" className="translate-x-px" />}
         </span>
         <Waveform ticks={ticks} progress={progress} className="min-w-0 flex-1" />
       </button>
-      {sample && <p className="label-mono mt-1 text-[10px] text-ink-soft">sample voice</p>}
+      {sample && <p className="mt-1 text-[12px] font-semibold opacity-75">Example voice</p>}
     </div>
   );
 }
@@ -110,10 +110,10 @@ export function Frame({
   }, [photo?.blobId]);
   if (!photo) return null;
   const covered = discreet && !revealed;
-  const dim = size === 'lg' ? 'w-full' : size === 'sm' ? 'w-[72px]' : 'w-[104px]';
+  const dim = size === 'lg' ? 'w-full' : size === 'sm' ? 'w-[80px]' : 'w-[128px]';
   return (
     <figure className={cx(dim, className)} data-testid="photo-frame">
-      <div className="relative aspect-square overflow-hidden rounded-[6px] border border-rule bg-sheet text-ink">
+      <div className="relative aspect-square overflow-hidden rounded-[18px] border-2 border-ink bg-white text-[#1c1a26]">
         {photo.illustration ? (
           <IllustrationView ill={photo.illustration} className="h-full w-full p-1.5" batch={batch} />
         ) : url ? (
@@ -124,22 +124,22 @@ export function Frame({
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="absolute inset-0 grid place-items-center bg-sheet-aged bg-[url('/textures/grain.png')] bg-[length:96px_96px] text-ink-soft"
-            aria-label="Photo hidden in discreet mode. Tap to view."
+            className="absolute inset-0 grid place-items-center bg-cream text-ink-soft"
+            aria-label="Photo hidden. Tap to view."
             data-testid="discreet-cover"
           >
-            <span className="label-mono text-[10px]">tap to view</span>
+            <span className="text-[12px] font-semibold">Tap to view</span>
           </button>
         )}
       </div>
-      {caption && <figcaption className="label-mono mt-1.5 whitespace-nowrap text-[10px] text-ink-soft">{caption}</figcaption>}
+      {caption && <figcaption className="mt-1.5 whitespace-nowrap text-[12px] font-semibold capitalize opacity-80">{caption}</figcaption>}
     </figure>
   );
 }
 
-export const photoCaption = (p?: PhotoRef) => (p ? `${p.view.replace('_', ' ')} · wk ${p.week}` : '');
+export const photoCaption = (p?: PhotoRef) => (p ? `${p.view.replace('_', ' ')} · week ${p.week}` : '');
 
-/** Then/now comparison with a vertical wipe slider (drag to reveal). */
+/** Before/now comparison with a vertical wipe slider (drag to reveal). */
 export function WipeCompare({ then, now }: { then: PhotoRef; now: PhotoRef }) {
   const [pos, setPos] = useState(50);
   const { discreet } = useSettings();
@@ -147,16 +147,16 @@ export function WipeCompare({ then, now }: { then: PhotoRef; now: PhotoRef }) {
   const covered = discreet && !revealed;
   return (
     <figure>
-      <div className="relative aspect-square w-full overflow-hidden rounded-[8px] border border-rule bg-sheet text-ink">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[28px] border-2 border-ink bg-white text-[#1c1a26]">
         <div className="absolute inset-0">
           <Frame photo={now} size="lg" className="[&_div]:rounded-none [&_div]:border-0" />
         </div>
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          <div className="h-full w-full bg-sheet-aged">
-            <Frame photo={then} size="lg" className="[&_div]:rounded-none [&_div]:border-0 [&_div]:bg-sheet-aged" />
+          <div className="h-full w-full bg-sky">
+            <Frame photo={then} size="lg" className="[&_div]:rounded-none [&_div]:border-0 [&_div]:bg-sky" />
           </div>
         </div>
-        <div className="pointer-events-none absolute inset-y-0 w-px bg-kohl" style={{ left: `${pos}%` }} />
+        <div className="pointer-events-none absolute inset-y-0 w-1 -translate-x-1/2 bg-marigold" style={{ left: `${pos}%` }} />
         <input
           type="range"
           min={0}
@@ -164,17 +164,17 @@ export function WipeCompare({ then, now }: { then: PhotoRef; now: PhotoRef }) {
           value={pos}
           onChange={(e) => setPos(Number(e.target.value))}
           className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-          aria-label="Drag to compare day one with today"
+          aria-label="Drag to compare before and now"
         />
         {covered && (
-          <button type="button" onClick={() => setRevealed(true)} className="absolute inset-0 grid place-items-center bg-sheet-aged text-ink-soft" aria-label="Photos hidden in discreet mode. Tap to view.">
-            <span className="label-mono">tap to view</span>
+          <button type="button" onClick={() => setRevealed(true)} className="absolute inset-0 grid place-items-center bg-cream text-ink-soft" aria-label="Photos hidden. Tap to view.">
+            <span className="font-semibold">Tap to view</span>
           </button>
         )}
       </div>
       <figcaption className="mt-2 flex justify-between">
-        <span className="label-mono text-[10px] text-ink-soft">{photoCaption(then)}</span>
-        <span className="label-mono text-[10px] text-ink">{photoCaption(now)}</span>
+        <span className="text-[13px] font-semibold capitalize text-ink-soft">Before · {photoCaption(then)}</span>
+        <span className="text-[13px] font-semibold capitalize text-ink">Now · {photoCaption(now)}</span>
       </figcaption>
     </figure>
   );

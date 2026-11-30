@@ -4,34 +4,97 @@
   "age": 21,
   "label": "HAIR · WEEK 5",
   "productId": "minoxidil-5",
-  "alsoUsing": ["biotin-gummies"],
+  "alsoUsing": [
+    "biotin-gummies"
+  ],
   "week": 5,
-  "portrait": { "variant": "a" },
+  "portrait": {
+    "variant": "a"
+  },
   "journey": {
     "packDays": 30,
     "doseFrequency": "twice",
     "standardDose": "twice",
     "batch": "MX2408",
     "expiry": "2027-06",
-    "refillWeeks": [4],
+    "refillWeeks": [
+      4
+    ],
     "baseline": {
       "transcript": "There's a lot of hair in the drain every morning. My temples are going back and I avoid group photos now. I just want it to stop getting worse.",
       "audioSrc": "/audio/kabir-day1.m4a",
       "markers": [
-        { "label": "Thinning at temples", "dimension": "temples" },
-        { "label": "Lots of hair in drain", "dimension": "shedding" },
-        { "label": "Avoids group photos", "dimension": "confidence_social" }
+        {
+          "label": "Thinning at temples",
+          "dimension": "temples"
+        },
+        {
+          "label": "Lots of hair in drain",
+          "dimension": "shedding"
+        },
+        {
+          "label": "Avoids group photos",
+          "dimension": "confidence_social"
+        }
       ]
     }
   },
   "photos": [
-    { "id": "kabir-p0", "view": "left_temple", "week": 0, "illustration": { "kind": "stipple", "view": "left_temple", "density": 0.5, "seed": 11 } },
-    { "id": "kabir-drain2", "view": "drain", "week": 2, "illustration": { "kind": "drain", "view": "drain", "density": 0, "seed": 3, "count": 40 } },
-    { "id": "kabir-drain5", "view": "drain", "week": 5, "illustration": { "kind": "drain", "view": "drain", "density": 0, "seed": 5, "count": 60 } }
+    {
+      "id": "kabir-p0",
+      "view": "left_temple",
+      "week": 0,
+      "illustration": {
+        "kind": "stipple",
+        "view": "left_temple",
+        "density": 0.5,
+        "seed": 11
+      }
+    },
+    {
+      "id": "kabir-drain2",
+      "view": "drain",
+      "week": 2,
+      "illustration": {
+        "kind": "drain",
+        "view": "drain",
+        "density": 0,
+        "seed": 3,
+        "count": 40
+      }
+    },
+    {
+      "id": "kabir-drain5",
+      "view": "drain",
+      "week": 5,
+      "illustration": {
+        "kind": "drain",
+        "view": "drain",
+        "density": 0,
+        "seed": 5,
+        "count": 60
+      }
+    }
   ],
   "shedCounts": [
-    { "week": 2, "count": 40, "range": [34, 46], "confidence": "medium" },
-    { "week": 5, "count": 60, "range": [52, 68], "confidence": "medium" }
+    {
+      "week": 2,
+      "count": 40,
+      "range": [
+        34,
+        46
+      ],
+      "confidence": "medium"
+    },
+    {
+      "week": 5,
+      "count": 60,
+      "range": [
+        52,
+        68
+      ],
+      "confidence": "medium"
+    }
   ],
   "history": [
     {
@@ -39,10 +102,15 @@
       "week": 1,
       "text": "My hair feels sticky every morning.",
       "doubtType": "side_effect",
-      "inputs": { "sideEffect": { "effectKey": "sticky", "doctorTriggers": [] } },
+      "inputs": {
+        "sideEffect": {
+          "effectKey": "sticky",
+          "doctorTriggers": []
+        }
+      },
       "copy": {
         "whereYouAre": "Week 1 is in the “starting” stretch (weeks 0–2).",
-        "whatItMeans": "Stickiness is a known, manageable effect of minoxidil. Applying it at night on a dry scalp and letting it dry fully usually helps.",
+        "whatItMeans": "Stickiness is a common, manageable effect of minoxidil. Applying it at night on a dry scalp usually helps.",
         "nextStepLabel": "See what helps with stickiness",
         "nowQuote": "My hair feels sticky every morning."
       }
@@ -52,14 +120,19 @@
       "week": 2,
       "text": "Hair fall has started. Is that bad?",
       "doubtType": "shedding_increase",
-      "inputs": { "shed": { "count": 40, "previousCounts": [] } },
+      "inputs": {
+        "shed": {
+          "count": 40,
+          "previousCounts": []
+        }
+      },
       "copy": {
         "whereYouAre": "Week 2 is the start of the usual shedding window (weeks 2–8).",
-        "whatItMeans": "Extra shedding at week 2 is commonly reported with minoxidil. I counted about 40 hairs — that's your reference point now.",
+        "whatItMeans": "Extra hair fall from week 2 is common with minoxidil. About 40 hairs today — we'll compare against this.",
         "nextStepLabel": "Keep going — check again at week 10",
         "nowQuote": "Hair fall has started. Is that bad?",
         "photoId": "kabir-drain2",
-        "measurementLine": "Shed hairs ≈ 40 (range 34–46) · confidence: medium",
+        "measurementLine": "About 40 hairs today. Fairly sure.",
         "confidence": "medium"
       }
     }
@@ -70,15 +143,23 @@
     "text": "Bhai, hair fall has increased. Should I switch?",
     "audioSrc": "/audio/kabir-doubt.m4a",
     "doubtType": "shedding_increase",
-    "inputs": { "shed": { "count": 60, "previousCounts": [40] } },
+    "inputs": {
+      "shed": {
+        "count": 60,
+        "previousCounts": [
+          40
+        ]
+      }
+    },
     "copy": {
       "whereYouAre": "Week 5 is inside the usual shedding window (weeks 2–8).",
-      "whatItMeans": "More hair fall at week 5 is common with minoxidil — it often means follicles are cycling into new growth. Switching to another brand of the same drug would likely restart this phase.",
+      "whatItMeans": "More hair fall in weeks 2–8 is common with minoxidil and usually passes. Switching brands would likely start this stage again.",
       "nextStepLabel": "Keep going — check again at week 10",
       "nowQuote": "Bhai, hair fall has increased. Should I switch?",
       "photoId": "kabir-drain5",
-      "measurementLine": "Shed hairs ≈ 60 (≈ 40 in week 2) · confidence: medium",
+      "measurementLine": "About 60 hairs today, about 40 in week 2. Fairly sure.",
       "confidence": "medium"
     }
-  }
+  },
+  "banner": "week 5 of minoxidil"
 }

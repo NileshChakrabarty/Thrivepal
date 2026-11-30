@@ -1,11 +1,12 @@
 'use client';
-// Guided capture — PRD §10.2, DESIGN §6.6 / §6.7. Shutter enables only when light, steadiness and angle pass.
+// Guided camera. The shutter enables only when light, steadiness and angle pass.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 import { analyseFrame, alignmentScore, motionBetween } from '@/lib/cv/quality';
 import { setSettings, useSettings } from '@/lib/settings';
 import { getFaceLandmarker, poseFromLandmarks } from '@/lib/cv/mediapipe';
-import { MonoLabel, cx } from './primitives/base';
+import { cx } from './primitives/base';
 
 export type CaptureKind = 'pack' | 'scalp' | 'beard' | 'drain' | 'closeup' | 'bottle';
 
@@ -29,8 +30,7 @@ export function GuidedCamera({
   ghost,
   onCapture,
   onSkip,
-  skipLabel = 'Skip — just answer from what I said',
-  allowFile = false,
+  skipLabel = 'Skip',
   skipTestId = 'skip-capture',
 }: {
   skipTestId?: string;
@@ -42,6 +42,7 @@ export function GuidedCamera({
   onCapture: (r: CaptureResult) => void;
   onSkip?: () => void;
   skipLabel?: string;
+  /** Kept for callers; "Upload a photo instead" is now always shown (DESIGN §6.5). */
   allowFile?: boolean;
 }) {
   const settings = useSettings();
@@ -142,11 +143,11 @@ export function GuidedCamera({
             else if (p.faceHeight > 0.6) { angle = false; angleNote = 'Move back a little'; }
             if (needsAlign) {
               align = alignmentScore(p.points, ghost?.landmarks);
-              if (angle && align < 0.8) { angle = false; angleNote = 'Line up with your day one'; }
+              if (angle && align < 0.8) { angle = false; angleNote = 'Line up with your first photo'; }
             }
           }
         } else if (fl === null) {
-          angleNote = 'Angle guide unavailable — line up with the outline';
+          angleNote = 'Line up with the outline';
         } else {
           angle = false;
           angleNote = 'Loading angle guide…';
@@ -177,97 +178,97 @@ export function GuidedCamera({
     onCapture({ blob: f, brightness: 0.5, sharpness: 0.5, alignmentScore: 0, source: 'file' });
   };
 
-  return (
-    <div className="flex flex-col gap-4" data-testid="guided-camera" data-kind={kind}>
-      <div>
-        <p className="font-serif text-[22px] leading-[28px] text-ink">{title}</p>
-        {hint && <p className="text-small mt-1 text-ink-soft">{hint}</p>}
-      </div>
-
-      {state === 'consent' ? (
-        <div className="rounded-[14px] border border-rule bg-sheet p-4" role="dialog" aria-label="Camera permission">
-          <p className="text-[15px] leading-[22px]">Thrivepal uses your camera only on this screen. Photos stay on this phone.</p>
-          <div className="mt-3 flex flex-wrap gap-x-5">
-            <button type="button" className="min-h-11 font-serif text-[19px] text-kohl underline underline-offset-4" onClick={() => { setSettings({ consentCamera: true }); setState('starting'); }} data-testid="camera-allow">
-              Allow camera
-            </button>
-            
-          </div>
-        </div>
-      ) : state === 'error' ? (
-        <div className="rounded-[14px] border border-rule bg-sheet p-4" role="status">
-          <p className="text-[15px] leading-[22px]">No camera here, or permission was declined. That’s fine.</p>
-        </div>
-      ) : (
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[14px] border border-rule bg-ink">
-          <video ref={video} playsInline muted className={cx('absolute inset-0 h-full w-full object-cover', facing === 'user' && '-scale-x-100')} aria-label="Camera preview" />
-          {ghost?.url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={ghost.url} alt="" aria-hidden="true" className={cx('pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35', facing === 'user' && '-scale-x-100')} data-testid="ghost-overlay" />
-          )}
-          <GuideFrame shape={shape} ready={ready} />
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/55 to-transparent px-3 pb-3 pt-10">
-            <div className="flex flex-col gap-1">
-              <div className="flex gap-3 text-[#F4EFE6]">
-                <Indicator label="Light" ok={checks.light} />
-                <Indicator label="Steady" ok={checks.steady} />
-                {faceMode ? <Indicator label="Angle" ok={checks.angle} /> : <Indicator label="Frame" ok={checks.light && checks.steady} />}
+  // DESIGN §6.5: a large modal (webcam on laptops), coloured outline guide, three checks that turn green,
+  // a big "Take photo", and always "Upload a photo instead" and "Skip".
+  // Portal to <body> so animated (transformed) parents can't trap the fixed overlay.
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c1a26]/60 p-0 md:items-center md:p-8" role="dialog" aria-modal="true" aria-label={title} data-testid="guided-camera" data-kind={kind}>
+      <div className="tp-pop flex max-h-dvh w-full max-w-[920px] flex-col overflow-auto rounded-t-[28px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:flex-row md:rounded-[28px]">
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#1c1a26] md:w-[58%]">
+          {state === 'consent' ? (
+            <div className="absolute inset-0 grid place-items-center bg-sky p-6 text-on-color">
+              <div className="max-w-[320px] text-center">
+                <p className="font-display text-[22px] font-extrabold leading-7">Allow your camera?</p>
+                <p className="mt-2 text-[15px]">It’s used only here. Photos stay on this device.</p>
+                <button type="button" className="tp-press mt-4 min-h-12 rounded-full border-2 border-ink bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentCamera: true }); setState('starting'); }} data-testid="camera-allow">
+                  Allow camera
+                </button>
               </div>
-              <span className="label-mono min-h-[14px] text-[10px] text-[#F4EFE6]/85" aria-live="polite">{state === 'live' ? checks.angleNote : 'starting camera…'}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))} className="grid size-11 place-items-center rounded-full text-[#F4EFE6]" aria-label="Flip camera">
-                <RefreshCw size={18} strokeWidth={1.5} />
-              </button>
-              <button
-                type="button"
-                onClick={doCapture}
-                disabled={!ready}
-                aria-label={ready ? 'Take photo' : 'Shutter — waiting for light, steadiness and angle'}
-                data-testid="shutter"
-                className="relative grid size-16 place-items-center rounded-full border-[1.5px] border-[#F4EFE6] disabled:opacity-60"
-              >
-                <svg className="absolute inset-0 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="30" fill="none" stroke="var(--moss)" strokeWidth="2.5" strokeDasharray={`${progress * 188.5} 188.5`} />
-                </svg>
-                <span className={cx('size-10 rounded-full transition-colors duration-200', ready ? 'bg-[#F4EFE6]' : 'bg-transparent')} />
-              </button>
+          ) : state === 'error' ? (
+            <div className="absolute inset-0 grid place-items-center bg-blush p-6 text-center text-on-color" role="status">
+              <p className="max-w-[300px] text-[16px] font-semibold">No camera found. Upload a photo instead, or skip.</p>
             </div>
+          ) : (
+            <>
+              <video ref={video} playsInline muted className={cx('absolute inset-0 h-full w-full object-cover', facing === 'user' && '-scale-x-100')} aria-label="Camera preview" />
+              {ghost?.url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ghost.url} alt="" aria-hidden="true" className={cx('pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35', facing === 'user' && '-scale-x-100')} data-testid="ghost-overlay" />
+              )}
+              <GuideFrame shape={shape} ready={ready} />
+              <button type="button" onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))} className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border-2 border-ink bg-card text-ink" aria-label="Flip camera">
+                <RefreshCw size={20} strokeWidth={2} />
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col gap-4 p-5 md:p-7">
+          <div>
+            <p className="font-display text-[24px] font-extrabold leading-[30px] text-ink">{title}</p>
+            {hint && <p className="mt-1 text-[15px] text-ink-soft">{hint}</p>}
+          </div>
+          <ul className="flex flex-col gap-2" aria-live="polite">
+            <Indicator label="Good light" ok={checks.light} />
+            <Indicator label="Hold steady" ok={checks.steady} />
+            <Indicator label="Right angle" ok={faceMode ? checks.angle : checks.light && checks.steady} />
+          </ul>
+          <p className="min-h-[20px] text-[14px] font-semibold text-tomato">{state === 'live' ? checks.angleNote : state === 'starting' ? 'Starting camera…' : ''}</p>
+          <button
+            type="button"
+            onClick={doCapture}
+            disabled={!ready}
+            aria-label={ready ? 'Take photo' : 'Take photo — waiting for good light, a steady hand and the right angle'}
+            data-testid="shutter"
+            className="tp-press relative flex min-h-[60px] w-full items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-marigold text-[18px] font-bold text-on-color disabled:bg-line disabled:text-ink-soft"
+          >
+            <span className="absolute inset-y-0 left-0 bg-normal/40" style={{ width: `${progress * 100}%` }} aria-hidden="true" />
+            <span className="relative">Take photo</span>
+          </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]">
+              Upload a photo instead
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} data-testid="file-input" />
+            </label>
+            {onSkip && (
+              <button type="button" onClick={onSkip} className="min-h-11 px-2 font-semibold text-ink-soft underline underline-offset-[6px] hover:text-ink" data-testid={skipTestId}>
+                {skipLabel}
+              </button>
+            )}
           </div>
         </div>
-      )}
-
-      <div className="flex flex-col items-start gap-1">
-        {(allowFile || state === 'error') && (
-          <label className="inline-flex min-h-11 cursor-pointer items-center text-[15px] text-kohl underline decoration-rule-strong underline-offset-[5px]">
-            Use a saved photo instead
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} data-testid="file-input" />
-          </label>
-        )}
-        {onSkip && (
-          <button type="button" onClick={onSkip} className="min-h-11 text-left text-[15px] text-ink-soft underline decoration-rule underline-offset-[5px] hover:text-kohl" data-testid={skipTestId}>
-            {skipLabel}
-          </button>
-        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
 function Indicator({ label, ok }: { label: string; ok: boolean }) {
   return (
-    <span className="label-mono flex items-center gap-1.5 text-[10px]">
+    <li className="flex items-center gap-2.5 text-[16px] font-semibold">
+      <span className={cx('grid size-6 place-items-center rounded-full border-2 border-ink text-[13px] transition-colors duration-200', ok ? 'bg-normal text-white' : 'bg-card text-transparent')} aria-hidden="true">✓</span>
       {label}
-      <span className={cx('size-2 rounded-full transition-colors duration-200', ok ? 'bg-[#8dbb98]' : 'bg-[#F4EFE6]/35')} aria-hidden="true" />
       <span className="sr-only">{ok ? 'ok' : 'not yet'}</span>
-    </span>
+    </li>
   );
 }
 
 /** Drawn ink guides — head outline, crown circle, label frame with corner ticks, drain circle. */
 export function GuideFrame({ shape, ready }: { shape: 'head' | 'crown' | 'beard' | 'label' | 'drain' | 'closeup'; ready: boolean }) {
-  const sw = ready ? 2.6 : 1.5;
-  const stroke = '#F4EFE6';
+  const sw = ready ? 5 : 3.5;
+  const stroke = ready ? '#1fa463' : '#ffb020';
   return (
     <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <g fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'stroke-width 200ms' }} opacity={0.9}>
@@ -302,6 +303,3 @@ export function GuideFrame({ shape, ready }: { shape: 'head' | 'crown' | 'beard'
   );
 }
 
-export function CaptureHintLabel({ children }: { children: string }) {
-  return <MonoLabel>{children}</MonoLabel>;
-}

@@ -18,9 +18,9 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: 'system',
+  theme: 'day', // DESIGN §2: light is the default; dark only by choice
   discreet: false,
-  voiceReplies: false, // DESIGN §5: no sound by default — spoken replies only when voice is on.
+  voiceReplies: false, // no sound unless he asks: answers have a Listen button; this makes them read themselves
   language: 'hinglish',
   timeOffsetDays: 0,
   courierDelayDays: 6,
@@ -97,4 +97,4 @@ export function appNow(): Date {
 }
 
 /** Inline script for <head>: apply theme + discreet before paint. */
-export const SETTINGS_BOOT_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('${KEY}')||'{}');var e=document.documentElement;e.dataset.theme=s.theme||'system';e.dataset.discreet=s.discreet?'on':'off';}catch(_){}`;
+export const SETTINGS_BOOT_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('${KEY}')||'{}');var e=document.documentElement;e.dataset.theme=s.theme||'day';e.dataset.discreet=s.discreet?'on':'off';}catch(_){}`;

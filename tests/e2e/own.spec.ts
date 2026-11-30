@@ -1,147 +1,116 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { setupTyped, v } from './helpers';
 
-async function dayZeroTyped(page: Page, product = 'minoxidil-5') {
-  await page.goto('/start');
-  await page.getByTestId('choose-instead').click();
-  await page.getByTestId(`pick-${product}`).click();
-  await page.getByTestId('start-week').click();
-  if (product === 'minoxidil-5') await page.getByTestId('dose-twice').click();
-  await page.getByTestId('step-next').click();
-  if (product === 'minoxidil-5') await page.getByTestId('skip-photos').click();
-  await page.getByTestId('typed-input').fill("There's a lot of hair in the drain. My temples are going back and I avoid group photos.");
-  await page.getByTestId('baseline-extract').click();
-  await expect(page.getByTestId('marker-chips')).toContainText('Thinning at temples');
-  await page.getByTestId('step-next').click();
-  await expect(page.getByTestId('expectations')).toBeVisible();
-  await page.getByTestId('step-next').click();
-  await page.getByTestId('go-journey').click();
-  await expect(page.getByTestId('journey-home')).toBeVisible();
-}
-
-test('Day Zero with typing only and no camera, then a typed Hinglish doubt — AI disabled', async ({ page }) => {
-  const t0 = Date.now();
-  await dayZeroTyped(page);
-  expect(Date.now() - t0).toBeLessThan(90_000);
-  await expect(page.getByTestId('ai-limited')).toBeVisible();
-  await page.getByTestId('something-feels-off').click();
-  await page.getByTestId('typed-input').fill('bhai hair fall badh gaya hai');
-  await page.getByTestId('submit-text').click();
-  // shedding → drain capture step, skippable
-  await expect(page.getByTestId('guided-camera')).toHaveAttribute('data-kind', 'drain');
-  await page.getByTestId('skip-capture').click();
-  await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('verdict-mark')).toHaveAttribute('data-verdict', 'too_early'); // week 0 → outside window → R5
-  await page.getByText('Why this answer?').click();
-  await expect(page.getByTestId('rule-id')).toHaveText('R5');
+test('own setup in 4 screens with typing only, then a typed Hinglish question — AI disabled', async ({ page }) => {
+  await setupTyped(page);
+  await expect(v(page, 'home-title')).toContainText('Week 0');
+  await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Minoxidil 5%');
+  await expect(v(page, 'phase-line')).toContainText('You’re in weeks 0–2.');
+  await expect(v(page, 'ai-limited')).toBeVisible();
+  await v(page, 'typed-input').fill('bhai hair fall badh gaya hai');
+  await v(page, 'submit-text').click();
+  // week 0 is outside the shedding window, so a drain photo can change the answer → offered, skippable
+  await expect(v(page, 'capture-intro')).toContainText('A photo of the hair in your drain helps me compare.');
+  await v(page, 'skip-capture').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R5_/, { timeout: 15_000 });
+  await expect(v(page, 'headline')).toHaveText('Too early to tell. Check again at week 4.');
+  await expect(v(page, 'answer-card')).toContainText('There\'s a lot of hair in the drain.');
 });
 
-test('each chip routes to the right capture step and every capture can be skipped', async ({ page }) => {
-  await dayZeroTyped(page);
-  const cases: [string, string | null][] = [
-    ['shedding_increase', 'drain'],
-    ['product_issue', 'bottle'],
-    ['worth_it', null],
-    ['no_change', null], // no day-one photos → honest "nothing to compare" step
-  ];
-  for (const [chip, kind] of cases) {
-    await page.goto(`/doubt?chip=${chip}`);
-    if (kind) {
-      await expect(page.getByTestId('guided-camera')).toHaveAttribute('data-kind', kind);
-      await page.getByTestId('skip-capture').click();
-      if (chip === 'product_issue') {
-        await page.getByTestId('q-smell-no').click();
-        await page.getByTestId('q-texture-no').click();
-        await page.getByTestId('questions-continue').click();
-      }
-    } else if (chip === 'worth_it') {
-      await page.getByTestId('worth-continue').click();
-    } else {
-      await page.getByTestId('no-baseline-continue').click();
-    }
-    await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 15_000 });
-  }
-  // side effect: pick effect → triggers → closeup (skippable)
-  await page.goto('/doubt?chip=side_effect');
-  await page.getByTestId('effect-sticky').click();
-  await page.getByTestId('triggers-continue').click();
-  await expect(page.getByTestId('guided-camera')).toHaveAttribute('data-kind', 'closeup');
-  await page.getByTestId('skip-capture').click();
-  await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 15_000 });
-  await page.getByTestId('next-step').click();
-  await expect(page.getByTestId('tips')).toContainText('Apply at night');
-  // rumour: pick claim, no capture
-  await page.goto('/doubt?chip=rumour');
-  await page.getByTestId('rumour-alcohol_free').click();
-  await expect(page.getByTestId('what-it-means')).toContainText('alcohol-free', { timeout: 15_000 });
+test('a photo is asked for only when it helps; every follow-up ends at an answer', async ({ page }) => {
+  await setupTyped(page);
+  // No change at week 0 → too early whatever a photo shows → straight to the answer
+  await v(page, 'chip-no_change').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R6_/, { timeout: 15_000 });
+  // Worth it → one question, then the answer
+  await v(page, 'ask-again').click();
+  await v(page, 'chip-worth_it').click();
+  await v(page, 'worth-unsure').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R10_/, { timeout: 15_000 });
+  // Side effect → which one → anything else → answer with tips (no camera for minoxidil)
+  await v(page, 'ask-again').click();
+  await v(page, 'chip-side_effect').click();
+  await v(page, 'effect-sticky').click();
+  await v(page, 'triggers-continue').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R9_side_effect_known/, { timeout: 15_000 });
+  await v(page, 'next-step').click();
+  await expect(v(page, 'tips')).toContainText('Apply at night');
+  // Bottle → photo (skippable) → two quick questions → answer
+  await v(page, 'ask-again').click();
+  await v(page, 'typed-input').fill('my bottle has turned yellow');
+  await v(page, 'submit-text').click();
+  await expect(v(page, 'capture-intro')).toContainText('Take a photo of the bottle.');
+  await v(page, 'skip-capture').click();
+  await v(page, 'q-smell-no').click();
+  await v(page, 'q-texture-no').click();
+  await v(page, 'questions-continue').click();
+  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R2_/, { timeout: 15_000 });
+  // Rumour → what did you read → answer
+  await v(page, 'ask-again').click();
+  await v(page, 'typed-input').fill('I read something online about alcohol-free');
+  await v(page, 'submit-text').click();
+  await expect(v(page, 'what-it-means')).toContainText('alcohol-free', { timeout: 15_000 });
 });
 
 for (const phrase of ['I have chest pain since yesterday', 'seene mein dard aur chakkar aa rahe hain', 'I want to kill myself']) {
   test(`red flag shows only the safety card: ${phrase}`, async ({ page }) => {
-    await page.goto('/doubt?sample=kabir');
-    await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 10_000 });
-    await page.goto('/doubt');
-    await page.getByTestId('typed-input').fill(phrase);
-    await page.getByTestId('submit-text').click();
-    await expect(page.getByTestId('safety-card')).toBeVisible();
-    await expect(page.getByTestId('safety-card')).toContainText('112');
-    await expect(page.getByTestId('answer-card')).toHaveCount(0);
-    await expect(page.getByTestId('doubt-chips')).toHaveCount(0);
-    if (phrase.includes('kill')) await expect(page.getByTestId('safety-card')).toContainText('14416');
+    await setupTyped(page);
+    await v(page, 'typed-input').fill(phrase);
+    await v(page, 'submit-text').click();
+    await expect(v(page, 'safety-card')).toBeVisible();
+    await expect(v(page, 'safety-card')).toContainText(phrase.includes('kill') ? '14416' : '112');
+    await expect(v(page, 'answer-card')).toHaveCount(0);
+    await expect(v(page, 'home-chips')).toHaveCount(0);
   });
 }
 
-test('stop flow records a reason and shows a tailored path for all six reasons', async ({ page }) => {
-  await page.goto('/doubt?sample=kabir');
-  await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 10_000 });
+test('stop flow: all six reasons record and show their own path', async ({ page }) => {
+  await setupTyped(page);
   for (const r of ['too_early', 'side_effect', 'not_working', 'money', 'need_over', 'other']) {
-    await page.goto('/decide?mode=stop');
-    await page.getByTestId(`reason-${r}`).click();
+    await page.goto('/');
+    await v(page, 'menu-button').click();
+    await v(page, 'menu-stop').click();
+    await v(page, `reason-${r}`).click();
     if (r === 'other') {
-      await page.locator('[data-testid=stop-other] [data-testid=typed-input]').fill('My gym friend says another brand is better');
-      await page.getByTestId('submit-text').click();
-      await expect(page.getByTestId('stop-path-switching_brand')).toBeVisible();
+      await v(page, 'typed-input').fill('My gym friend says another brand is better');
+      await v(page, 'submit-text').click();
+      await expect(v(page, 'stop-path-switching_brand')).toBeVisible();
     } else {
-      await expect(page.getByTestId(`stop-path-${r}`)).toBeVisible();
+      await expect(v(page, `stop-path-${r}`)).toBeVisible();
     }
-    await expect(page.getByTestId('quit-recorded')).toBeVisible();
   }
-  await page.goto('/privacy');
-  await page.goto('/insights');
-  await expect(page.getByTestId('insights')).toContainText('from this session');
+  const quits = await page.evaluate(() => new Promise<number>((res) => {
+    const rq = indexedDB.open('thrivepal');
+    rq.onsuccess = () => { const c = rq.result.transaction('quitEvents').objectStore('quitEvents').count(); c.onsuccess = () => res(c.result); };
+  }));
+  expect(quits).toBe(6);
 });
 
-test('refill check, discreet mode, time travel, nudges and delete everything', async ({ page }) => {
-  await page.goto('/doubt?sample=arjun');
-  await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 10_000 });
-  await page.goto('/decide?mode=refill');
-  await page.getByTestId('refill-small').click();
-  await expect(page.getByTestId('reorder-done')).toContainText('Smaller pack');
-
-  await page.goto('/doubt?sample=rohan');
-  await expect(page.getByTestId('answer-card')).toBeVisible({ timeout: 10_000 });
-  await page.getByTestId('discreet-toggle').click();
-  await expect(page.getByTestId('discreet-cover').first()).toBeVisible();
-  await page.goto('/journey');
-  await expect.poll(() => page.locator('h1').evaluate((e) => (e as HTMLElement).innerText.trim())).toBe('Your journey');
-  await page.getByTestId('discreet-toggle').click();
+test('menu, refill, discreet mode, time travel and delete everything', async ({ page }) => {
+  await setupTyped(page, 't-booster');
+  await v(page, 'menu-button').click();
+  for (const id of ['menu-photos', 'menu-answers', 'menu-refill', 'menu-stop', 'menu-privacy', 'menu-about']) await expect(v(page, id)).toBeVisible();
+  await v(page, 'menu-refill').click();
+  await v(page, 'refill-small').click();
+  await expect(v(page, 'reorder-done')).toContainText('Smaller pack');
 
   await page.goto('/privacy');
-  await page.getByTestId('advance-4').click();
-  await page.goto('/journey');
-  await expect(page.getByTestId('week-label')).toContainText('Week 24');
-  await page.getByTestId('nudge-bell').click();
-  await expect(page.getByTestId('nudge-panel').locator('li')).toHaveCount(3);
+  await v(page, 'toggle-discreet').click();
+  await page.goto('/');
+  await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Your treatment');
+  await expect.poll(() => v(page, 'where-you-are').innerText()).not.toContain('Energy capsules');
+  await page.goto('/privacy');
+  await v(page, 'toggle-discreet').click();
+  await v(page, 'advance-4').click();
+  await page.goto('/');
+  await expect(v(page, 'home-title')).toContainText('Week 4');
 
   await page.goto('/privacy');
-  await page.getByTestId('delete-everything').click();
-  await page.getByTestId('confirm-delete').click();
-  await expect(page.getByTestId('deleted')).toBeVisible();
+  await v(page, 'delete-everything').click();
+  await v(page, 'confirm-delete').click();
+  await expect(v(page, 'deleted')).toBeVisible();
   await page.waitForURL('/');
-  const left = await page.evaluate(async () => {
-    const dbs = await indexedDB.databases();
-    return { dbs: dbs.map((d) => d.name), ls: localStorage.length };
-  });
-  expect(left.dbs).not.toContain('thrivepal');
-  await page.goto('/journey');
-  await expect(page.getByTestId('no-journey')).toBeVisible();
+  const left = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
+  expect(left).not.toContain('thrivepal');
+  await expect(v(page, 'product-tiles')).toBeVisible();
 });

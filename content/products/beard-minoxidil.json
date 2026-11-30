@@ -7,39 +7,133 @@
   "isRx": true,
   "courseWeeks": 24,
   "judgeAtWeek": 16,
-  "packOptions": [{ "label": "60 ml · about 1 month", "days": 30 }],
-  "doseOptions": ["once", "twice"],
-  "captureType": ["beard"],
-  "photoViews": ["beard_left", "beard_right", "chin"],
-  "dimensions": ["patches", "cheeks", "chin", "confidence_social"],
+  "packOptions": [
+    {
+      "label": "60 ml · about 1 month",
+      "days": 30
+    }
+  ],
+  "doseOptions": [
+    "once",
+    "twice"
+  ],
+  "captureType": [
+    "beard"
+  ],
+  "photoViews": [
+    "beard_left",
+    "beard_right",
+    "chin"
+  ],
+  "dimensions": [
+    "patches",
+    "cheeks",
+    "chin",
+    "confidence_social"
+  ],
   "phases": [
-    { "fromWeek": 0, "toWeek": 4, "name": "starting", "whatsNormal": "Nothing visible yet. Some dryness is common." },
-    { "fromWeek": 4, "toWeek": 12, "name": "fine hairs", "whatsNormal": "Some people see fine, light hairs first. Patchy is normal here." },
-    { "fromWeek": 12, "toWeek": 16, "name": "settling", "whatsNormal": "Fine hairs may slowly darken. Change is slow." },
-    { "fromWeek": 16, "toWeek": 24, "name": "visible change", "whatsNormal": "If it works for you, patches usually look fuller by now." },
-    { "fromWeek": 24, "toWeek": 30, "name": "maintenance", "whatsNormal": "Results depend on continued use, at least for a while." }
+    {
+      "fromWeek": 0,
+      "toWeek": 4,
+      "name": "starting",
+      "whatsNormal": "Nothing shows yet. Some dryness is common."
+    },
+    {
+      "fromWeek": 4,
+      "toWeek": 12,
+      "name": "fine hairs",
+      "whatsNormal": "Fine, light hairs may appear. Patchy is normal now."
+    },
+    {
+      "fromWeek": 12,
+      "toWeek": 16,
+      "name": "settling",
+      "whatsNormal": "Fine hairs may slowly darken. Change is slow."
+    },
+    {
+      "fromWeek": 16,
+      "toWeek": 24,
+      "name": "visible change",
+      "whatsNormal": "If it works for you, patches usually look fuller now."
+    },
+    {
+      "fromWeek": 24,
+      "toWeek": 30,
+      "name": "maintenance",
+      "whatsNormal": "Results last only while you keep using it, for a while."
+    }
   ],
   "expectations": {
     "early": "The first month is mostly routine. Some dryness or itch is common.",
     "whenChangeShows": "Fine hairs can appear from week 8; fuller patches usually take 16–24 weeks.",
-    "whatWorkingMeans": "Working means patches look less patchy than your day one — not a full beard everywhere."
+    "whatWorkingMeans": "Working means patches look less patchy than when you started — not a full beard everywhere."
   },
-  "signalsOfWorking": ["Fine hairs in patchy areas", "Patches look fuller than day one"],
+  "signalsOfWorking": [
+    "Fine hairs in patchy areas",
+    "Patches look fuller"
+  ],
   "commonEffects": [
-    { "key": "dryness", "label": "Dry or flaky skin", "tips": ["Apply on clean, dry skin.", "Use a plain, fragrance-free moisturiser a few hours later.", "Use only the recommended amount."], "seeDoctorIf": ["Redness that spreads or blisters"] },
-    { "key": "irritation", "label": "Itch or irritation", "tips": ["Skip a night if skin feels raw.", "Avoid applying right after shaving."], "seeDoctorIf": ["Swelling or rash"] }
+    {
+      "key": "dryness",
+      "label": "Dry or flaky skin",
+      "tips": [
+        "Apply on clean, dry skin.",
+        "Use a plain, fragrance-free moisturiser a few hours later.",
+        "Use only the recommended amount."
+      ],
+      "seeDoctorIf": [
+        "Redness that spreads or blisters"
+      ]
+    },
+    {
+      "key": "irritation",
+      "label": "Itch or irritation",
+      "tips": [
+        "Skip a night if skin feels raw.",
+        "Avoid applying right after shaving."
+      ],
+      "seeDoctorIf": [
+        "Swelling or rash"
+      ]
+    }
   ],
-  "redFlags": ["Chest pain", "Fast or irregular heartbeat", "Dizziness or fainting", "Sudden swelling of face, hands or feet", "Severe rash"],
+  "redFlags": [
+    "Chest pain",
+    "Fast or irregular heartbeat",
+    "Dizziness or fainting",
+    "Sudden swelling of face, hands or feet",
+    "Severe rash"
+  ],
   "rumours": [
-    { "key": "permanent", "claim": "Beard hairs from minoxidil are permanent after a month", "answer": "Fine hairs can take months to become thicker. Some people keep results after stopping and some don't — it varies, and a doctor can help you plan it." }
+    {
+      "key": "permanent",
+      "claim": "Beard hairs from minoxidil are permanent after a month",
+      "answer": "Fine hairs can take months to thicken, and some people lose them after stopping.",
+      "switchingCost": "A doctor can help you plan when to stop."
+    }
   ],
-  "storage": ["Store below 30°C, away from direct sunlight.", "Keep the cap tightly closed."],
-  "essentials": "If money is tight, a single bottle at a time is fine. Ask a doctor before changing the dose.",
+  "storage": [
+    "Store below 30°C, away from direct sunlight.",
+    "Keep the cap tightly closed."
+  ],
+  "essentials": "If money is tight, one bottle at a time is fine.",
   "smallerPack": "A single bottle instead of the kit (simulated).",
   "nudges": [
-    { "week": 8, "text": "Week 8 — a good moment to look at then & now." },
-    { "week": 16, "text": "Week 16 — a fair time to look back at your day one." }
+    {
+      "week": 8,
+      "text": "Week 8 check"
+    },
+    {
+      "week": 16,
+      "text": "Week 16 check"
+    }
   ],
-  "sources": [{ "title": "MedlinePlus — Minoxidil Topical", "url": "https://medlineplus.gov/druginfo/meds/a689003.html" }],
-  "sourceStatus": "to_verify"
+  "sources": [
+    {
+      "title": "MedlinePlus — Minoxidil Topical",
+      "url": "https://medlineplus.gov/druginfo/meds/a689003.html"
+    }
+  ],
+  "sourceStatus": "to_verify",
+  "sideEffectChip": "Dry or itchy skin"
 }

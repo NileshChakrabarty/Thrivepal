@@ -1,5 +1,5 @@
 'use client';
-// Lazy MediaPipe loaders — only on camera screens (DESIGN §11). Models from Google's CDN.
+// Lazy MediaPipe loaders — only on camera screens (keeps them off every other page). Models from Google's CDN.
 import type { FaceLandmarker, ImageSegmenter } from '@mediapipe/tasks-vision';
 
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';

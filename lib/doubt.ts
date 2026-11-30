@@ -5,7 +5,7 @@ import { callAI } from './ai/client';
 import { AnswerCopySchema, ClassifySchema, type ClassifyResult } from './ai/schemas';
 import { classifyDoubtFallback, captureFor, detectRedFlag, matchRumour } from './classify';
 import { decideVerdict, median, type VerdictInput, type VerdictResult } from './verdict';
-import { pickQuote, templateCopy, VERDICT_WORDS } from './copy';
+import { answerHeadline, pickQuote, templateCopy } from './copy';
 import { getSettings } from './settings';
 import { isExpired } from './time';
 import { recordInsight } from './journey';
@@ -81,7 +81,7 @@ export interface ResolveInput {
   m: Measurements;
 }
 
-const COLOUR_WORD = { clear: 'clear', light_yellow: 'light yellow', yellow: 'yellow', dark: 'dark', unknown: 'not clear from the photo' };
+const COLOUR_WORD = { clear: 'clear', light_yellow: 'light yellow', yellow: 'yellow', dark: 'dark', unknown: 'colour unclear' };
 
 export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
   const { journey, card, week, classified: c, m } = input;
@@ -126,33 +126,33 @@ export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
   let finding: string | undefined;
   let confidence: Confidence | undefined;
   let nowPhoto: PhotoRef | undefined;
+  const sure = (c: Confidence) => (c === 'high' ? 'Clear photo.' : c === 'medium' ? 'Fairly sure.' : 'Hard to tell from the photo.');
   if (m.shed) {
-    const med = prevShed.length ? Math.round(median(prevShed.map((s) => s.count))) : undefined;
     const last = prevShed[prevShed.length - 1];
-    measurementLine = `Shed hairs ≈ ${m.shed.count} (range ${m.shed.range[0]}–${m.shed.range[1]})${last ? ` · ≈ ${last.count} in week ${last.week}` : ''} · confidence: ${m.shed.confidence}`;
+    measurementLine = `About ${m.shed.count} hairs today${last ? `, about ${last.count} in week ${last.week}` : ''}. ${sure(m.shed.confidence)}`;
     confidence = m.shed.confidence;
     nowPhoto = m.shed.photo;
-    void med;
   } else if (m.comparison) {
-    const words = { less_visible_scalp: 'less than day one', about_same: 'about the same as day one', more_visible_scalp: 'more than day one', unclear: 'unclear' };
-    measurementLine = `Visible scalp (${(m.comparison.photo?.view ?? 'same view').replace('_', ' ')}): ${words[m.comparison.result]} · confidence: ${m.comparison.confidence}`;
+    const words = { less_visible_scalp: 'less scalp showing than when you started', about_same: 'about the same as when you started', more_visible_scalp: 'more scalp showing than when you started', unclear: 'hard to compare' };
+    const view = (m.comparison.photo?.view ?? 'photo').replace('_', ' ');
+    measurementLine = `${view.charAt(0).toUpperCase() + view.slice(1)}: ${words[m.comparison.result]}. ${sure(m.comparison.confidence)}`;
     confidence = m.comparison.confidence;
     nowPhoto = m.comparison.photo;
   } else if (m.closeup) {
-    measurementLine = `Flakes ${m.closeup.flakes}/3 · redness ${m.closeup.redness}/3 · confidence: ${m.closeup.confidence}`;
+    measurementLine = `Flakes ${m.closeup.flakes} out of 3, redness ${m.closeup.redness} out of 3. ${sure(m.closeup.confidence)}`;
     confidence = m.closeup.confidence;
     nowPhoto = m.closeup.photo;
   } else if (m.product) {
     const exp = m.product.expiry ?? journey.expiry;
-    measurementLine = [m.product.batch ?? journey.batch ? `Batch ${m.product.batch ?? journey.batch}` : null, exp ? `expiry ${exp}` : null, `colour: ${COLOUR_WORD[m.product.colour]}`, `confidence: ${m.product.confidence}`].filter(Boolean).join(' · ');
+    const batch = m.product.batch ?? journey.batch;
+    measurementLine = [batch ? `Batch ${batch}` : null, exp ? `expires ${exp}` : null, COLOUR_WORD[m.product.colour]].filter(Boolean).join(', ') + `. ${sure(m.product.confidence)}`;
     confidence = m.product.confidence;
     nowPhoto = m.product.photo;
-    finding = [m.product.smellChanged ? 'smell changed' : 'smell unchanged', m.product.textureChanged ? 'texture changed' : 'texture unchanged'].join(' · ');
+    finding = m.product.smellChanged || m.product.textureChanged ? `${[m.product.smellChanged && 'Smell', m.product.textureChanged && 'texture'].filter(Boolean).join(' and ')} changed.` : 'Smell and texture haven’t changed.';
   } else if (m.worth?.health && journey.baseline.healthSnapshot) {
     const b = journey.baseline.healthSnapshot;
     const h = m.worth.health;
-    const pct = Math.round(((h.avgSteps - b.avgSteps) / b.avgSteps) * 100);
-    measurementLine = `Steps ≈ ${h.avgSteps.toLocaleString('en-IN')}/day (${b.avgSteps.toLocaleString('en-IN')} on day 1, ${pct >= 0 ? '+' : ''}${pct}%) · sleep ${h.sleepHours} h · demo health data`;
+    measurementLine = `About ${h.avgSteps.toLocaleString('en-IN')} steps a day (${b.avgSteps.toLocaleString('en-IN')} when you started), sleep ${h.sleepHours} hours. Demo health data.`;
     confidence = 'medium';
   }
 
@@ -214,7 +214,7 @@ export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
     tips: tips(v, card),
     batch: c.doubtType === 'product_issue' ? (m.product?.batch ?? journey.batch) : undefined,
     copySource,
-    spoken: `${v.verdictLabel ?? VERDICT_WORDS[v.verdict]}. ${copy.whatItMeans} ${copy.nextStepLabel}.`,
+    spoken: `${answerHeadline({ verdict: v.verdict, ruleId: v.ruleId, verdictLabel: v.verdictLabel, week, nextStep: { checkAtWeek: v.checkAtWeek } })} ${copy.whatItMeans}`,
   };
 
   if (v.safety) {

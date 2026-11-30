@@ -229,6 +229,7 @@ export interface ProductCard {
   rumours: Rumour[];
   storage: string[];
   essentials?: string;
+  sideEffectChip?: string; // Home chip label for this product's side effects
   smallerPack?: string;
   nudges: { week: number; text: string }[];
   evidenceNote?: string;

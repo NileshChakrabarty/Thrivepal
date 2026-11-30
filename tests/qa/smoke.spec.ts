@@ -6,7 +6,7 @@ test.describe('Phase 1 smoke @xb', () => {
     const res = await page.goto('/');
     expect(res?.status()).toBe(200);
     if (baseURL?.startsWith('https')) expect(page.url()).toMatch(/^https:/);
-    await v(page, 'setup').waitFor();
+    await v(page, 'welcome').waitFor();
     await page.waitForLoadState('networkidle');
     expect(log.pageErrors).toEqual([]);
     expect(log.console).toEqual([]);

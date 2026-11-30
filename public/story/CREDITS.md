@@ -1,11 +1,10 @@
 # Story image credits
 
-All photos are self-hosted, resized to ≤ 1400 px and ≤ 150 KB, and shown with a flat brand-colour duotone. Downloaded 1 December 2026. Each was checked by eye: no faces, scalps, before/after, brand assets or watermarks.
+Downloaded/captured 1 December 2026. Checked by eye: no faces, scalps, before/after or watermarks; no customer reviews or names.
 
-| File | What it shows | Author | Source | Licence |
-|---|---|---|---|---|
-| `img/calendar.jpg` | A wall calendar, close-up | photoGraph | https://www.pexels.com/photo/calendar-on-wall-11706725/ | Pexels licence (free to use, attribution not required) |
-| `img/drain.jpg` | A chrome bathroom sink drain | icon0 com | https://www.pexels.com/photo/stainless-steel-sink-drainage-220612/ | Pexels licence |
-| `img/dawn-street.jpg` | An empty city road at sunrise | Agga Phyo | https://www.pexels.com/photo/sunrise-on-empty-city-street-with-lamp-post-31650977/ | Pexels licence |
+| File | What it shows | Source | Licence / use |
+|---|---|---|---|
+| `img/drain.jpg` | A chrome bathroom sink drain | icon0 com — https://www.pexels.com/photo/stainless-steel-sink-drainage-220612/ | Pexels licence (free to use). Shown with a brand-colour duotone |
+| `img/mm-product.jpg` | The Man Matters product page for 5% Minoxidil + Procapil + derma roller (“Visible results in 6 months”, ₹998) | Screenshot of https://manmatters.com/dp/minoxidil-5-procapil-60ml/2025141, mobile width, cropped | © Man Matters / Mosaic Wellness. Used unedited (cropped only) to show where the customer bought the product, in a concept proposal for the Mosaic Fellowship. Not an official Man Matters page. Remove on request |
 
-Illustrations (`components/story/Art.tsx`) are drawn for Thrivepal. Narration (`audio/*.m4a`) is generated from `content/story.ts` with Google Gemini TTS (`gemini-3.8-flash-tts`, voice "Charon") by `scripts/story-audio.mjs`; chapters without a recording use the device's voice with the same words.
+Illustrations (`components/story/Art.tsx`) are drawn for Thrivepal; the friend's message and search in beat 3 are made up. Narration (`audio/*.m4a`) is generated from `content/story.ts` by `scripts/story-audio.mjs` with natural-voice engines only — no device speech.

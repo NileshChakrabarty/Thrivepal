@@ -10,12 +10,12 @@ for (const [name, opts] of [['desktop', { viewport: { width: 1440, height: 900 }
   await p.goto(url + '/');
   await p.locator('[data-testid="see-example"]:visible').first().click();
   await p.locator('[data-testid="story"]').waitFor();
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 8; i++) {
     await p.waitForTimeout(700); // measuring: let entry animations and images settle before the screenshot
     const id = await p.locator('[data-testid="story"]').getAttribute('data-chapter');
     await p.screenshot({ path: `${out}/story-${String(i).padStart(2, '0')}-${id}-${name}.png` });
-    if (i === 4) { await p.locator('[data-testid="submit-text"]:visible').first().click(); await p.locator('[data-testid="story"][data-chapter="answer"]').waitFor(); continue; }
-    if (i < 9) await p.locator('[data-testid="story-next"]:visible').first().click();
+    if (i === 3) { await p.locator('[data-testid="submit-text"]:visible').first().click(); await p.locator('[data-testid="story"][data-chapter="answer"]').waitFor(); continue; }
+    if (i < 7) await p.locator('[data-testid="story-next"]:visible').first().click();
   }
   console.log(name, 'errors:', errs.length ? errs : 'none');
 }

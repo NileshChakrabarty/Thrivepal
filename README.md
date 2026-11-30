@@ -72,11 +72,20 @@ flowchart LR
 
 ## The guided story (`/story`)
 
-"Just looking? See how it works" opens a two-minute story about Kabir: the problem, his first week, the quiet weeks, the week-5 drain, then the **real app** (Home with a spotlight on "See answer", and his answer with numbered callouts), what happens next, the other three examples, why it matters (labelled as what we expect, not results) and a final call to action.
+"Just looking? See how it works" opens an 8-beat story (about 90 seconds; see [STORY_V2_PROMPT.md](STORY_V2_PROMPT.md)):
 
-- Told three ways: pictures (flat illustrations and duotone Pexels photos, credits in `public/story/CREDITS.md`), captions always on screen, and an optional narrator (off by default; pre-recorded from `content/story.ts` by `scripts/story-audio.mjs`, device voice for anything not recorded).
-- Next/Back, ←/→, swipe, Esc to leave; the chapter is in the URL (`/story#3`) and resumes after a reload; "Skip to the answer" keeps the two-tap path.
-- No AI or server calls; examples never leave the device. Each chapter view is counted locally for the For Mosaic page ("Story: where people stop").
+1. **Hook:** 11:40 pm, Kabir is about to quit at week 5.
+2. **Stakes:** the real Man Matters product page he bought from (screenshot: ₹998, "Visible results in 6 months"), next to what the page doesn't say.
+3. **Pressure:** a friend says switch, and the internet says ten things (made up, no real people).
+4. **He asks:** the **real app**, with a spotlight on "See answer".
+5. **The honest answer:** his real answer, with numbered callouts.
+6. **The honest "no":** Rohan, week 20, sent to a doctor, not to another brand.
+7. **What's at stake:** labelled as expectations, not results.
+8. **Your turn.**
+
+- **Captions** are always on screen. **No robotic voices:** narration and the examples' voice notes come only from natural-voice engines (`npx tsx scripts/story-audio.mjs --engine groq|gemini|sarvam`). Until every line is recorded, there is no audio button, just captions. Device speech is never used in the story or the examples.
+- Next/Back, ←/→, swipe, Esc to leave; the chapter is in the URL and resumes after a reload; "Skip to the answer" keeps the two-tap path.
+- No AI or server calls; examples never leave the device. Each chapter view is counted locally for the For Mosaic page.
 
 ## Accounts and data
 

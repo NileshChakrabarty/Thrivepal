@@ -234,11 +234,14 @@ test.describe('F4 answer screen', () => {
     await expect(v(page, 'ask-again')).toHaveText('Ask something else');
     await expect(page.getByText('Not medical advice').first()).toBeVisible();
   });
-  test('F4 Listen plays the example audio', async ({ page }) => {
+  test('F4 example Listen: a natural recording, or no Listen at all (never a robotic voice)', async ({ page }) => {
+    const { readFileSync } = await import('node:fs');
+    const recorded = !!JSON.parse(readFileSync('public/audio/manifest.json', 'utf8'))['kabir-answer'];
     await page.goto('/');
     await openExampleHome(page);
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
+    if (!recorded) { await expect(page.locator('[data-testid="listen"]:visible')).toHaveCount(0); return; }
     const audio = page.waitForResponse((r) => /\/audio\/kabir-answer\.m4a/.test(r.url()));
     await tap(v(page, 'listen'));
     expect((await audio).status()).toBeLessThan(400);

@@ -17,7 +17,6 @@
     ],
     "baseline": {
       "transcript": "I'm wiped out by 4pm, no gym for a month. My sleep is all over the place. I want my evenings back.",
-      "audioSrc": "/audio/arjun-day1.m4a",
       "markers": [
         {
           "label": "Wiped out by afternoon",
@@ -81,7 +80,6 @@
     "id": "now",
     "week": 8,
     "text": "Is this even worth ₹1,000? I don't know if it's doing anything.",
-    "audioSrc": "/audio/arjun-doubt.m4a",
     "doubtType": "worth_it",
     "inputs": {
       "worth": {

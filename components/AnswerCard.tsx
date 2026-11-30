@@ -19,6 +19,8 @@ export interface AnswerCardProps {
   onReportBatch?: () => Promise<{ similar: number }>;
   /** Shown inline (offline): "back to Home" actions call this instead of navigating. */
   onHome?: () => void;
+  /** Examples without a natural recording: no Listen (no robotic voices). */
+  hideListen?: boolean;
 }
 
 const LOOK: Record<Verdict, { soft: string; strong: string; tone: Tone; Icon: typeof Check; iconText: string }> = {
@@ -47,7 +49,7 @@ export function AnswerBanner({ answer, onListen, speaking }: { answer: Answer; o
   );
 }
 
-export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, onHome }: AnswerCardProps) {
+export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, onHome, hideListen }: AnswerCardProps) {
   const settings = useSettings();
   const [tipsOpen, setTipsOpen] = useState(false);
   const [reported, setReported] = useState<{ similar: number } | null>(null);
@@ -66,7 +68,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
 
   // Reads itself aloud only when "Read answers out loud" is on and discreet mode is off.
   useEffect(() => {
-    if (spoke.current || !settings.voiceReplies || settings.discreet) return;
+    if (spoke.current || hideListen || !settings.voiceReplies || settings.discreet) return;
     spoke.current = true;
     listen();
     return () => stopSpeaking();
@@ -94,7 +96,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
 
   return (
     <article aria-live="polite" aria-label="Your answer" data-testid="answer-card" data-rule={answer.ruleId} className="flex flex-col gap-5">
-      <AnswerBanner answer={answer} onListen={listen} speaking={speaking} />
+      <AnswerBanner answer={answer} onListen={hideListen ? undefined : listen} speaking={speaking} />
 
       <Diptych then={then} now={now} week={answer.week} />
 

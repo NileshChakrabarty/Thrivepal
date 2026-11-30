@@ -22,7 +22,6 @@
     ],
     "baseline": {
       "transcript": "You can see my scalp under the bathroom light. The crown is getting thin. I've tried oils. I want to know if this actually works for me.",
-      "audioSrc": "/audio/rohan-day1.m4a",
       "markers": [
         {
           "label": "Thin at the crown",
@@ -165,7 +164,6 @@
     "id": "now",
     "week": 20,
     "text": "I've used it every day. Nothing is changing.",
-    "audioSrc": "/audio/rohan-doubt.m4a",
     "doubtType": "no_change",
     "inputs": {
       "comparison": {

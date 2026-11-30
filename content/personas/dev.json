@@ -17,7 +17,6 @@
     "refillWeeks": [],
     "baseline": {
       "transcript": "My hairline is going back at the front. I've just started and I'm a bit nervous about side effects.",
-      "audioSrc": "/audio/dev-day1.m4a",
       "markers": [
         {
           "label": "Receding hairline",
@@ -80,7 +79,6 @@
     "id": "now",
     "week": 3,
     "text": "My bottle has turned yellow. Is it safe?",
-    "audioSrc": "/audio/dev-doubt.m4a",
     "doubtType": "product_issue",
     "inputs": {
       "product": {

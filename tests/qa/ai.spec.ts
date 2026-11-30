@@ -200,7 +200,7 @@ test.describe('AI failure simulation (routes mocked)', () => {
     for (let i = 0; i < 4; i++) {
       await tap(v(page, 'submit-text'));
       await v(page, 'answer-card').waitFor();
-      await tap(v(page, 'listen'));
+      if (await page.locator('[data-testid="listen"]:visible').count()) await tap(v(page, 'listen'));
       const b = await v(page, 'example-banner').innerText();
       await tap(v(page, 'try-another'));
       await expect(v(page, 'example-banner')).not.toHaveText(b);

@@ -22,7 +22,6 @@
     ],
     "baseline": {
       "transcript": "There's a lot of hair in the drain every morning. My temples are going back and I avoid group photos now. I just want it to stop getting worse.",
-      "audioSrc": "/audio/kabir-day1.m4a",
       "markers": [
         {
           "label": "Thinning at temples",
@@ -141,7 +140,6 @@
     "id": "now",
     "week": 5,
     "text": "Bhai, hair fall has increased. Should I switch?",
-    "audioSrc": "/audio/kabir-doubt.m4a",
     "doubtType": "shedding_increase",
     "inputs": {
       "shed": {

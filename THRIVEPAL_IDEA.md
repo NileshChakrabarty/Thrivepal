@@ -204,7 +204,7 @@ What's simulated today: doctor booking, reorder, batch alerts and the demo data 
 
 ## 9. Try it
 
-- **In two minutes:** open https://thrivepal.vercel.app/story (or **Just looking? See how it works** on the home page). It's a guided story about Kabir, with pictures, captions and an optional narrator, and the real app in the middle. **Skip to the answer** gets you there in two taps.
+- **In 90 seconds:** open https://thrivepal.vercel.app/story (or **Just looking? See how it works** on the home page). It's Kabir's story, from the night he almost quits at week 5 to an honest answer, with the real app in the middle. **Skip to the answer** gets you there in two taps.
 - **Your own:** **Create a free account** → pick a product → ask "How's it going?"
 - **More detail:**
   - [README.md](README.md): how to run it and the architecture;

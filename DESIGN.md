@@ -30,6 +30,7 @@ The bans above stay. The story may also use:
 - **Never:** faces, scalps or hairlines as a condition, before/after pairs, anything implying a medical result, Man Matters or Mosaic products/logos/website imagery, AI-generated people, watermarks.
 - **Treatment:** each photo sits in a solid brand-colour block with the 2px ink outline and 28px radius, as a flat duotone (greyscale multiplied onto the block colour). No gradients, glows or blur. At least half the chapters use flat SVG illustrations instead of photos.
 - **Budget:** ≤ 1400 px wide, ≤ 150 KB each, ≤ 1.5 MB for the story; real `alt` text.
+- **Man Matters' own product page** may appear as a screenshot (cropped only, full colour, not restyled) to show where the customer bought the product, credited as "Screenshot of manmatters.com, <date>". Never their model photos, customer reviews or anyone's words; never Man Matters branding on Thrivepal's own UI.
 
 ## 3. Colour
 

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
-import { buildPersona } from '@/content/personas';
+import { buildPersona, naturalAudio } from '@/content/personas';
 import { appNow, useSettings } from '@/lib/settings';
 import { findProduct } from '@/content/products';
 import { weekOf } from '@/lib/time';
@@ -72,7 +72,8 @@ export function AnswerScreen({ id, onHome }: { id: string; onHome?: () => void }
         sampleAudio: journey.isSample,
       }}
       now={{ ...answer.now, photo: byId(answer.now.photoId), batch: journey.batch }}
-      staticAudioSrc={isPrepared ? `/audio/${journey.personaId}-answer.m4a` : undefined}
+      staticAudioSrc={isPrepared && journey.personaId ? naturalAudio(`${journey.personaId}-answer`) : undefined}
+      hideListen={journey.isSample && !(isPrepared && journey.personaId && naturalAudio(`${journey.personaId}-answer`))}
       onReportBatch={() => reportBatch(journey)}
     />
     </TreatmentShell>

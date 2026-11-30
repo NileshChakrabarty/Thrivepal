@@ -90,10 +90,45 @@ export function QuietArt({ className }: { className?: string }) {
   );
 }
 
-export function StoryArt({ art, className }: { art: 'kabir' | 'quiet' | 'others' | 'why' | 'yours'; className?: string }) {
-  if (art === 'kabir') return <KabirArt className={className} />;
-  if (art === 'others') return <OthersArt className={className} />;
+/** A phone at night: a friend's message and a worried search (beat "noise"). */
+export function PhoneArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="62" y="14" width="116" height="212" rx="24" fill="var(--ink)" stroke={INK} strokeWidth={sw} />
+      <rect x="72" y="30" width="96" height="184" rx="14" fill="var(--card)" />
+      <rect x="80" y="44" width="80" height="34" rx="10" fill="var(--sky)" stroke={INK} strokeWidth="2" />
+      <rect x="88" y="52" width="40" height="6" rx="3" fill={INK} />
+      <rect x="88" y="64" width="62" height="6" rx="3" fill="var(--line-strong)" />
+      <rect x="80" y="88" width="80" height="34" rx="10" fill="var(--blush)" stroke={INK} strokeWidth="2" />
+      <rect x="88" y="96" width="34" height="6" rx="3" fill={INK} />
+      <rect x="88" y="108" width="56" height="6" rx="3" fill="var(--line-strong)" />
+      <rect x="80" y="140" width="80" height="22" rx="11" fill="var(--card)" stroke={INK} strokeWidth="2" />
+      <circle cx="92" cy="151" r="5" fill="none" stroke={INK} strokeWidth="2" />
+      <line x1="96" y1="155" x2="100" y2="159" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <rect x="106" y="148" width="44" height="6" rx="3" fill="var(--line-strong)" />
+      <text x="120" y="200" textAnchor="middle" fontSize="20" fontWeight="800" fill={INK}>11:42</text>
+    </svg>
+  );
+}
+
+/** A clipboard summary and a stethoscope (beat "honest-no"). */
+export function DoctorArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="46" y="34" width="120" height="164" rx="16" fill="var(--card)" stroke={INK} strokeWidth={sw} />
+      <rect x="82" y="24" width="48" height="22" rx="8" fill="var(--doctor)" stroke={INK} strokeWidth={sw} />
+      <rect x="62" y="64" width="88" height="10" rx="5" fill={INK} />
+      {[86, 104, 122, 140].map((y, i) => <rect key={y} x="62" y={y} width={[78, 64, 84, 52][i]} height="8" rx="4" fill="var(--line-strong)" />)}
+      <path d="M150 120v28a26 26 0 0 0 52 0v-12" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <circle cx="202" cy="128" r="12" fill="var(--blush)" stroke={INK} strokeWidth={sw} />
+      <path d="M140 120h20" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function StoryArt({ art, className }: { art: 'phone' | 'doctor' | 'why' | 'yours'; className?: string }) {
+  if (art === 'phone') return <PhoneArt className={className} />;
+  if (art === 'doctor') return <DoctorArt className={className} />;
   if (art === 'why') return <WhyArt className={className} />;
-  if (art === 'quiet') return <QuietArt className={className} />;
   return <YoursArt className={className} />;
 }

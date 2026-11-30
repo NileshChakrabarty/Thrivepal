@@ -1,3 +1,4 @@
+import VOICES from '@/public/audio/manifest.json';
 // Sample journeys — fully precomputed, no network AI (PRD §12).
 // Copy is hand-written; verdicts are still produced by the deterministic engine so they can't drift.
 import type { Answer, Confidence, DoubtType, Illustration, Journey, PhotoRef, ShedCount } from '@/lib/types';
@@ -66,6 +67,9 @@ export function getPersona(id: string): PersonaData | undefined {
   return PERSONAS.find((p) => p.id === id);
 }
 
+/** Natural-voice recordings only (scripts/story-audio.mjs writes public/audio/manifest.json). No robotic voices. */
+export const naturalAudio = (key: string) => ((VOICES as Record<string, unknown>)[key] ? `/audio/${key}.m4a` : undefined);
+
 export const sampleJourneyId = (personaId: string) => `sample-${personaId}`;
 export const sampleAnswerId = (personaId: string, doubtId: string) => `sample-${personaId}-${doubtId}`;
 
@@ -113,7 +117,7 @@ export function buildPersona(id: string, now: Date = new Date()): PersonaBundle 
       : undefined,
     baseline: {
       transcript: p.journey.baseline.transcript,
-      audioSrc: p.journey.baseline.audioSrc,
+      audioSrc: naturalAudio(`${p.id}-day1`),
       waveform: seededWaveform(p.id.length * 97 + 13, 44),
       markers: p.journey.baseline.markers.map((m, i) => ({ id: `${p.id}-m${i}`, ...m })),
       photos: photos.filter((ph) => ph.week === 0),

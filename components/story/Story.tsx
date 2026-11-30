@@ -1,31 +1,28 @@
 'use client';
-// "See an example" as a guided story (STORY_PROMPT.md). One idea per chapter, told three ways at once:
-// pictures, an optional narrator, and captions that are always on screen. Chapters 5–6 are the real app.
+// "See how it works" as a guided story (STORY_V2_PROMPT.md). Eight beats, told with pictures and captions that
+// are always on screen, plus a natural-voice narrator once recorded. Beats 4–5 are the real app.
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { CALLOUTS, CHAPTERS, KABIR_ANSWER_ID, OTHERS, PHOTOS, WHY, chapterIndex, type Chapter, type Tone } from '@/content/story';
-import { getPersona, sampleAnswerId } from '@/content/personas';
-import { getProduct } from '@/content/products';
+import { CALLOUTS, CHAPTERS, KABIR_ANSWER_ID, NOISE, PAGE_MISSING, PAGE_SAYS, PHOTOS, ROHAN_ANSWER_ID, STAKES, chapterIndex, type Chapter, type Tone } from '@/content/story';
 import { exitSample, recordInsight, startSample } from '@/lib/journey';
 import { getSettings } from '@/lib/settings';
-import { seededWaveform } from '@/lib/wave';
 import { InkButton, cx } from '@/components/primitives/base';
-import { PlayStrip } from '@/components/primitives/media';
-import { ProgressStrip } from '@/components/screens/Shell';
 import { Home } from '@/components/screens/Home';
 import { AnswerScreen } from '@/components/screens/AnswerScreen';
 import { StoryArt } from './Art';
+import { Callouts, Spotlight } from './Spotlight';
 import RECORDED from '@/public/story/audio/manifest.json';
 
-/** Chapters with a recorded narration (scripts/story-audio.mjs). Others use the device voice, same words. */
+/** Natural recordings only (scripts/story-audio.mjs). No device voice: until every chapter is recorded,
+ *  there is no guide button — captions carry the story. */
 const HAS_AUDIO = new Set(Object.keys(RECORDED as Record<string, unknown>));
-import { Callouts, Spotlight } from './Spotlight';
+const GUIDE_READY = CHAPTERS.every((c) => HAS_AUDIO.has(c.id));
 
 const PANEL: Record<Tone, string> = { marigold: 'bg-marigold', sky: 'bg-sky', blush: 'bg-blush', mint: 'bg-mint', cobalt: 'bg-cobalt', teal: 'bg-teal' };
-const SEGMENT = ['bg-marigold', 'bg-sky', 'bg-mint', 'bg-blush', 'bg-cobalt', 'bg-normal', 'bg-marigold', 'bg-teal', 'bg-tomato', 'bg-mint'];
+const SEGMENT = ['bg-tomato', 'bg-sky', 'bg-marigold', 'bg-cobalt', 'bg-normal', 'bg-doctor', 'bg-teal', 'bg-mint'];
 const LAST = CHAPTERS.length - 1;
 const GUIDE = 'tp-story-guide';
 const AUTO = 'tp-story-auto';
@@ -62,7 +59,7 @@ export function Story() {
 
   // Start: the example data behind the live chapters, the remembered chapter and guide setting.
   useEffect(() => {
-    setGuide(localStorage.getItem(GUIDE) === '1');
+    setGuide(GUIDE_READY && localStorage.getItem(GUIDE) === '1');
     setExpanded(window.matchMedia('(min-width: 768px)').matches); // phones: the guide starts folded so the app shows
     setAuto(localStorage.getItem(AUTO) === '1');
     const fromHash = readHash();
@@ -113,7 +110,6 @@ export function Story() {
   // Narration: plays only after the viewer turns the guide on; captions are always on screen.
   const stopAudio = useCallback(() => {
     audio.current?.pause();
-    try { window.speechSynthesis?.cancel(); } catch {}
     setPlaying(false);
   }, []);
   const playCurrent = useCallback(async () => {
@@ -125,21 +121,13 @@ export function Story() {
       setProgress(1);
       if (localStorage.getItem(AUTO) === '1' && !chapter.live && idx !== null && idx < LAST) go(idx + 1);
     };
+    if (!HAS_AUDIO.has(chapter.id)) return; // no natural recording → captions only
     try {
-      if (!HAS_AUDIO.has(chapter.id)) throw new Error('no recording');
       const a = loadAudio(audio, `/story/audio/${chapter.id}.m4a`, setProgress, onEnd);
       await a.play();
       setPlaying(true);
     } catch {
-      // No file or blocked: the device voice reads the same words.
-      try {
-        const u = new SpeechSynthesisUtterance(chapter.narration);
-        u.lang = 'en-IN';
-        u.onboundary = (e) => setProgress(e.charIndex / chapter.narration.length);
-        u.onend = onEnd;
-        window.speechSynthesis.speak(u);
-        setPlaying(true);
-      } catch {}
+      setPlaying(false);
     }
   }, [chapter, go, idx, stopAudio]);
 
@@ -202,7 +190,7 @@ export function Story() {
 
   if (idx === null || !chapter) return <div className="flex-1" aria-busy="true" />;
 
-  const controls = (
+  const controls = !GUIDE_READY ? null : (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={toggleGuide} aria-pressed={guide} className={cx('tp-press inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink px-4 text-[15px] font-bold', guide ? 'bg-ink text-cream' : 'bg-card text-ink')} data-testid="story-guide">
         {guide ? <Volume2 size={18} strokeWidth={2} aria-hidden="true" /> : <VolumeX size={18} strokeWidth={2} aria-hidden="true" />}
@@ -300,7 +288,6 @@ export function Story() {
 
   // ---------- story chapters ----------
   const v = chapter.visual!;
-  const kabir = getPersona('kabir')!;
   return (
     <div className="flex flex-1 flex-col pt-3" data-testid="story" data-chapter={chapter.id} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
       {header}
@@ -308,10 +295,16 @@ export function Story() {
         <div className={cx('relative flex items-center justify-center border-b-2 border-ink p-5 md:w-[46%] md:border-b-0 md:border-r-2 md:p-8', PANEL[v.tone])}>
           {v.kind === 'photo' ? (
             <figure className="w-full">
-              <div className={cx('overflow-hidden rounded-[24px] border-2 border-ink', PANEL[v.tone])}>
-                <Image src={v.photo.src} alt={v.photo.alt} width={v.photo.width} height={v.photo.height} sizes="(min-width: 768px) 520px, 100vw" priority={idx === 0} className="tp-duo aspect-[4/3] h-auto w-full object-cover" />
-              </div>
-              <figcaption className="mt-2 text-[12px] font-semibold text-on-color/80">Photo: {v.photo.author} on {v.photo.source}</figcaption>
+              {v.photo.kind === 'screenshot' ? (
+                <div className="mx-auto w-full max-w-[220px] overflow-hidden rounded-[24px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:max-w-[340px]">
+                  <Image src={v.photo.src} alt={v.photo.alt} width={v.photo.width} height={v.photo.height} sizes="(min-width: 768px) 340px, 80vw" className="h-auto w-full" />
+                </div>
+              ) : (
+                <div className={cx('overflow-hidden rounded-[24px] border-2 border-ink', PANEL[v.tone])}>
+                  <Image src={v.photo.src} alt={v.photo.alt} width={v.photo.width} height={v.photo.height} sizes="(min-width: 768px) 520px, 100vw" priority={idx === 0} className="tp-duo aspect-[4/3] h-auto w-full object-cover" />
+                </div>
+              )}
+              <figcaption className="mt-2 text-center text-[12px] font-semibold text-on-color/80">{v.photo.kind === 'screenshot' ? v.photo.source : `Photo: ${v.photo.author} on ${v.photo.source}`}</figcaption>
             </figure>
           ) : (
             <StoryArt art={v.art} className="h-auto w-[44%] max-w-[200px] md:w-[78%] md:max-w-[300px]" />
@@ -323,41 +316,48 @@ export function Story() {
           <h1 id="story-title" ref={heading} tabIndex={-1} className="text-h1 -mt-2 outline-none">{chapter.title}</h1>
           <p className="-mt-2 text-[18px] leading-7 text-ink-soft">{chapter.line}</p>
 
-          {chapter.id === 'day-one' && (
-            <div className="rounded-[22px] border-2 border-line bg-sky/40 p-4" data-testid="story-quote">
-              <p className="text-[17px] font-semibold leading-7">“{kabir.journey.baseline.transcript}”</p>
-              {kabir.journey.baseline.audioSrc && (
-                <div className="mt-3"><PlayStrip ticks={seededWaveform(21)} src={kabir.journey.baseline.audioSrc} sample label="Play Kabir’s voice note" /></div>
-              )}
+          {chapter.id === 'stakes' && (
+            <div className="grid gap-3 sm:grid-cols-2" data-testid="story-page">
+              <div className="rounded-[20px] border-2 border-line bg-cream p-4">
+                <p className="text-[13px] font-bold uppercase tracking-wide text-ink-soft">What the page says</p>
+                <ul className="mt-2 flex flex-col gap-1.5 text-[16px] font-semibold">{PAGE_SAYS.map((s) => <li key={s}>“{s}”</li>)}</ul>
+              </div>
+              <div className="rounded-[20px] border-2 border-ink bg-blush p-4 text-on-color">
+                <p className="text-[13px] font-bold uppercase tracking-wide">What it doesn’t say</p>
+                <p className="mt-2 text-[16px] font-semibold leading-6">{PAGE_MISSING}</p>
+              </div>
             </div>
           )}
-          {chapter.id === 'quiet-weeks' && (
-            <div className="rounded-[22px] border-2 border-line bg-cream p-4" data-testid="story-timeline">
-              <p className="mb-2 text-[15px] font-bold">Minoxidil, week by week</p>
-              <ProgressStrip card={getProduct('minoxidil-5')} week={2} />
+          {chapter.id === 'noise' && (
+            <div className="flex flex-col gap-3" data-testid="story-noise">
+              <div className="rounded-[20px] border-2 border-line bg-card p-4 shadow-[3px_3px_0_var(--line-strong)]">
+                <p className="flex justify-between text-[13px] font-bold text-ink-soft"><span>{NOISE.friend.from}</span><span>{NOISE.friend.time}</span></p>
+                <p className="mt-1 text-[16px]">{NOISE.friend.text}</p>
+              </div>
+              <div className="flex items-center gap-3 rounded-full border-2 border-line-strong bg-card px-5 py-3 text-[16px] text-ink-soft">
+                <span aria-hidden="true" className="size-4 rounded-full border-2 border-ink-soft" />{NOISE.search}
+              </div>
+              <p className="text-[13px] text-ink-soft">Made up for this story.</p>
             </div>
           )}
-          {chapter.id === 'others' && (
-            <ul className="grid gap-3" data-testid="story-others">
-              {OTHERS.map((o) => {
-                const p = getPersona(o.persona)!;
-                return (
-                  <li key={o.persona}>
-                    <button type="button" onClick={async () => { stopAudio(); void recordInsight({ kind: 'story', step: `open:${o.persona}` }); await startSample(o.persona); router.push(`/answer/${sampleAnswerId(p.id, p.doubt.id)}`); }} className="tp-press flex w-full flex-col gap-1 rounded-[20px] border-2 border-ink bg-card p-4 text-left hover:shadow-[var(--shadow-sticker)]" data-testid={`story-other-${o.persona}`}>
-                      <span className="text-[13px] font-bold uppercase tracking-wide text-ink-soft">{o.who}</span>
-                      <span className="text-[16px]">“{o.asked}”</span>
-                      <span className="flex items-center gap-2 text-[16px] font-bold"><span className={cx('size-3 rounded-full border-2 border-ink', o.tone === 'doctor' ? 'bg-doctor' : 'bg-normal')} aria-hidden="true" />{o.answer}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+          {chapter.id === 'honest-no' && (
+            <div className="flex flex-col gap-3" data-testid="story-honest-no">
+              <div className="rounded-[22px] border-2 border-ink bg-doctor-soft p-4 text-on-color">
+                <p className="text-[13px] font-bold uppercase tracking-wide">Rohan, 24 · minoxidil, week 20</p>
+                <p className="mt-1 text-[15px]">“I’ve used it every day. Nothing is changing.”</p>
+                <p className="mt-3 font-display text-[22px] font-extrabold leading-7">This doesn’t seem to be working. Talk to a doctor.</p>
+                <p className="mt-2 text-[15px]">Next step: a free doctor call, with a one-page summary of his 20 weeks.</p>
+              </div>
+              <button type="button" onClick={async () => { stopAudio(); void recordInsight({ kind: 'story', step: 'open:rohan' }); await startSample('rohan'); router.push(`/answer/${ROHAN_ANSWER_ID}`); }} className="self-start font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="story-open-rohan">
+                Open Rohan’s real answer
+              </button>
+            </div>
           )}
-          {chapter.id === 'why' && (
-            <div className="flex flex-col gap-3" data-testid="story-why">
-              <ol className="grid gap-3">
-                {WHY.map((w, i) => (
-                  <li key={w.title} className="flex gap-3 rounded-[20px] border-2 border-line bg-cream p-4">
+          {chapter.id === 'stakes-brand' && (
+            <div className="flex flex-col gap-3" data-testid="story-stakes">
+              <ol className="grid gap-2.5">
+                {STAKES.map((w, i) => (
+                  <li key={w.title} className="flex gap-3 rounded-[20px] border-2 border-line bg-cream p-3.5">
                     <span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold font-extrabold">{i + 1}</span>
                     <span><span className="block text-[17px] font-bold leading-6">{w.title}</span><span className="text-[15px] text-ink-soft">{w.line}</span></span>
                   </li>
@@ -369,10 +369,10 @@ export function Story() {
 
           <div className="mt-auto flex flex-col gap-4 pt-2">
             {caption}
-            {chapter.id === 'start' ? (
+            {chapter.id === 'hook' ? (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button type="button" onClick={() => go(chapterIndex('answer'))} className="inline-flex min-h-11 items-center self-start px-1 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="story-skip-answer">Skip to the answer</button>
-                <InkButton onClick={() => go(1)} className="!w-auto min-w-[200px]" testId="story-next">Start the story <span aria-hidden="true">→</span></InkButton>
+                <InkButton onClick={() => go(1)} className="!w-auto min-w-[200px]" testId="story-next">What happens next <span aria-hidden="true">→</span></InkButton>
               </div>
             ) : chapter.id === 'your-turn' ? (
               <div className="flex flex-col gap-3">
@@ -402,7 +402,7 @@ function Caption({ text, progress }: { text: string; progress: number }) {
   const current = progress < 0 ? -1 : parts.findIndex((p) => { acc += p.length; return progress * total <= acc; });
   return (
     <p className="flex gap-2 rounded-[16px] bg-cream px-4 py-3 text-[15px] leading-6 text-ink" data-testid="story-caption" aria-live="polite">
-      <Volume2 size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-ink-soft" aria-hidden="true" />
+      {GUIDE_READY && <Volume2 size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-ink-soft" aria-hidden="true" />}
       <span>
         {parts.map((p, i) => (
           <span key={i} className={i === current ? 'rounded bg-marigold/60 font-semibold' : undefined}>{p}</span>
@@ -418,9 +418,12 @@ function Credits() {
       <summary className="inline min-h-11 cursor-pointer font-semibold underline underline-offset-4">Photo credits</summary>
       <ul className="mt-2 flex flex-col gap-1">
         {Object.values(PHOTOS).map((p) => (
-          <li key={p.src}><a href={p.page} target="_blank" rel="noreferrer noopener" className="underline underline-offset-4">{p.alt.replace(/\.$/, '')}</a> — {p.author}, {p.source} licence.</li>
+          <li key={p.src}>
+            <a href={p.page} target="_blank" rel="noreferrer noopener" className="underline underline-offset-4">{p.kind === 'screenshot' ? 'Man Matters product page' : p.alt.replace(/\.$/, '')}</a>
+            {p.kind === 'screenshot' ? ' — screenshot of manmatters.com, 1 Dec 2026, shown to illustrate where Kabir bought it.' : ` — ${p.author}, ${p.source} licence.`}
+          </li>
         ))}
-        <li>Illustrations and narration: made for Thrivepal.</li>
+        <li>Illustrations: made for Thrivepal. The friend’s message and the search are made up.</li>
       </ul>
     </details>
   );

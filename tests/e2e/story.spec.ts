@@ -21,7 +21,7 @@ test('Welcome → story → "Your turn" with Next taps only; the real app in the
   page.on('request', (r) => { if (/\/api\/(ai|voice|sync|media)\b/.test(r.url())) calls.push(r.url()); });
   await page.goto('/');
   await v(page, 'see-example').click();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'start');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'hook');
   let taps = 0;
   for (let i = 0; i < 20 && (await chapter(page)) !== 'your-turn'; i++) {
     const id = await chapter(page);
@@ -36,17 +36,17 @@ test('Welcome → story → "Your turn" with Next taps only; the real app in the
     taps++;
   }
   expect(await chapter(page)).toBe('your-turn');
-  expect(taps).toBeLessThanOrEqual(10);
+  expect(taps).toBeLessThanOrEqual(8);
   expect(calls).toEqual([]);
 });
 
 test('the answer chapter is the real answer card, with numbered callouts', async ({ page }) => {
-  await page.goto('/story#5');
+  await page.goto('/story#4');
   await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'answer');
   await expect(v(page, 'headline')).toHaveText('This is normal for week 5.');
   for (const n of [1, 2, 3, 4]) await expect(v(page, `callout-${n}`)).toBeAttached();
   await v(page, 'next-step').click(); // the answer's own "Check again at week 10" continues the story
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'keeps-going');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'honest-no');
 });
 
 test('"Skip to the answer" keeps the two-tap path', async ({ page }) => {
@@ -58,14 +58,14 @@ test('"Skip to the answer" keeps the two-tap path', async ({ page }) => {
 
 test('keyboard only: →/← move, focus lands on each title, Esc leaves and clears the example', async ({ page }) => {
   await page.goto('/story');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'start');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'hook');
   await expect.poll(() => sampleCount(page)).toBeGreaterThan(0);
   await page.keyboard.press('ArrowRight');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'day-one');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'stakes');
   await expect(page.locator('#story-title')).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowLeft');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'day-one');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'stakes');
   await page.keyboard.press('Escape');
   await expect(v(page, 'welcome')).toBeVisible();
   await expect.poll(() => sampleCount(page)).toBe(0); // QA-11: Exit clears the example's records
@@ -75,36 +75,42 @@ test('reload resumes the chapter; browser Back moves between chapters', async ({
   await page.goto('/story');
   await v(page, 'story-next').click();
   await v(page, 'story-next').click();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'quiet-weeks');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'noise');
   await page.reload();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'quiet-weeks');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'noise');
   await page.goBack();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'day-one');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'stakes');
 });
 
-test('guide is off by default; turning it on plays the recorded narration; captions match the recording', async ({ page }) => {
-  const manifest = JSON.parse(readFileSync('public/story/audio/manifest.json', 'utf8')) as Record<string, { text: string }>;
-  for (const [id, m] of Object.entries(manifest)) expect(m.text, `recording for ${id} says the current words`).toBe(CHAPTERS.find((c) => c.id === id)!.narration);
-  const audio: string[] = [];
-  page.on('request', (r) => { if (r.url().includes('/story/audio/')) audio.push(r.url()); });
+test('no robotic voices: the guide appears only when every chapter has a natural recording; captions match it', async ({ page }) => {
+  const manifest = JSON.parse(readFileSync('public/story/audio/manifest.json', 'utf8')) as Record<string, { text: string; engine: string }>;
+  for (const [id, m] of Object.entries(manifest)) {
+    expect(m.text, `recording for ${id} says the current words`).toBe(CHAPTERS.find((c) => c.id === id)!.narration);
+    expect(['groq', 'gemini', 'sarvam']).toContain(m.engine);
+  }
+  const ready = CHAPTERS.every((c) => manifest[c.id]);
+  const spoken: string[] = [];
+  await page.addInitScript(() => { window.speechSynthesis.speak = () => { (window as unknown as { __tts: number }).__tts = 1; }; });
+  page.on('request', (r) => { if (r.url().includes('/story/audio/')) spoken.push(r.url()); });
   await page.goto('/story');
   await v(page, 'story').waitFor();
-  await page.waitForLoadState('networkidle');
-  expect(audio).toEqual([]);
-  await expect(v(page, 'story-guide')).toHaveAttribute('aria-pressed', 'false');
-  await v(page, 'story-guide').click();
-  await expect(v(page, 'story-guide')).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => audio.length).toBeGreaterThan(0);
-  expect(audio[0]).toContain('/story/audio/start.m4a');
-  await v(page, 'story-guide').click();
-  await expect(v(page, 'story-guide')).toHaveAttribute('aria-pressed', 'false');
+  if (!ready) {
+    await expect(page.locator('[data-testid="story-guide"]')).toHaveCount(0);
+  } else {
+    await expect(v(page, 'story-guide')).toHaveAttribute('aria-pressed', 'false');
+    await v(page, 'story-guide').click();
+    await expect.poll(() => spoken.length).toBeGreaterThan(0);
+  }
+  for (let i = 0; i < 3; i++) await v(page, 'story-next').click();
+  expect(await page.evaluate(() => (window as unknown as { __tts?: number }).__tts ?? 0)).toBe(0); // device voice never used
 });
 
 test('photo credits are listed; every story image has alt text and is self-hosted', async ({ page }) => {
-  await page.goto('/story#9');
+  await page.goto(`/story#${CHAPTERS.length - 1}`);
   await v(page, 'story-credits').locator('summary').click();
   await expect(v(page, 'story-credits')).toContainText('Pexels');
-  for (const id of [2, 3, 6]) {
+  await expect(v(page, 'story-credits')).toContainText('screenshot of manmatters.com');
+  for (const id of [0, 1]) {
     await page.goto(`/story#${id}`);
     await page.reload();
     const img = page.locator('[data-testid="story"] img').first();

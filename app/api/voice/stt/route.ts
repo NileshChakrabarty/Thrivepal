@@ -1,6 +1,7 @@
 import { sarvamKey, sarvamSTT } from '@/lib/server/sarvam';
 import { groqSTT, groqSttKey } from '@/lib/server/whisper';
 import { rateLimit, tooLarge, tooMany, unavailable } from '@/lib/server/ratelimit';
+import { toSpeechLanguage } from '@/lib/voice/whisperParams';
 
 // Stateless proxy: audio is forwarded for transcription and never stored or logged.
 // Groq Whisper (free) first, then Sarvam when it has credits.
@@ -14,10 +15,11 @@ export async function POST(req: Request) {
   const file = fd?.get('file');
   if (!(file instanceof Blob) || file.size === 0) return Response.json({ error: 'no_file' }, { status: 400 });
   if (file.size > MAX_BYTES) return tooLarge();
-  const hindi = fd?.get('language') !== 'en';
+  const lang = toSpeechLanguage(fd?.get('language'));
+  const hindi = lang !== 'en';
 
   const attempts: [string, () => Promise<string>][] = [];
-  if (groqSttKey()) attempts.push(['groq', () => groqSTT(file, hindi ? 'hi' : 'en')]);
+  if (groqSttKey()) attempts.push(['groq', () => groqSTT(file, lang)]);
   if (sarvamKey()) attempts.push(['sarvam', () => sarvamSTT(file, hindi ? 'hi-IN' : 'en-IN')]);
   for (const [name, run] of attempts) {
     try {

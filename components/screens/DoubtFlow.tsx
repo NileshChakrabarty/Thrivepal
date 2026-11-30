@@ -321,7 +321,7 @@ function LiveDoubt({ initialChip, autoVoice }: { initialChip: string | null; aut
   return (
     <div className="flex flex-1 flex-col gap-7 pt-4" data-testid="doubt-input">
       <div>
-        <MonoLabel as="p" className="mb-2">Week {week} · {card.shortName}</MonoLabel>
+        <MonoLabel as="p" className="mb-2">Week {week}<span className="discreet-hide"> · {card.shortName}</span></MonoLabel>
         <h1 className="text-h1">What’s on your mind?</h1>
       </div>
       <InkLine

@@ -2,7 +2,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { buildPersona, sampleJourneyId } from '@/content/personas';
 import { findProduct } from '@/content/products';
-import { SEED_EVENTS } from '@/content/insights-seed';
+import { seedEvents } from '@/content/insights-seed';
 import { db, uid } from './db';
 import { appNow, getSettings, setSettings, useSettings } from './settings';
 import { weekOf } from './time';
@@ -82,7 +82,7 @@ export async function reportBatch(j: Journey, extra?: Partial<QualityReport>): P
   await db().qualityReports.put(report);
   if (batch) await recordInsight({ kind: 'batch', batch, productId: j.productId });
   const weekAgo = Date.now() - 7 * 86_400_000;
-  const similar = SEED_EVENTS.filter((e) => e.kind === 'batch' && e.batch === batch && Date.parse(e.at) > weekAgo).length;
+  const similar = seedEvents().filter((e) => e.kind === 'batch' && e.batch === batch && Date.parse(e.at) > weekAgo).length;
   return { similar };
 }
 

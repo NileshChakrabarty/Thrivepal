@@ -76,4 +76,8 @@ export function generateSeed(now = Date.now(), seed = 20261130): InsightEvent[] 
   return out;
 }
 
-export const SEED_EVENTS = generateSeed();
+let _seed: InsightEvent[] | null = null;
+/** Lazily generated relative to first use (keeps Date.now() out of prerendering). */
+export function seedEvents(): InsightEvent[] {
+  return (_seed ??= generateSeed());
+}

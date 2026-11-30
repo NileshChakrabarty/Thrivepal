@@ -1,23 +1,31 @@
 import { sarvamKey, sarvamSTT } from '@/lib/server/sarvam';
+import { groqSTT, groqSttKey } from '@/lib/server/whisper';
 import { rateLimit, tooLarge, tooMany, unavailable } from '@/lib/server/ratelimit';
 
-// Stateless proxy: audio is forwarded to Sarvam and never stored or logged.
+// Stateless proxy: audio is forwarded for transcription and never stored or logged.
+// Groq Whisper (free) first, then Sarvam when it has credits.
 const MAX_BYTES = 1_200_000; // ≈ 30 s of 16 kHz mono WAV
 
 export async function POST(req: Request) {
-  if (!sarvamKey()) return unavailable();
+  if (!groqSttKey() && !sarvamKey()) return unavailable();
   if (!rateLimit(req)) return tooMany();
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES + 10_000) return tooLarge();
-  try {
-    const fd = await req.formData();
-    const file = fd.get('file');
-    if (!(file instanceof Blob) || file.size === 0) return Response.json({ error: 'no_file' }, { status: 400 });
-    if (file.size > MAX_BYTES) return tooLarge();
-    const lang = fd.get('language') === 'en' ? 'en-IN' : 'hi-IN';
-    const transcript = await sarvamSTT(file, lang);
-    return Response.json({ transcript }, { headers: { 'cache-control': 'no-store' } });
-  } catch (e) {
-    console.warn('stt failed:', (e as Error).message);
-    return Response.json({ error: 'stt_failed' }, { status: 502 });
+  const fd = await req.formData().catch(() => null);
+  const file = fd?.get('file');
+  if (!(file instanceof Blob) || file.size === 0) return Response.json({ error: 'no_file' }, { status: 400 });
+  if (file.size > MAX_BYTES) return tooLarge();
+  const hindi = fd?.get('language') !== 'en';
+
+  const attempts: [string, () => Promise<string>][] = [];
+  if (groqSttKey()) attempts.push(['groq', () => groqSTT(file, hindi ? 'hi' : 'en')]);
+  if (sarvamKey()) attempts.push(['sarvam', () => sarvamSTT(file, hindi ? 'hi-IN' : 'en-IN')]);
+  for (const [name, run] of attempts) {
+    try {
+      const transcript = (await run()).trim();
+      return Response.json({ transcript }, { headers: { 'cache-control': 'no-store' } });
+    } catch (e) {
+      console.warn(`stt ${name} failed:`, (e as Error).message);
+    }
   }
+  return Response.json({ error: 'stt_failed' }, { status: 502 });
 }

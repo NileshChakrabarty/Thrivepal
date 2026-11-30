@@ -1,7 +1,7 @@
 'use client';
 // Spoken replies: precomputed sample audio → Sarvam TTS (cached in IndexedDB) → browser speechSynthesis.
 import { db } from '@/lib/db';
-import { markDegraded, sarvamUsable, loadAIStatus } from '@/lib/ai/status';
+import { markDegraded, ttsUsable, loadAIStatus } from '@/lib/ai/status';
 import type { Language } from '@/lib/settings';
 
 let current: HTMLAudioElement | null = null;
@@ -25,7 +25,7 @@ export async function speak(opts: { text: string; cacheKey: string; staticSrc?: 
   }
   await loadAIStatus();
   const lang = opts.language === 'hi' ? 'hi-IN' : 'en-IN';
-  if (sarvamUsable()) {
+  if (ttsUsable()) {
     try {
       const key = `tts:${opts.cacheKey}:${lang}`;
       let row = await db().blobs.get(key);
@@ -47,7 +47,7 @@ export async function speak(opts: { text: string; cacheKey: string; staticSrc?: 
       await play(URL.createObjectURL(row.blob));
       return 'sarvam';
     } catch {
-      markDegraded('sarvam');
+      markDegraded('tts');
     }
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {

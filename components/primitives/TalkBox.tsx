@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObjec
 import { Mic, Square } from 'lucide-react';
 import { compressWaveform } from '@/lib/wave';
 import { setSettings, useSettings } from '@/lib/settings';
-import { sarvamUsable, loadAIStatus } from '@/lib/ai/status';
-import { startBrowserRecognition, transcribeWithSarvam } from '@/lib/voice/stt';
+import { sttUsable, loadAIStatus } from '@/lib/ai/status';
+import { startBrowserRecognition, transcribeOnServer } from '@/lib/voice/stt';
 import { InkButton, cx } from './base';
 
 const MAX_S = 30;
@@ -97,7 +97,7 @@ export function TalkBox({
     const audio = new Blob(r.chunks, { type: r.mr.mimeType || 'audio/webm' });
     const wave = compressWaveform(r.levels, 44);
     setPhase('transcribing');
-    const transcript = r.browser ? await r.browser.stop() : (await transcribeWithSarvam(audio, settings.language)) ?? '';
+    const transcript = r.browser ? await r.browser.stop() : (await transcribeOnServer(audio, settings.language)) ?? '';
     if (!transcript) setNote('I couldn’t catch that. Type it instead.');
     onText(transcript);
     setMode('voice');
@@ -121,7 +121,7 @@ export function TalkBox({
       mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       mr.start(250);
       await loadAIStatus();
-      const browser = !sarvamUsable() ? startBrowserRecognition(settings.language, (t) => onText(t)) : null;
+      const browser = !sttUsable() ? startBrowserRecognition(settings.language, (t) => onText(t)) : null;
       const data = new Uint8Array(an.fftSize);
       const levels: number[] = [];
       const started = performance.now();

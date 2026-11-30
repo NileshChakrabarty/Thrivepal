@@ -37,7 +37,7 @@ function LimitedNote() {
   const st = useAIStatus();
   if (!st.loaded) return null;
   const llm = !st.llm || st.degraded.llm;
-  const voice = !st.sarvam || st.degraded.sarvam;
+  const voice = !st.stt || st.degraded.stt;
   if (!llm && !voice) return null;
   const parts: string[] = [];
   if (llm) parts.push('answers use simpler wording');

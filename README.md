@@ -53,7 +53,8 @@ flowchart LR
   subgraph Server["Next.js route handlers (stateless, no body logging, rate-limited)"]
     API[/api/ai/* · /api/voice/*/]
   end
-  API --> G[Groq<br/>Qwen 3.8 vision · GPT-OSS text fallback · JSON schema + Zod]
+  API --> G[Fallback chain<br/>Gemini Flash-Lite · Groq Qwen · OpenRouter free models · JSON schema + Zod]
+  API --> W[Groq Whisper<br/>speech-to-text]
   API --> S[Sarvam AI<br/>saaras STT codemix · bulbul TTS]
 ```
 
@@ -71,10 +72,11 @@ npm run dev                  # http://localhost:3000
 
 | Env var (server-side only) | Default | Notes |
 |---|---|---|
-| `GROQ_API_KEY` | — | Reasoning + vision |
-| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Confirmed via `GET /openai/v1/models`; the only model on the account that reads images |
-| `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | Text-only calls, tried when the primary is rate-limited or slow |
-| `SARVAM_API_KEY` | — | STT + TTS |
+| `GOOGLE_AI_API_KEY` | — | Gemini (AI Studio, free tier): first choice for photos |
+| `GROQ_API_KEY` | — | First choice for answer wording; Whisper speech-to-text; photo backup |
+| `OPENROUTER_API_KEY` | — | Free `:free` models as the last backup (about 50 requests a day on the free tier) |
+| `GROQ_STT_MODEL` | `whisper-large-v3` | Speech-to-text model |
+| `SARVAM_API_KEY` | — | Speech-to-text backup + read-aloud voice |
 | `SARVAM_STT_MODEL` | `saaras:v3` | `mode: codemix` |
 | `SARVAM_TTS_MODEL` / `SARVAM_TTS_SPEAKER` | `bulbul:v3` / `rahul` | mp3, preprocessing on |
 | `THRIVEPAL_DISABLE_AI` | — | `1` forces every fallback (used by e2e) |
@@ -104,8 +106,13 @@ Every screen: one question or statement as the title (≈ 8 words) plus at most 
 ## AI tools used
 
 - **Coding agent:** Claude Code (Claude Opus 5.5) built the app from the PRD and design spec.
-- **Groq** (OpenAI-compatible API, plain `fetch`): label reading, photo comparison, shed-hair estimate, close-ups, starting-point markers, question classification, answer wording. JSON-schema output from Zod schemas, re-validated with Zod, one corrective retry, then fallback. Typical call ≈ 0.3–0.7 s.
-- **Sarvam AI**: speech-to-text (`saaras`, codemix, Hinglish) and text-to-speech (`bulbul`).
+- **AI fallback chain** (`lib/server/llm.ts`, OpenAI-compatible APIs, plain `fetch`): label reading, photo comparison, shed-hair estimate, close-ups, starting-point markers, question classification, answer wording.
+  - Photos: Gemini 3.5 Flash-Lite → Gemini 3.1 Flash-Lite → Groq Qwen 3.8 → OpenRouter Nemotron VL (free) → OpenRouter Particle-1 (free).
+  - Wording: Groq Qwen 3.8 → Gemini 3.5 Flash-Lite → Groq GPT-OSS 20B → Gemini 3.1 Flash-Lite → OpenRouter Nemotron VL (free).
+  - A route that is rate-limited, overloaded or failing is skipped for 30 s–1 h, so the next request goes straight to one that works. Each route gets at most ~40% of the time budget (10 s for photos, 8 s for text). Output is JSON-schema, re-validated with Zod, one corrective retry, then the next route; if all fail, the on-device fallback. Server logs record which route answered (never the content).
+  - Typical call: photos ≈ 1.3–2.5 s (Gemini), text ≈ 0.3–0.9 s (Groq).
+- **Speech-to-text**: Groq Whisper (`whisper-large-v3`, ≈ 0.4 s) → Sarvam (`saaras`, codemix) → browser speech recognition → typing.
+- **Read aloud**: Sarvam (`bulbul`) → browser `speechSynthesis`.
 - **MediaPipe Tasks Vision** (in-browser): face landmarker for head pose/distance/alignment, multiclass selfie segmenter for hair vs scalp.
 
 ## Decisions made where the spec was ambiguous (simpler, calmer, more honest)
@@ -118,14 +125,15 @@ Every screen: one question or statement as the title (≈ 8 words) plus at most 
 6. **Primary button on a “normal / too early” answer** reads “Check again at week N” (DESIGN §6.4) and returns Home.
 7. **Milestone reminders and the in-app bell were removed** — Home shows nothing but “Where you are” and “How's it going?”.
 8. **Examples** are the same Home screen with the question pre-filled; their answers are precomputed (no network) and their answer audio was regenerated offline with system voices, labelled “Example voice”.
-9. **AI provider:** first built on Gemini, switched to Groq at the owner's request. Trend photos go at 512 px to fit Groq's free tier; a rate-limited call falls back for that one call only.
+9. **AI providers:** first built on Gemini, then Groq, now a chain of free tiers (Gemini, Groq, OpenRouter) so no single rate limit decides whether a user gets an AI-read photo. Trend photos go at 512 px to keep every call small.
 10. **Settings live in `localStorage`** so theme and discreet mode apply before first paint. *Delete everything* clears both.
 11. **Doctor call** is simulated (“Demo — no call was booked”); the notes print cleanly to A4.
 
 ## Limitations
 
-- **Groq free tier:** about 7,000 input tokens per minute for `qwen/qwen3.8-27b`. A question that compares two photos uses roughly half of that, so two photo questions within the same minute make the second one use the on-device fallback (“about the same, low confidence” and template wording). A paid Groq tier removes this.
-- **Sarvam:** the provided key returns *402 / no credits*. The proxies are implemented against the documented API and fail gracefully (browser speech recognition and `speechSynthesis` take over), but Hinglish transcription and Sarvam voice could not be verified live. Add credits and they switch on with no code change.
+- **Free tiers:** each provider has its own limits (Groq ≈ 7,000 tokens/min on Qwen; OpenRouter 50 free requests/day; Gemini daily caps). The chain spreads load across them; only if all are exhausted does a question use the on-device fallback. The full Gemini Flash models were too slow on the free tier (10–26 s) and are not used.
+- **Privacy of free tiers:** Google's and some OpenRouter providers' free tiers may use inputs to improve their models. Fine for a concept with sample data; real customer photos need paid, no-training tiers.
+- **Sarvam:** the provided key returns *402 / no credits*. Speech-to-text now uses Groq Whisper first; read-aloud falls back to the browser's `speechSynthesis`. Add Sarvam credits and its voice switches on with no code change.
 - **Web Speech fallback** varies: Chrome sends audio to Google, Safari iOS support is partial, and Firefox has none (typing always works).
 - **Photo analysis** is a trend signal, not validated against dermatologist assessment (PRD §19). MediaPipe models load from Google’s CDN on camera screens only.
 - **Health data** is simulated (web apps can’t read Health Connect / HealthKit).

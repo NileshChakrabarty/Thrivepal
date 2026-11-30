@@ -16,7 +16,7 @@ export function aiRoute<I, O>(input: z.ZodType<I>, handler: (body: I) => Promise
       return Response.json(out, { headers: { 'cache-control': 'no-store' } });
     } catch (e) {
       console.warn('ai route failed:', (e as Error).name, (e as Error).message?.slice(0, 120));
-      if ((e as Error).message === 'groq_429') return Response.json({ error: 'busy' }, { status: 429, headers: { 'retry-after': '30' } });
+      if ((e as Error).message === 'llm_busy') return Response.json({ error: 'busy' }, { status: 429, headers: { 'retry-after': '30' } });
       return Response.json({ error: 'ai_failed' }, { status: 502 });
     }
   };

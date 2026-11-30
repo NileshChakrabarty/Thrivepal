@@ -40,7 +40,7 @@ export function Privacy() {
           <li>— photos and voice notes ({counts?.blobs ?? 0})</li>
           <li>— answers ({counts?.answers ?? 0}) and hair counts ({counts?.shed ?? 0})</li>
         </ul>
-        <p className="mt-3 text-[15px]">When you ask, your words or photo go to our AI providers (Groq, Sarvam) and straight back. Nothing is kept. No account, no tracking.</p>
+        <p className="mt-3 text-[15px]">When you ask, your words or photo go to our AI providers (Google, Groq, OpenRouter, Sarvam) and straight back. Nothing is kept. No account, no tracking.</p>
       </section>
 
       <section aria-label="Settings" className="rounded-[28px] border-2 border-line bg-card px-5 md:px-7">

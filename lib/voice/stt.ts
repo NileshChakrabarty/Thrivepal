@@ -1,6 +1,6 @@
 'use client';
-// Speech-to-text: Sarvam (codemix, via our proxy) → browser Web Speech API fallback → typing.
-import { loadAIStatus, markDegraded, sarvamUsable } from '@/lib/ai/status';
+// Speech-to-text: our server (Groq Whisper, then Sarvam) → browser Web Speech API fallback → typing.
+import { loadAIStatus, markDegraded, sttUsable } from '@/lib/ai/status';
 import type { Language } from '@/lib/settings';
 import { toWav16k } from './wav';
 
@@ -16,9 +16,9 @@ export function browserSpeechRecognition(): (new () => SR) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export async function transcribeWithSarvam(blob: Blob, language: Language): Promise<string | null> {
+export async function transcribeOnServer(blob: Blob, language: Language): Promise<string | null> {
   await loadAIStatus();
-  if (!sarvamUsable()) return null;
+  if (!sttUsable()) return null;
   try {
     const wav = await toWav16k(blob);
     const fd = new FormData();
@@ -32,12 +32,12 @@ export async function transcribeWithSarvam(blob: Blob, language: Language): Prom
     const j = (await r.json()) as { transcript?: string };
     return (j.transcript ?? '').trim() || null;
   } catch {
-    markDegraded('sarvam');
+    markDegraded('stt');
     return null;
   }
 }
 
-/** Live browser recognition (used only when Sarvam isn't usable). Returns a stop() that resolves the final text. */
+/** Live browser recognition (used only when server speech-to-text isn't usable). Returns a stop() that resolves the final text. */
 export function startBrowserRecognition(language: Language, onPartial: (t: string) => void): { stop: () => Promise<string> } | null {
   const Ctor = browserSpeechRecognition();
   if (!Ctor) return null;

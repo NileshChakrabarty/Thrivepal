@@ -1,6 +1,6 @@
 'use client';
 // Browser → our own route handlers only. Keys never leave the server.
-// Every call has an 8 s budget and a local fallback; outages (5xx, network) mark the provider degraded for the session.
+// Every call has a time budget and a local fallback; outages (5xx, network) mark AI degraded for the session.
 import type { z } from 'zod';
 import { llmUsable, loadAIStatus, markDegraded } from './status';
 
@@ -10,7 +10,7 @@ export async function callAI<T>(
   endpoint: 'label' | 'compare' | 'shed' | 'closeup' | 'baseline' | 'classify' | 'answer',
   body: unknown,
   schema: z.ZodType<T>,
-  timeoutMs = 9000,
+  timeoutMs = 11_000,
 ): Promise<{ data: T; source: 'ai' } | { data: null; source: 'fallback' }> {
   await loadAIStatus();
   if (!llmUsable()) return { data: null, source: 'fallback' };
@@ -31,7 +31,8 @@ export async function callAI<T>(
     const parsed = schema.safeParse(await r.json());
     return parsed.success ? { data: parsed.data, source: 'ai' } : { data: null, source: 'fallback' };
   } catch {
-    markDegraded('llm');
+    // Our own timeout: fall back for this call only. A network failure: stop waiting on AI this session.
+    if (!ctrl.signal.aborted) markDegraded('llm');
     return { data: null, source: 'fallback' };
   } finally {
     clearTimeout(timer);

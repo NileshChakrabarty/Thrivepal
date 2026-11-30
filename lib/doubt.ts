@@ -33,15 +33,18 @@ export async function classify(text: string, card: ProductCard): Promise<Classif
   );
   if (!ai.data) return fromLocal(local);
   const d = ai.data;
+  // A bottle that looks, smells or feels different always gets the bottle check (photo + questions), even if
+  // the AI files it as a rumour — the check is what can say "Don't use this bottle" (QA-26).
+  const doubtType = local.doubtType === 'product_issue' ? 'product_issue' : d.doubtType;
   const redFlag = d.details.mentionsRedFlag ? (d.details.redFlagKind === 'self_harm' ? 'self_harm' : 'medical') : null;
   const rumourKey = d.details.rumourKey && card.rumours.some((r) => r.key === d.details.rumourKey) ? d.details.rumourKey : matchRumour(text, card);
   return {
-    doubtType: d.doubtType,
+    doubtType,
     redFlag,
     symptomKeys: (d.details.symptomKeys ?? []).filter((k) => card.commonEffects.some((e) => e.key === k)),
-    rumourKey: rumourKey ?? undefined,
+    rumourKey: doubtType === 'rumour' ? rumourKey ?? undefined : undefined,
     moneyMentioned: d.details.moneyMentioned ?? local.details.moneyMentioned,
-    needsCapture: captureFor(d.doubtType, card),
+    needsCapture: captureFor(doubtType, card),
     source: 'ai',
   };
 }

@@ -111,3 +111,21 @@ test('QA-09 offline example: See answer still shows the answer', async ({ page, 
   await expect(v(page, 'headline')).toHaveText('This is normal for week 5.', { timeout: 15_000 });
   await context.setOffline(false);
 });
+
+test('QA-26 with AI on, a bottle that turned yellow still gets the bottle check', async ({ page }) => {
+  await page.route('**/api/status', (r) => r.fulfill({ json: { llm: true, stt: false, tts: false } }));
+  await page.route('**/api/ai/**', (r) =>
+    r.request().url().endsWith('/classify')
+      ? r.fulfill({ json: { doubtType: 'rumour', details: { symptomKeys: [], rumourKey: null, mentionsRedFlag: false, redFlagKind: 'none', sentiment: 'worried' }, needsCapture: 'none' } })
+      : r.fulfill({ status: 429, json: { error: 'busy' } }),
+  );
+  await setupTyped(page);
+  await v(page, 'typed-input').fill('my bottle has turned yellow');
+  await v(page, 'submit-text').click();
+  await expect(v(page, 'capture-intro')).toContainText('Take a photo of the bottle.');
+  await v(page, 'skip-capture').click();
+  await v(page, 'q-smell-yes').click();
+  await v(page, 'q-texture-no').click();
+  await v(page, 'questions-continue').click();
+  await expect(v(page, 'headline')).toHaveText('Don’t use this bottle.');
+});

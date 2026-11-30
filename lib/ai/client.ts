@@ -6,16 +6,23 @@ import { llmUsable, loadAIStatus, markDegraded } from './status';
 
 export type AISource = 'ai' | 'fallback';
 
+// After one of our own timeouts, skip AI for a while so the next call in the same question doesn't wait
+// out the full timeout again (QA-06). Outages (5xx, network) still switch AI off for the session.
+const SLOW_PAUSE_MS = 120_000;
+let slowUntil = 0;
+const IMAGE_ENDPOINTS = new Set(['label', 'compare', 'shed', 'closeup']);
+
 export async function callAI<T>(
   endpoint: 'label' | 'compare' | 'shed' | 'closeup' | 'baseline' | 'classify' | 'answer',
   body: unknown,
   schema: z.ZodType<T>,
-  timeoutMs = 11_000,
+  timeoutMs?: number,
 ): Promise<{ data: T; source: 'ai' } | { data: null; source: 'fallback' }> {
   await loadAIStatus();
-  if (!llmUsable()) return { data: null, source: 'fallback' };
+  if (!llmUsable() || Date.now() < slowUntil) return { data: null, source: 'fallback' };
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  // Server budgets: 10 s for photos, 8 s for text — plus a little for the network.
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs ?? (IMAGE_ENDPOINTS.has(endpoint) ? 11_000 : 9_000));
   try {
     const r = await fetch(`/api/ai/${endpoint}`, {
       method: 'POST',
@@ -32,7 +39,8 @@ export async function callAI<T>(
     return parsed.success ? { data: parsed.data, source: 'ai' } : { data: null, source: 'fallback' };
   } catch {
     // Our own timeout: fall back for this call only. A network failure: stop waiting on AI this session.
-    if (!ctrl.signal.aborted) markDegraded('llm');
+    if (ctrl.signal.aborted) slowUntil = Date.now() + SLOW_PAUSE_MS;
+    else markDegraded('llm');
     return { data: null, source: 'fallback' };
   } finally {
     clearTimeout(timer);

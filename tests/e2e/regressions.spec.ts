@@ -52,3 +52,16 @@ test('QA-05 one tap on "Allow microphone" starts recording', async ({ page }) =>
   await expect(v(page, 'record-stop')).toBeVisible();
   await expect(v(page, 'mic-allow')).toHaveCount(0);
 });
+
+test('QA-06 when the AI hangs, a question waits out one timeout at most', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.route('**/api/status', (r) => r.fulfill({ json: { llm: true, stt: false, tts: false } }));
+  await page.route('**/api/ai/**', () => { /* never answers */ });
+  await setupTyped(page);
+  const t0 = Date.now();
+  await v(page, 'typed-input').fill('Is it worth the money?');
+  await v(page, 'submit-text').click();
+  await v(page, 'worth-unsure').click({ timeout: 15_000 });
+  await expect(v(page, 'answer-card')).toBeVisible({ timeout: 30_000 });
+  expect(Date.now() - t0).toBeLessThan(13_000);
+});

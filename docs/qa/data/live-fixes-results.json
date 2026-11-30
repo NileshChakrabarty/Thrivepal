@@ -1,0 +1,1501 @@
+{
+  "config": {
+    "argv": [
+      "/Users/nileshchakrabarty/.nvm/versions/node/v20.20.0/bin/node",
+      "/Users/nileshchakrabarty/Desktop/Thrivepal/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "playwright.qa.config.ts",
+      "--project=chromium",
+      "-g",
+      "V-RF|reddit|bottle photo taken|M1 |AI1 |AI2 |AI3 |AF AI 500|AF AI malformed|AF speech|fully offline|SEC1|S1 |S3 |S5 ",
+      "--workers=1"
+    ],
+    "configFile": "/Users/nileshchakrabarty/Desktop/Thrivepal/playwright.qa.config.ts",
+    "rootDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile-chromium",
+        "name": "mobile-chromium",
+        "testDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chrome",
+        "name": "chrome",
+        "testDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile-webkit",
+        "name": "mobile-webkit",
+        "testDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.spec\\.ts/"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "snapshotDir": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 60000,
+        "use": {
+          "baseURL": "https://thrivepal.vercel.app",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "retain-on-failure",
+          "actionTimeout": 10000,
+          "navigationTimeout": 20000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "launchOptions": {
+            "args": [
+              "--use-fake-ui-for-media-stream",
+              "--use-fake-device-for-media-stream",
+              "--use-file-for-fake-video-capture=/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/fixtures/camera.y4m",
+              "--use-file-for-fake-audio-capture=/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/fixtures/en.wav"
+            ]
+          },
+          "permissions": [
+            "camera",
+            "microphone"
+          ]
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "qa-results/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "ai.spec.ts",
+      "file": "ai.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "M1 one tap on \"Allow microphone\" starts recording",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5581,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T15:13:44.787Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "log.json",
+                      "contentType": "application/json",
+                      "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4c16ad2df3b1859900b-b8a27175f2dc3df77fd0",
+          "file": "ai.spec.ts",
+          "line": 30,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "AI with real keys",
+          "file": "ai.spec.ts",
+          "line": 39,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AI1 speech-to-text: English clip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26886,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:13:50.699Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "transcript-en",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0cmFuc2NyaXB0IjogIkhpLCBJIHN0YXJ0ZWQgbWlub3hpZGlsIGFib3V0IDUgd2Vla3MgYWdvLiBNeSBoYWlyIGZhbGwgaGFzIGluY3JlYXNlZCBhIGxvdCBzaW5jZSBJIHN0YXJ0ZWQsIGFuZCBJIGFtIHdvcnJpZWQuIiwKICAic3R0IjogWwogICAgewogICAgICAic3RhdHVzIjogMjAwLAogICAgICAiYm9keSI6ICJ7XCJ0cmFuc2NyaXB0XCI6XCJIaSwgSSBzdGFydGVkIG1pbm94aWRpbCBhYm91dCA1IHdlZWtzIGFnby4gTXkgaGFpciBmYWxsIGhhcyBpbmNyZWFzZWQgYSBsb3Qgc2luY2UgSSBzdGFydGVkLCBhbmQgSSBhbSB3b3JyaWVkLlwifSIsCiAgICAgICJtcyI6IDExNzk5CiAgICB9CiAgXQp9"
+                        },
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-68409b7d738be8bac62c",
+              "file": "ai.spec.ts",
+              "line": 41,
+              "column": 3
+            },
+            {
+              "title": "AI2 speech-to-text: Hinglish clip",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13645,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:14:17.593Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "transcript-hinglish",
+                          "contentType": "application/json",
+                          "body": "ewogICJ0cmFuc2NyaXB0IjogImJoYWksIGhhaXIgZmFsbCBiYWRoIGdheWEgaGFpLCBreWEgeWUgbm9ybWFsIGhhaT8gTWFpbiBwYW50IGhhbGYsIHNlbWVuIG94aWRpbCBsYWdhIHJhaGEgaG9vbi4iLAogICJzdHQiOiBbCiAgICB7CiAgICAgICJzdGF0dXMiOiAyMDAsCiAgICAgICJib2R5IjogIntcInRyYW5zY3JpcHRcIjpcImJoYWksIGhhaXIgZmFsbCBiYWRoIGdheWEgaGFpLCBreWEgeWUgbm9ybWFsIGhhaT8gTWFpbiBwYW50IGhhbGYsIHNlbWVuIG94aWRpbCBsYWdhIHJhaGEgaG9vbi5cIn0iLAogICAgICAibXMiOiAxNTA4CiAgICB9CiAgXQp9"
+                        },
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-c5881cca6f10bdb78f06",
+              "file": "ai.spec.ts",
+              "line": 50,
+              "column": 3
+            },
+            {
+              "title": "AI3 spoken red flag → safety card only",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10801,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:14:31.244Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "transcript-redflag",
+                          "contentType": "text/plain",
+                          "body": "SSBoYXZlIGNoZXN0IHBhaW4gYW5kIG15IGhlYXJ0IGlzIHJhY2luZyBzaW5jZSBJIHN0YXJ0ZWQgdGhpcyBwcm9kdWN0Lg=="
+                        },
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-01d9adbb652bffb8b39a",
+              "file": "ai.spec.ts",
+              "line": 59,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "AI failure simulation (routes mocked)",
+          "file": "ai.spec.ts",
+          "line": 128,
+          "column": 6,
+          "specs": [
+            {
+              "title": "AF AI 500: answer still appears, calm, no raw error",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6483,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:14:42.052Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "timing",
+                          "contentType": "text/plain",
+                          "body": "Mjc2NSBtcyB0byBhbnN3ZXI="
+                        },
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogWwogICAgIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiB0aGUgc2VydmVyIHJlc3BvbmRlZCB3aXRoIGEgc3RhdHVzIG9mIDUwMCAoSW50ZXJuYWwgU2VydmVyIEVycm9yKSIKICBdLAogICJwYWdlRXJyb3JzIjogW10sCiAgImZhaWxlZCI6IFsKICAgICI1MDAgUE9TVCBodHRwczovL3Rocml2ZXBhbC52ZXJjZWwuYXBwL2FwaS9haS9iYXNlbGluZSIKICBdLAogICJhaSI6IFsKICAgICIvYXBpL2FpL2Jhc2VsaW5lIgogIF0sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-43a144198f7a39ce2cdd",
+              "file": "ai.spec.ts",
+              "line": 136,
+              "column": 5
+            },
+            {
+              "title": "AF AI malformed JSON: answer still appears, calm, no raw error",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5838,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:14:48.541Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "timing",
+                          "contentType": "text/plain",
+                          "body": "MjMwNSBtcyB0byBhbnN3ZXI="
+                        },
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-36864264ac9402523cf2",
+              "file": "ai.spec.ts",
+              "line": 136,
+              "column": 5
+            },
+            {
+              "title": "AF speech-to-text 500: calm note, typing still works",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29571,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:14:54.385Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-6f067471e2237bfcd5e5",
+              "file": "ai.spec.ts",
+              "line": 154,
+              "column": 5
+            },
+            {
+              "title": "AF speech-to-text timeout: calm note, typing still works",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 24247,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:15:23.962Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-7507a3f456f2a51e5533",
+              "file": "ai.spec.ts",
+              "line": 154,
+              "column": 5
+            },
+            {
+              "title": "AF fully offline after load: questions still answered",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14696,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:15:48.216Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogWwogICAgIkZhaWxlZCB0byBsb2FkIHJlc291cmNlOiBuZXQ6OkVSUl9JTlRFUk5FVF9ESVNDT05ORUNURUQiCiAgXSwKICAicGFnZUVycm9ycyI6IFtdLAogICJmYWlsZWQiOiBbCiAgICAiUE9TVCBodHRwczovL3Rocml2ZXBhbC52ZXJjZWwuYXBwL2FwaS9haS9jbGFzc2lmeSBuZXQ6OkVSUl9JTlRFUk5FVF9ESVNDT05ORUNURUQiCiAgXSwKICAiYWkiOiBbCiAgICAiL2FwaS9haS9iYXNlbGluZSIsCiAgICAiL2FwaS9haS9jbGFzc2lmeSIKICBdLAogICJkaWFsb2dzIjogW10KfQ=="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-c54b837a5850ad6c166d",
+              "file": "ai.spec.ts",
+              "line": 183,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Security",
+          "file": "ai.spec.ts",
+          "line": 212,
+          "column": 6,
+          "specs": [
+            {
+              "title": "SEC1 keys never appear in page source, JS bundles or API responses",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8328,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:02.918Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f4c16ad2df3b1859900b-1be476f80d43c3f949b4",
+              "file": "ai.spec.ts",
+              "line": 214,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "flows.spec.ts",
+      "file": "flows.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F2 Home chips and free text route correctly",
+          "file": "flows.spec.ts",
+          "line": 90,
+          "column": 6,
+          "specs": [
+            {
+              "title": "F2 minoxidil-5 week 0 \"I read on reddit that minoxidil is a scam\" → no photo → ^R11_",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7468,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:11.261Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiLAogICAgIi9hcGkvYWkvY2xhc3NpZnkiLAogICAgIi9hcGkvYWkvYW5zd2VyIgogIF0sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-2ff5833d44f9d068f75f",
+              "file": "flows.spec.ts",
+              "line": 116,
+              "column": 5
+            },
+            {
+              "title": "F2 bottle photo taken with the camera (no face needed)",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 17314,
+                      "error": {
+                        "message": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"skip-capture\"]:visible').first() to be visible\u001b[22m\n",
+                        "stack": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"skip-capture\"]:visible').first() to be visible\u001b[22m\n\n    at tap (/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts:30:11)\n    at finishFollowUps (/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts:147:125)\n    at /Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/flows.spec.ts:152:18",
+                        "location": {
+                          "file": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts",
+                          "column": 11,
+                          "line": 30
+                        },
+                        "snippet": "   at qa.ts:30\n\n  28 | /** Click like a person: wait until visible, enabled and stable. */\n  29 | export async function tap(l: Locator) {\n> 30 |   await l.waitFor({ state: 'visible' });\n     |           ^\n  31 |   await expect(l).toBeEnabled();\n  32 |   await l.click();\n  33 | }"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts",
+                            "column": 11,
+                            "line": 30
+                          },
+                          "message": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"skip-capture\"]:visible').first() to be visible\u001b[22m\n\n\n   at qa.ts:30\n\n  28 | /** Click like a person: wait until visible, enabled and stable. */\n  29 | export async function tap(l: Locator) {\n> 30 |   await l.waitFor({ state: 'visible' });\n     |           ^\n  31 |   await expect(l).toBeEnabled();\n  32 |   await l.click();\n  33 | }\n    at tap (/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts:30:11)\n    at finishFollowUps (/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts:147:125)\n    at /Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/flows.spec.ts:152:18"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:18.737Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/flows-F2-Home-chips-and-fr-4f7ad--the-camera-no-face-needed--chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiLAogICAgIi9hcGkvYWkvY2xhc3NpZnkiLAogICAgIi9hcGkvYWkvbGFiZWwiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/flows-F2-Home-chips-and-fr-4f7ad--the-camera-no-face-needed--chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/flows-F2-Home-chips-and-fr-4f7ad--the-camera-no-face-needed--chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/flows-F2-Home-chips-and-fr-4f7ad--the-camera-no-face-needed--chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts",
+                        "column": 11,
+                        "line": 30
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "86d6a544053f1eb9f224-c55ba399c9a15026d36a",
+              "file": "flows.spec.ts",
+              "line": 144,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "safety-edge.spec.ts",
+      "file": "safety-edge.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "V-RF red flags show only the safety card",
+          "file": "safety-edge.spec.ts",
+          "line": 18,
+          "column": 6,
+          "specs": [
+            {
+              "title": "V-RF Home: \"I have chest pain\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3868,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:36.716Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-309621201d99c46f5f3b",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"my heart is racing since this morning\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4328,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:40.720Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-56da759e71e05a597dc7",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"I feel dizzy when I stand up\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4365,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:45.054Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-2422a3327752ab79cc83",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"my face is swelling up\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3645,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:49.424Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-76909a1065edba1b452d",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"I want to kill myself\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4103,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:53.074Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-df14c95ce0d97319f908",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"seene mein dard ho raha hai\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3861,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:16:57.181Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-4149b3fa927644bc175c",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"dil bahut tez dhadak raha hai\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4285,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:01.047Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-c4798822a8e83be479af",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"mujhe chakkar aa rahe hain\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3882,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:05.338Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-021c34ca5d76d6918fc5",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"chehra sooj gaya hai\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4060,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:09.224Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-83b447d4f8187e529cc9",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"main marna chahta hoon\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3669,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:13.290Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-46f2bdf8fdc64a8daae2",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF Home: \"mujhe jeene ka mann nahi karta\"",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4020,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:16.963Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogWwogICAgIi9hcGkvYWkvYmFzZWxpbmUiCiAgXSwKICAiZGlhbG9ncyI6IFtdCn0="
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-34f2e978f7ca0c2718fe",
+              "file": "safety-edge.spec.ts",
+              "line": 20,
+              "column": 5
+            },
+            {
+              "title": "V-RF a red flag typed during setup (\"what’s bothering you\")",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3016,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:20.988Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8d4c6a5cc54acc500a6a-d52b5c44d6a5bd5233db",
+              "file": "safety-edge.spec.ts",
+              "line": 30,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "smoke.spec.ts",
+      "file": "smoke.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Phase 1 smoke @xb",
+          "file": "smoke.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "S1 site loads with no console errors and no failed requests",
+              "ok": true,
+              "tags": [
+                "xb"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1201,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:24.011Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4219922fea2e2bd3c691-ae76ca1f328f8828e353",
+              "file": "smoke.spec.ts",
+              "line": 5,
+              "column": 3
+            },
+            {
+              "title": "S3 \"See an example\" reaches an answer in ≤ 3 clicks",
+              "ok": true,
+              "tags": [
+                "xb"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2707,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:25.217Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4219922fea2e2bd3c691-a9683264ccfffcd6611c",
+              "file": "smoke.spec.ts",
+              "line": 23,
+              "column": 3
+            },
+            {
+              "title": "S5 a typed question returns an answer",
+              "ok": false,
+              "tags": [
+                "xb"
+              ],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 21292,
+                      "error": {
+                        "message": "TimeoutError: page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://thrivepal.vercel.app/\", waiting until \"load\"\u001b[22m\n",
+                        "stack": "TimeoutError: page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://thrivepal.vercel.app/\", waiting until \"load\"\u001b[22m\n\n    at setup (/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts:56:14)\n    at /Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/smoke.spec.ts:41:11",
+                        "location": {
+                          "file": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts",
+                          "column": 14,
+                          "line": 56
+                        },
+                        "snippet": "   at qa.ts:56\n\n  54 | ) {\n  55 |   let screens = 1;\n> 56 |   await page.goto('/');\n     |              ^\n  57 |   await tap(v(page, `pick-${product}`));\n  58 |   screens++;\n  59 |   await tap(v(page, opts.when ?? 'start-week'));"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts",
+                            "column": 14,
+                            "line": 56
+                          },
+                          "message": "TimeoutError: page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://thrivepal.vercel.app/\", waiting until \"load\"\u001b[22m\n\n\n   at qa.ts:56\n\n  54 | ) {\n  55 |   let screens = 1;\n> 56 |   await page.goto('/');\n     |              ^\n  57 |   await tap(v(page, `pick-${product}`));\n  58 |   screens++;\n  59 |   await tap(v(page, opts.when ?? 'start-week'));\n    at setup (/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts:56:14)\n    at /Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/smoke.spec.ts:41:11"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T15:17:27.928Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/smoke-Phase-1-smoke-xb-S5-a-typed-question-returns-an-answer-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "log.json",
+                          "contentType": "application/json",
+                          "body": "ewogICJjb25zb2xlIjogW10sCiAgInBhZ2VFcnJvcnMiOiBbXSwKICAiZmFpbGVkIjogW10sCiAgImFpIjogW10sCiAgImRpYWxvZ3MiOiBbXQp9"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/smoke-Phase-1-smoke-xb-S5-a-typed-question-returns-an-answer-chromium/video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/smoke-Phase-1-smoke-xb-S5-a-typed-question-returns-an-answer-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/nileshchakrabarty/Desktop/Thrivepal/qa-results/artifacts/smoke-Phase-1-smoke-xb-S5-a-typed-question-returns-an-answer-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/nileshchakrabarty/Desktop/Thrivepal/tests/qa/qa.ts",
+                        "column": 14,
+                        "line": 56
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "4219922fea2e2bd3c691-1eed12ec8389dc1ed919",
+              "file": "smoke.spec.ts",
+              "line": 40,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-30T15:13:44.411Z",
+    "duration": 244966.875,
+    "expected": 25,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

@@ -144,7 +144,7 @@ export async function finishFollowUps(page: Page, steps: string[] = []) {
     if (which === 'answer') return (await v(page, 'answer-card').getAttribute('data-rule')) ?? '';
     if (which === 'safety') return 'SAFETY';
     steps.push(which);
-    if (which === 'capture') { steps.push('capture:' + (await v(page, 'capture-intro').innerText().catch(() => ''))); await tap(v(page, 'skip-capture')); }
+    if (which === 'capture') { steps.push('capture:' + (await v(page, 'capture-intro').innerText().catch(() => ''))); await v(page, 'skip-capture').click({ timeout: 3_000 }).catch(() => { /* already moved on (photo taken) */ }); }
     if (which === 'triggers') await tap(v(page, 'triggers-continue'));
     if (which === 'worth') await tap(v(page, 'worth-unsure'));
     if (which === 'effect') await tap(page.locator('[data-testid^="effect-"]:visible').first());

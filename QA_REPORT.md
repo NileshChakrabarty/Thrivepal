@@ -5,7 +5,9 @@ Date: 30 Nov 2026 · Method: [QA_PROMPT.md](QA_PROMPT.md) · Suite: [`tests/qa/`
 
 ## 1. Summary
 
-**Verdict: not ready to submit** until the four P0 bugs are fixed. Three of them are safety problems: a red flag can slip through.
+**Verdict after fixes: ready to submit.** All 4 P0 and 6 P1 bugs are fixed: the 5 P1s found in the first pass, plus QA-26, found while re-testing. Each has its own commit and a regression test, and all are deployed and checked on the live site. What remains is 10 P2 and 4 P3 items for you to decide on (§3), plus one intermittent blank answer page I could not reproduce on demand (QA-27).
+
+**Verdict before fixes: not ready.** Three of the P0 bugs let a red flag slip through.
 
 | | Count |
 |---|---|
@@ -13,7 +15,7 @@ Date: 30 Nov 2026 · Method: [QA_PROMPT.md](QA_PROMPT.md) · Suite: [`tests/qa/`
 | Cross-browser runs on the live site: smoke + examples + answer screen, 5 browser profiles × 3 runs | 120: **104 pass · 15 fail** (all the same P2 bug, QA-11) · **1 flaky** |
 | Throttled runs on the live site (Fast 4G, Slow 3G, 4× CPU, Slow 3G + 4× CPU) | 4 pass |
 | Unit tests (existing 79 + 33 new rule-boundary tests across all 6 products) | 112 pass |
-| Bugs found | **4 P0 · 5 P1 · 11 P2 · 4 P3** |
+| Bugs found | **4 P0 · 6 P1 · 10 P2 · 4 P3**, plus 1 flaky (QA-27). QA-26 was found while re-testing; QA-20 was withdrawn (see §4) |
 
 **Top 5 issues**
 1. **QA-01 (P0): the in-app camera never takes a photo.** The camera stream stops right after it starts. The preview goes black and "Take photo" never enables in any browser. Only "Upload a photo instead" and "Skip" work.
@@ -108,6 +110,22 @@ Evidence is in [`docs/qa/evidence`](docs/qa/evidence). Playwright traces are in 
 - Actual: the answer is saved, but opening `/answer/<id>` needs the server, so the browser shows its own error page.
 - Evidence: [`AF-fully-offline…png`](docs/qa/evidence/AF-fully-offline-after-load-questions-still-answer.png).
 
+### P1 found while re-testing
+
+**QA-26 — With AI on, "my bottle has turned yellow" skipped the bottle check**
+- Steps (live, real keys): Home → "my bottle has turned yellow".
+- Expected: bottle photo → smell and texture questions → R1 or R2.
+- Actual: the AI classified it as a rumour, so the answer was "Here's the honest answer." The smell and texture questions that can lead to "Don't use this bottle" were never asked. The keyword path, which runs when AI is unavailable, did it right.
+- Fixed: a product issue found by the keyword check now wins over the AI's label.
+
+### Flaky (not reproduced on demand)
+
+**QA-27 — Answer page occasionally stays blank**
+- Seen 4 times in about 280 live runs, always while 2–3 test workers ran in parallel.
+- In one case `/answer/<id>` loaded (RSC 200 in 337 ms), but the page area stayed empty, with only the top bar and footer.
+- Not reproduced in 10 isolated runs (5 live, 5 local) or in a step-by-step probe. One of those parallel runs took 35 minutes, which suggests the machine paused, so timing may be the cause.
+- Left open: worth a manual check on a slow phone.
+
 ### P2 (listed for your decision; not fixed)
 
 | ID | Title | Detail |
@@ -122,7 +140,7 @@ Evidence is in [`docs/qa/evidence`](docs/qa/evidence). Playwright traces are in 
 | QA-17 | Loading state flickers | On your own questions "Checking…" appears for 0–113 ms and then the answer replaces it (examples: 1.3 s, fine). |
 | QA-18 | 404 is the plain Next.js page | White, off-brand, with no link home: [`E6…png`](docs/qa/evidence/E6-an-invalid-route-shows-a-friendly-404-with-a-wa.png). |
 | QA-19 | Small tomato badge contrast 3.09:1 on the product screen | White 11 px bold on `#ff5a3c`. |
-| QA-20 | Mobile performance | Lighthouse mobile performance: 69 (setup), 59 (answer), 85 (About). Total Blocking Time is 2–4 s, mostly one 1.5–3.6 s task Lighthouse can't attribute. The answer page's CLS is 0.192 because the footer moves when the answer renders. |
+| ~~QA-20~~ | ~~Mobile performance~~ | **Withdrawn.** The first Lighthouse run happened while the QA suite was loading the same machine. Re-measured on an idle machine: performance 98–100, TBT 0–170 ms, CLS ≤ 0.012 on every page (§4). |
 | QA-21 | AI wording can drift from the headline | On an R5 "Too early to tell" answer, the AI wrote "this extra fall is normal right now". |
 
 ### P3
@@ -136,7 +154,20 @@ Evidence is in [`docs/qa/evidence`](docs/qa/evidence). Playwright traces are in 
 
 ## 4. Metrics
 
-**Lighthouse (live, lab)**
+**Lighthouse after fixes (live, idle machine)**
+
+| Page | Profile | Perf | A11y | Best pr. | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|
+| `/` setup | mobile | 98 | 95 | 100 | 54 | 1.2 s | 0 | 170 ms |
+| `/` setup | desktop | 100 | 95 | 100 | 60 | 0.3 s | 0.005 | 0 ms |
+| answer (Kabir) | mobile | 100 | 98 | 100 | 60 | 1.3 s | 0 | 10 ms |
+| answer (Kabir) | desktop | 100 | 98 | 100 | 60 | 0.5 s | 0.012 | 0 ms |
+| About | mobile | 100 | 100 | 100 | 60 | 1.3 s | 0 | 30 ms |
+| About | desktop | 100 | 96 | 100 | 60 | 0.4 s | 0 | 0 ms |
+
+Everything is ≥ 90 except SEO (54–60). That's caused by the deliberate `noindex` (QA-24). The table above is the first run, taken while the test suite was loading the machine.
+
+**Lighthouse, first run (live, machine under load)**
 
 | Page | Profile | Perf | A11y | Best pr. | SEO | LCP | CLS | TBT | TTFB | Weight |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -335,4 +366,31 @@ Cross-browser and throttled runs are summarised in §1 and §4. Each critical fl
 
 ## 7. Fixes and regression results
 
-_To be filled in after the P0 and P1 fixes._
+Each fix has its own commit and a regression test in [`tests/e2e/regressions.spec.ts`](tests/e2e/regressions.spec.ts), which runs with `npm run test:e2e`, plus unit tests where the logic is pure.
+
+| Bug | Fix | Commit | Regression test |
+|---|---|---|---|
+| QA-01 camera | Keep the stream in a ref; stop it only on restart or close; flip restarts properly | `1052833` | e2e: track stays `live` after start and after a flip (fails without the fix) |
+| QA-02 self-harm phrase | Added Hinglish, Hindi and English phrasings | `2f602e8` | unit: 18 self-harm, 6 medical and 8 must-not-match phrases; e2e: the exact phrase |
+| QA-03 voice language | Hinglish → Whisper `hi` + a short romanised prompt; English → `en`; Hindi → `hi` | `507017e` | unit: per-setting parameters; live: English, Hinglish and spoken red flag 3/3 |
+| QA-04 red flag in setup | Setup runs the same red-flag check as Home and shows only the safety card | `38c67f1` | e2e |
+| QA-05 microphone consent | The Allow button passes the fresh consent | `06d1144` | e2e: one tap → recording |
+| QA-06 24 s wait | After one timeout, pause AI for 2 min; text calls time out at 9 s, photo calls at 11 s | `5e67c1f` | e2e: hanging AI → answer in ≤ 13 s (22.9 s without the fix) |
+| QA-07 unknown rumour | Keep it a rumour so Home asks "What did you read?" | `7ef6db0` | unit + e2e |
+| QA-08 contrast | Dark text on the green button (about 5.4:1) | `a705048` | e2e: axe colour-contrast on all four answer types |
+| QA-09 offline | Offline, the answer opens on Home; "Ask something else" and "Check again" return to the question | `c885c59` | e2e: own question and example, offline |
+| QA-26 bottle vs AI | A product issue from the keyword check beats the AI's label | `b03e11e` | unit (mocked AI) + e2e (mocked AI) |
+
+**Before → after**
+
+| Suite | Before fixes | After fixes |
+|---|---|---|
+| QA suite, desktop Chromium (127 cases) | 108 pass · 17 fail · 1 flaky · 1 test fixed | **118 pass · 9 fail**. All 9 are the P2/P3 items left for you: QA-10, 11, 12, 13, 15, 16, 17, 18 and the remaining axe items QA-19/22/23 |
+| e2e (`npm run test:e2e`) | 15 pass | **25 pass** (15 + 10 regression tests) |
+| Unit tests | 79 | **152 pass** (new: 33 rule-boundary, 32 red-flag, 4 voice-parameter, 2 rumour and 2 AI-merge tests) |
+| axe-core, 27 screens | 5 violations on 5 screens | **3**: tomato badge (QA-19), About link size (QA-22), doctor-summary label (QA-23) |
+| Live, 5 browser profiles × 3 runs (120) | 104 pass · 15 fail (QA-11) · 1 flaky | 104 pass · 15 fail (QA-11, still open, P2) · 1 transient (`page.goto` network timeout on real Chrome) |
+| Live, fix checks with real keys (27) | 5 safety, voice and camera checks failing | **27 pass**. The bottle camera passed 2/2 once a test-helper race was fixed; one smoke run hit a network timeout loading the page |
+| Copy check, typecheck, lint | pass | pass (lint: 0 errors) |
+
+**Left for your decision (P2/P3, not fixed):** QA-10 future start date · QA-11 Exit keeps example data · QA-12 silence becomes "झाल झाल" · QA-13 interrupted Listen falls back to the server and device voice · QA-14 a cancelled AI call turns AI off for the visit · QA-15 focus to the answer heading · QA-16 Escape closes the camera · QA-17 loading flicker · QA-18 branded 404 · QA-19 tomato badge contrast · QA-21 AI wording drift · QA-22 About link size · QA-23 doctor-summary label · QA-24 `noindex` (deliberate) · QA-25 Hinglish spelling ("semen oxidil" for "minoxidil" from the synthetic voice). Plus QA-27 (flaky blank answer page) to watch.

@@ -1,0 +1,56 @@
+{
+ "desktop_": {
+  "performance": 100,
+  "accessibility": 95,
+  "best-practices": 100,
+  "seo": 60,
+  "LCP": "0.3\u00a0s",
+  "CLS": "0.005",
+  "TBT": "0\u00a0ms"
+ },
+ "desktop_about": {
+  "performance": 100,
+  "accessibility": 96,
+  "best-practices": 100,
+  "seo": 60,
+  "LCP": "0.4\u00a0s",
+  "CLS": "0",
+  "TBT": "0\u00a0ms"
+ },
+ "desktop_answer_sample-kabir-now": {
+  "performance": 100,
+  "accessibility": 98,
+  "best-practices": 100,
+  "seo": 60,
+  "LCP": "0.5\u00a0s",
+  "CLS": "0.012",
+  "TBT": "0\u00a0ms"
+ },
+ "mobile_": {
+  "performance": 98,
+  "accessibility": 95,
+  "best-practices": 100,
+  "seo": 54,
+  "LCP": "1.2\u00a0s",
+  "CLS": "0",
+  "TBT": "170\u00a0ms"
+ },
+ "mobile_about": {
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 60,
+  "LCP": "1.3\u00a0s",
+  "CLS": "0",
+  "TBT": "30\u00a0ms"
+ },
+ "mobile_answer_sample-kabir-now": {
+  "performance": 100,
+  "accessibility": 98,
+  "best-practices": 100,
+  "seo": 60,
+  "LCP": "1.3\u00a0s",
+  "CLS": "0",
+  "TBT": "10\u00a0ms"
+ }
+}

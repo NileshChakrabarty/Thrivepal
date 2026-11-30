@@ -1,0 +1,33 @@
+{
+  "running": [
+    {
+      "name": "tp-drop",
+      "duration": 240,
+      "delay": 0,
+      "easing": "linear"
+    },
+    {
+      "name": "tp-pop",
+      "duration": 220,
+      "delay": 80,
+      "easing": "linear"
+    },
+    {
+      "name": "tp-pop",
+      "duration": 220,
+      "delay": 160,
+      "easing": "linear"
+    },
+    {
+      "name": "tp-pop",
+      "duration": 220,
+      "delay": 240,
+      "easing": "linear"
+    }
+  ],
+  "rules": {
+    ".tp-drop": "0.24s cubic-bezier(0.2, 0.8, 0.2, 1) 0s 1 normal both running tp-drop",
+    ".tp-progress::after": "1.1s ease-in-out 0s infinite normal none running tp-progress",
+    ".tp-pulse": "1.2s ease-out 0s infinite normal none running tp-pulse"
+  }
+}

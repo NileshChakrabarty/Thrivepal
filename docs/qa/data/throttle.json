@@ -1,0 +1,9 @@
+{
+  "Slow 3G + 4× CPU": {
+    "first screen usable (ms)": 7815,
+    "See an example → Home (ms)": 431,
+    "See answer → answer (ms)": 2357,
+    "own setup taps → Home (ms)": 990,
+    "JS transferred (KB)": 280
+  }
+}

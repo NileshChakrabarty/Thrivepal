@@ -1,0 +1,23 @@
+{
+  "setup": {
+    "cls": 0.007,
+    "longTasks": [],
+    "lcp": 28,
+    "inp": 0,
+    "ttfb": 2
+  },
+  "home": {
+    "cls": 0.007,
+    "longTasks": [],
+    "lcp": 28,
+    "inp": 48,
+    "ttfb": 2
+  },
+  "answer": {
+    "cls": 0.023,
+    "longTasks": [],
+    "lcp": 28,
+    "inp": 48,
+    "ttfb": 2
+  }
+}

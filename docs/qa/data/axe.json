@@ -1,0 +1,74 @@
+{
+  "01 setup · product": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": [
+        ".bg-tomato — Element has insufficient color contrast of 3.09 (foreground color: #ffffff, background color: #ff5a3c, font size: 8.3pt (11px), font weight: bold). Expected contrast ratio of 4.5:1"
+      ]
+    }
+  ],
+  "02 setup · when": [],
+  "03 setup · bothering you": [],
+  "04 setup · photo": [],
+  "05 camera modal": [],
+  "06 home": [],
+  "07 home · photo step": [],
+  "08 answer · too early": [],
+  "09 home · which side effect": [],
+  "10 home · anything else": [],
+  "11 safety card": [],
+  "12 past answers": [],
+  "13 my photos (empty)": [],
+  "14 refill": [],
+  "15 stop · reasons": [],
+  "16 stop · side effect path": [],
+  "17 settings & privacy": [],
+  "18 delete confirm": [],
+  "19 about": [
+    {
+      "id": "target-size",
+      "impact": "serious",
+      "help": "All touch targets must be 24px large, or leave sufficient space",
+      "nodes": [
+        "li:nth-child(1) > .underline-offset-2[rel=\"noreferrer noopener\"][target=\"_blank\"]:nth-child(2) — Target has insufficient size (217.6px by 18px, should be at least 24px by 24px)"
+      ]
+    }
+  ],
+  "20 for Mosaic": [],
+  "21 404": [],
+  "22 example home (Kabir)": [],
+  "23 example answer · normal (Kabir)": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": [
+        ".min-h-\\[56px\\] — Element has insufficient color contrast of 3.2 (foreground color: #ffffff, background color: #1fa463, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1"
+      ]
+    }
+  ],
+  "24 example answer · doctor (Rohan)": [],
+  "25 my photos (Rohan)": [],
+  "26 doctor summary": [
+    {
+      "id": "aria-prohibited-attr",
+      "impact": "serious",
+      "help": "Elements must only use permitted ARIA attributes",
+      "nodes": [
+        ".border-\\[\\#1c1a26\\] > .text-\\[26px\\].leading-none[aria-label=\"thrivepal\"] — aria-label attribute cannot be used on a span with no valid role attribute."
+      ]
+    }
+  ],
+  "27 example answer · bottle (Dev)": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "nodes": [
+        ".min-h-\\[56px\\] — Element has insufficient color contrast of 3.2 (foreground color: #ffffff, background color: #1fa463, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1"
+      ]
+    }
+  ]
+}

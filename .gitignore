@@ -44,3 +44,9 @@ next-env.d.ts
 .vercel
 /test-results
 /playwright-report
+
+# QA run output (evidence worth keeping is copied to docs/qa)
+/qa-results
+/tests/qa/fixtures/*.wav
+/tests/qa/fixtures/*.y4m
+/tests/qa/fixtures/*.jpg

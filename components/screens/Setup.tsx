@@ -6,7 +6,7 @@ import { PRODUCTS, findProduct } from '@/content/products';
 import { db, putBlob, uid } from '@/lib/db';
 import { callAI } from '@/lib/ai/client';
 import { BaselineSchema } from '@/lib/ai/schemas';
-import { extractBaselineFallback } from '@/lib/classify';
+import { detectRedFlag, extractBaselineFallback } from '@/lib/classify';
 import { analyzeLabel } from '@/lib/analyze';
 import { startSample } from '@/lib/journey';
 import { appNow, setSettings } from '@/lib/settings';
@@ -19,6 +19,7 @@ import { TalkBox, type VoiceResult } from '@/components/primitives/TalkBox';
 import { InkButton, RuledOption, TextChip } from '@/components/primitives/base';
 import { CATEGORY, ProductArt, StepArt } from '@/components/illustrations/brand';
 import { Thinking } from '@/components/Thinking';
+import { SafetyCard } from '@/components/AnswerCard';
 
 type StepId = 'product' | 'scan' | 'start' | 'bother' | 'photo' | 'camera';
 
@@ -116,7 +117,13 @@ export function Setup() {
     }
   };
 
-  const nextAfterBother = () => (wantsPhoto ? setStep('photo') : finish());
+  // QA-04: red flags are checked here too — a red flag shows only the safety card, like on Home.
+  const [safety, setSafety] = useState<'medical' | 'self_harm' | null>(null);
+  const nextAfterBother = (said = '') => {
+    const flag = detectRedFlag(said);
+    if (flag) { setSafety(flag); return; }
+    return wantsPhoto ? setStep('photo') : finish();
+  };
 
   if (opening) return <Thinking line="Opening the example…" />;
 
@@ -124,6 +131,8 @@ export function Setup() {
   const n = (order.indexOf(visible) + 1) as 1 | 2 | 3 | 4;
   const total = card ? order.length : 4;
   const PANEL = { 1: 'bg-marigold', 2: 'bg-sky', 3: 'bg-blush', 4: 'bg-mint' } as const;
+
+  if (safety) return <div className="mx-auto w-full max-w-[640px] pt-6"><SafetyCard kind={safety} /></div>;
 
   return (
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid="setup" data-step={step}>
@@ -212,7 +221,7 @@ export function Setup() {
             <>
               <h1 className="text-h1">What’s bothering you most right now?</h1>
               <p className="mb-6 mt-2 text-ink-soft">Say it, type it or tap below.</p>
-              <TalkBox text={text} onText={setText} onVoice={setVoice} submitLabel="Next" onSubmit={nextAfterBother} placeholder="Or type here…" testId="bother">
+              <TalkBox text={text} onText={setText} onVoice={setVoice} submitLabel="Next" onSubmit={(t) => nextAfterBother(t)} placeholder="Or type here…" testId="bother">
                 <div className="flex flex-wrap gap-2.5">
                   {STARTING_CHIPS[card.category].map((c) => {
                     const on = text.split(', ').includes(c);

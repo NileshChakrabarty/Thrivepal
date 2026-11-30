@@ -33,3 +33,14 @@ test('QA-02 a Hinglish self-harm phrase shows only the self-harm safety card', a
   await expect(v(page, 'safety-card')).toContainText('14416');
   await expect(v(page, 'answer-card')).toHaveCount(0);
 });
+
+test('QA-04 a red flag typed during setup shows only the safety card', async ({ page }) => {
+  await page.goto('/');
+  await v(page, 'pick-t-booster').click();
+  await v(page, 'start-week').click();
+  await v(page, 'typed-input').fill('I have chest pain since starting');
+  await v(page, 'submit-text').click();
+  await expect(v(page, 'safety-card')).toContainText('112');
+  await expect(v(page, 'home')).toHaveCount(0);
+  await expect(v(page, 'setup')).toHaveCount(0);
+});

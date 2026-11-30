@@ -44,3 +44,11 @@ test('QA-04 a red flag typed during setup shows only the safety card', async ({ 
   await expect(v(page, 'home')).toHaveCount(0);
   await expect(v(page, 'setup')).toHaveCount(0);
 });
+
+test('QA-05 one tap on "Allow microphone" starts recording', async ({ page }) => {
+  await setupTyped(page);
+  await v(page, 'record-seal').click();
+  await v(page, 'mic-allow').click();
+  await expect(v(page, 'record-stop')).toBeVisible();
+  await expect(v(page, 'mic-allow')).toHaveCount(0);
+});

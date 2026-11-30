@@ -105,8 +105,9 @@ export function TalkBox({
     onVoice?.({ transcript, audio, waveform: wave });
   }, [onText, onVoice, settings.language]);
 
-  const start = useCallback(async () => {
-    if (!settings.consentMic) { setPhase('consent'); return; }
+  // `consented` is passed by the Allow button: its own render still holds the old settings (QA-05).
+  const start = useCallback(async (consented = false) => {
+    if (!settings.consentMic && !consented) { setPhase('consent'); return; }
     setNote(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -161,7 +162,7 @@ export function TalkBox({
         <div className="rounded-[24px] border-2 border-ink bg-sky p-5 text-on-color" role="dialog" aria-label="Microphone permission">
           <p className="text-[16px] font-medium">Your voice is recorded only while you talk, and stays on this device.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" className="tp-press min-h-12 rounded-full border-2 border-ink bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentMic: true }); setPhase('idle'); setTimeout(start, 0); }} data-testid="mic-allow">
+            <button type="button" className="tp-press min-h-12 rounded-full border-2 border-ink bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentMic: true }); setPhase('idle'); start(true); }} data-testid="mic-allow">
               Allow microphone
             </button>
             <button type="button" className="min-h-12 px-3 font-semibold underline underline-offset-4" onClick={() => { setPhase('idle'); area.current?.focus(); }}>
@@ -194,7 +195,7 @@ export function TalkBox({
           {submitLabel} <span aria-hidden="true">→</span>
         </InkButton>
       ) : (
-        <button type="button" onClick={start} className="tp-press group flex items-center gap-5 self-start rounded-full text-left" data-testid="record-seal" aria-label="Tap to talk">
+        <button type="button" onClick={() => start()} className="tp-press group flex items-center gap-5 self-start rounded-full text-left" data-testid="record-seal" aria-label="Tap to talk">
           <span className="grid size-24 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold text-on-color transition-shadow group-hover:shadow-[var(--shadow-sticker)]">
             <Mic size={34} strokeWidth={2} />
           </span>
@@ -215,7 +216,7 @@ export function TalkBox({
           className="w-full resize-none rounded-[20px] border-2 border-line-strong bg-card px-5 py-3.5 text-[17px] leading-[26px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none"
         />
         {hasText && micSupported && !recording && phase === 'idle' && (
-          <button type="button" onClick={start} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="talk-again">
+          <button type="button" onClick={() => start()} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="talk-again">
             <Mic size={18} strokeWidth={2} /> Say it instead
           </button>
         )}

@@ -42,7 +42,8 @@ function captureNeeded(c: Classified, card: ProductCard, journey: Journey, week:
   }
 }
 
-export function Home() {
+/** `onAnswer` lets a host (the guided story) receive the answer instead of navigating to it. */
+export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {}) {
   const router = useRouter();
   const { journey, card, week } = useActiveJourney();
   const persona = journey?.isSample && journey.personaId ? getPersona(journey.personaId) : undefined;
@@ -144,9 +145,10 @@ export function Home() {
   }, [card, fromChip]);
 
   const openAnswer = useCallback((id: string) => {
+    if (onAnswer) { onAnswer(id); return; }
     if (typeof navigator !== 'undefined' && navigator.onLine === false) { setInlineAnswer(id); return; }
     router.push(`/answer/${id}`);
-  }, [router]);
+  }, [router, onAnswer]);
 
   const submit = async (t: string, m: 'voice' | 'text') => {
     if (!card || !journey) return;

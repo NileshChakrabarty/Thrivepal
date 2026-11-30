@@ -181,7 +181,8 @@ export type InsightEvent =
   | { id: string; kind: 'saved'; week: number; at: string; session?: boolean }
   | { id: string; kind: 'routed'; week: number; at: string; session?: boolean }
   | { id: string; kind: 'batch'; batch: string; productId: string; at: string; session?: boolean }
-  | { id: string; kind: 'gap'; days: number; at: string; session?: boolean };
+  | { id: string; kind: 'gap'; days: number; at: string; session?: boolean }
+  | { id: string; kind: 'story'; step: string; at: string; session?: boolean };
 
 // ---- Product cards (content as data) ----
 

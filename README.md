@@ -70,6 +70,14 @@ flowchart LR
 - **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
 - **Photos are asked for only when they can change the answer** (e.g. no hair-fall photo in weeks 2–8, where more hair fall is normal whatever the count).
 
+## The guided story (`/story`)
+
+"Just looking? See how it works" opens a two-minute story about Kabir: the problem, his first week, the quiet weeks, the week-5 drain, then the **real app** (Home with a spotlight on "See answer", and his answer with numbered callouts), what happens next, the other three examples, why it matters (labelled as what we expect, not results) and a final call to action.
+
+- Told three ways: pictures (flat illustrations and duotone Pexels photos, credits in `public/story/CREDITS.md`), captions always on screen, and an optional narrator (off by default; pre-recorded from `content/story.ts` by `scripts/story-audio.mjs`, device voice for anything not recorded).
+- Next/Back, ←/→, swipe, Esc to leave; the chapter is in the URL (`/story#3`) and resumes after a reload; "Skip to the answer" keeps the two-tap path.
+- No AI or server calls; examples never leave the device. Each chapter view is counted locally for the For Mosaic page ("Story: where people stop").
+
 ## Accounts and data
 
 | Layer | What | Where |

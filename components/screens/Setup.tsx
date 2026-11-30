@@ -8,7 +8,6 @@ import { callAI } from '@/lib/ai/client';
 import { BaselineSchema } from '@/lib/ai/schemas';
 import { detectRedFlag, extractBaselineFallback } from '@/lib/classify';
 import { analyzeLabel } from '@/lib/analyze';
-import { startSample } from '@/lib/journey';
 import { appNow, setSettings } from '@/lib/settings';
 import { addDays, toISODate } from '@/lib/time';
 import { seededWaveform } from '@/lib/wave';
@@ -18,7 +17,6 @@ import { GuidedCamera, type CaptureResult } from '@/components/GuidedCamera';
 import { TalkBox, type VoiceResult } from '@/components/primitives/TalkBox';
 import { InkButton, RuledOption, TextChip } from '@/components/primitives/base';
 import { CATEGORY, ProductArt, StepArt } from '@/components/illustrations/brand';
-import { Thinking } from '@/components/Thinking';
 import { SafetyCard } from '@/components/AnswerCard';
 
 type StepId = 'product' | 'scan' | 'start' | 'bother' | 'photo' | 'camera';
@@ -51,7 +49,6 @@ export function Setup() {
   const [text, setText] = useState('');
   const [voice, setVoice] = useState<VoiceResult | null>(null);
   const [saving, setSaving] = useState(false);
-  const [opening, setOpening] = useState(false);
   useEffect(() => setStartDate(toISODate(addDays(appNow(), -3))), []);
 
   const card: ProductCard | undefined = findProduct(productId);
@@ -125,7 +122,6 @@ export function Setup() {
     return wantsPhoto ? setStep('photo') : finish();
   };
 
-  if (opening) return <Thinking line="Opening the example…" />;
 
   const visible: StepId = step === 'scan' ? 'product' : step === 'camera' ? 'photo' : step;
   const n = (order.indexOf(visible) + 1) as 1 | 2 | 3 | 4;
@@ -178,8 +174,8 @@ export function Setup() {
                 Scan your pack instead
               </button>
               <div className="mt-auto pt-6">
-                <InkButton variant="outline" onClick={async () => { setOpening(true); await startSample('kabir'); }} testId="see-example">
-                  Just looking? See an example
+                <InkButton variant="outline" href="/story" testId="see-example">
+                  Just looking? See how it works
                 </InkButton>
               </div>
               {step === 'scan' && (

@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { signIn, signUp } from '@/lib/auth-client';
-import { startSample } from '@/lib/journey';
 import { StepArt } from '@/components/illustrations/brand';
 import { InkButton } from '@/components/primitives/base';
 
@@ -39,7 +38,6 @@ const nextFrom = (q: URLSearchParams | null) => {
 
 /** "/" when signed out. */
 export function Welcome() {
-  const [opening, setOpening] = useState(false);
   return (
     <Card panel="bg-marigold" art={1} testId="welcome">
       <h1 className="text-h1">Know if your treatment is working.</h1>
@@ -49,9 +47,9 @@ export function Welcome() {
         <InkButton href="/sign-in" variant="outline" testId="welcome-sign-in">I have an account</InkButton>
       </div>
       <div className="mt-auto pt-8">
-        <button type="button" disabled={opening} onClick={async () => { setOpening(true); await startSample('kabir'); }} className="inline-flex min-h-11 items-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="see-example">
-          Just looking? See an example
-        </button>
+        <Link href="/story" className="inline-flex min-h-11 items-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="see-example">
+          Just looking? See how it works
+        </Link>
       </div>
     </Card>
   );

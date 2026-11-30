@@ -1,5 +1,6 @@
 'use client';
 // Mosaic page — PRD §7.9, DESIGN §6.6: simple bar charts in brand colours on white cards.
+import { CHAPTERS as STORY_CHAPTERS } from '@/content/story';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -18,6 +19,8 @@ const QuitReasons = dynamic(() => import('@/components/insights/Charts').then((m
 const REASON_WORDS: Record<QuitReason, string> = {
   too_early: 'too early', money: 'money', not_working: 'not working', switching_brand: 'switching brand', side_effect: 'side effect', need_over: 'need is over', other: 'other',
 };
+
+const STORY_STEPS = STORY_CHAPTERS.map((c) => ({ id: c.id, title: c.title }));
 
 type Of<K extends InsightEvent['kind']> = Extract<InsightEvent, { kind: K }>;
 
@@ -63,6 +66,9 @@ function Report() {
     }, {}),
   ).sort((a, b) => b.last.localeCompare(a.last));
   const [weekAgo] = useState(() => new Date(Date.now() - 7 * 86_400_000).toISOString());
+  const storySteps = (session ?? []).filter((e): e is Of<'story'> => e.kind === 'story' && !e.step.includes(':'));
+  const storyCounts = STORY_STEPS.map((s) => ({ ...s, n: storySteps.filter((e) => e.step === s.id).length }));
+  const storyMax = Math.max(1, ...storyCounts.map((s) => s.n));
 
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2" data-testid="insights">
@@ -109,6 +115,22 @@ function Report() {
             })}
           </tbody>
         </table>
+      </Panel>
+
+      <Panel n="7" title="Story: where people stop" note="How far people get through the guided example, on this device." testId="panel-story">
+        {storySteps.length === 0 ? (
+          <p className="text-[16px] text-ink-soft">No one has opened the story on this device yet.</p>
+        ) : (
+          <ol className="flex flex-col gap-1.5">
+            {storyCounts.map((s, i) => (
+              <li key={s.id} className="flex items-center gap-3 text-[14px]">
+                <span className="w-6 text-right font-bold text-ink-soft">{i + 1}</span>
+                <span className="h-4 rounded-full border-2 border-ink bg-teal" style={{ width: `${Math.max(4, (s.n / storyMax) * 60)}%` }} aria-hidden="true" />
+                <span className="truncate">{s.title} · {s.n}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </Panel>
 
       <Panel n="6" title="Days without treatment" note="Late refills turn into missed weeks." testId="panel-gap">

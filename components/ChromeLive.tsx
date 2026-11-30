@@ -50,7 +50,7 @@ export function TopBar() {
           <UserRound size={22} strokeWidth={2} />
         </Link>
       )}
-      {!loading && journey && card && cat && (
+      {!loading && journey && card && cat && !path.startsWith('/story') && (
         <div className="flex min-w-0 items-center gap-2">
           <Link
             href="/"
@@ -95,7 +95,7 @@ export function ExampleBanner() {
   const router = useRouter();
   const path = usePathname();
   const persona = journey?.isSample && journey.personaId ? getPersona(journey.personaId) : undefined;
-  if (!persona || path.startsWith('/insights')) return null;
+  if (!persona || path.startsWith('/insights') || path.startsWith('/story')) return null;
   const next = PERSONAS[(PERSONAS.findIndex((p) => p.id === persona.id) + 1) % PERSONAS.length];
   return (
     <div className="no-print w-full border-b-2 border-ink bg-marigold text-on-color" data-testid="example-banner">

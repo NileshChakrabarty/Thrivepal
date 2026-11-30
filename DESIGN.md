@@ -22,6 +22,15 @@ Three words: **Warm. Clear. Alive.**
 
 Vibrant ≠ gradients. Use **flat, solid colour blocks** with confident contrast.
 
+## 2a. Story imagery (the guided example at `/story` only)
+
+The bans above stay. The story may also use:
+- **Photos of objects, places and moments without identifiable people** (a drain, a calendar, a street at dawn). Hands are fine if no face shows. Open-licence illustrated people (CC0) are fine.
+- **Sources:** Unsplash, Pexels or CC0 only; downloaded and self-hosted in `public/story/img/`, never hotlinked; every image listed in `public/story/CREDITS.md` and in the story's "Photo credits".
+- **Never:** faces, scalps or hairlines as a condition, before/after pairs, anything implying a medical result, Man Matters or Mosaic products/logos/website imagery, AI-generated people, watermarks.
+- **Treatment:** each photo sits in a solid brand-colour block with the 2px ink outline and 28px radius, as a flat duotone (greyscale multiplied onto the block colour). No gradients, glows or blur. At least half the chapters use flat SVG illustrations instead of photos.
+- **Budget:** ≤ 1400 px wide, ≤ 150 KB each, ≤ 1.5 MB for the story; real `alt` text.
+
 ## 3. Colour
 
 Base:

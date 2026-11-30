@@ -225,6 +225,12 @@ html:not([data-discreet='on']) .discreet-only {
   display: none !important;
 }
 
+/* Story: photos sit in the brand palette — greyscale multiplied onto a solid brand colour (flat duotone, no gradient). */
+.tp-duo { filter: grayscale(1) contrast(1.08) brightness(1.04); mix-blend-mode: multiply; }
+/* Story: the guide ring breathes gently around the element to tap. */
+.tp-spot { animation: tp-spot 1.6s ease-out infinite; }
+@keyframes tp-spot { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.35; } }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

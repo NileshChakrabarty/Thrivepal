@@ -1,6 +1,5 @@
 'use client';
 // The Diptych — DESIGN §6.1. Two sheets like an open notebook: DAY 1 (aged) beside TODAY.
-import { motion, useReducedMotion } from 'motion/react';
 import type { Confidence, PhotoRef } from '@/lib/types';
 import { MonoLabel, SerifQuote, TextChip, ThenNowMark } from './base';
 import { Frame, PlayStrip, photoCaption } from './media';
@@ -24,8 +23,6 @@ export interface DiptychNow {
 }
 
 export function Diptych({ then, now, week }: { then: DiptychThen; now: DiptychNow; week: number }) {
-  const reduce = useReducedMotion();
-  const ease = [0.2, 0.7, 0.2, 1] as const;
   return (
     <div className="relative" data-testid="diptych">
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2">
@@ -51,12 +48,10 @@ export function Diptych({ then, now, week }: { then: DiptychThen; now: DiptychNo
         </section>
 
         {/* TODAY */}
-        <motion.section
+        <section
           aria-label={`Today, week ${week}`}
-          className="relative rounded-b-[14px] border border-rule bg-sheet p-3.5 min-[360px]:rounded-r-[14px] min-[360px]:rounded-bl-none"
-          initial={reduce ? { opacity: 0 } : { opacity: 0, x: 14 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.32, delay: 0.22, ease }}
+          style={{ ['--d' as string]: '220ms' }}
+          className="tp-slide relative rounded-b-[14px] border border-rule bg-sheet p-3.5 min-[360px]:rounded-r-[14px] min-[360px]:rounded-bl-none"
         >
           {/* notebook spine */}
           <span className="absolute inset-x-3 top-0 h-px bg-rule-strong min-[360px]:inset-x-auto min-[360px]:inset-y-3 min-[360px]:left-0 min-[360px]:h-auto min-[360px]:w-px" aria-hidden="true" />
@@ -71,7 +66,7 @@ export function Diptych({ then, now, week }: { then: DiptychThen; now: DiptychNo
             </p>
           )}
           {(now.photo || now.measurementLine) && <p className="label-mono mt-1.5 text-[10px] text-ink-soft">Trends, not a diagnosis.</p>}
-        </motion.section>
+        </section>
       </div>
       {/* then → now connector over the spine */}
       <span className="pointer-events-none absolute left-1/2 top-[13px] hidden -translate-x-1/2 bg-paper px-0.5 text-ink min-[360px]:block" aria-hidden="true">

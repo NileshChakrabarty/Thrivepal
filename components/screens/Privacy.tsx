@@ -5,8 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, deleteEverything } from '@/lib/db';
 import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/settings';
 import { useActiveJourney } from '@/lib/journey';
-import { MonoLabel, TextChip } from '@/components/primitives/base';
-import { Toggle } from './DayZero';
+import { MonoLabel, TextChip, Toggle } from '@/components/primitives/base';
 
 export function Privacy() {
   const s = useSettings();

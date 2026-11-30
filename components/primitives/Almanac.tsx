@@ -2,7 +2,6 @@
 // The Almanac — DESIGN §6.3. A ruler of weeks. Never a progress bar, never percentages.
 import Link from 'next/link';
 import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import type { ProductCard, Verdict } from '@/lib/types';
 import { phaseFor } from '@/lib/verdict';
 
@@ -27,7 +26,6 @@ export function Almanac({
   caption?: string;
   discreet?: boolean;
 }) {
-  const reduce = useReducedMotion();
   const total = Math.max(card.phases[card.phases.length - 1].toWeek, card.courseWeeks, week + 1);
   const pct = (w: number) => (Math.min(w, total) / total) * 100;
   const current = phaseFor(card, week);
@@ -69,9 +67,7 @@ export function Almanac({
       {/* Ruler */}
       <div className="relative h-[34px]">
         <svg className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none" viewBox={`0 0 ${total * 10} 34`} aria-hidden="true">
-          <motion.g style={{ originX: 0 }} initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.32, ease: [0.2, 0.7, 0.2, 1] }}>
-            <line x1="0" y1="1" x2={total * 10} y2="1" stroke="var(--ink)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          </motion.g>
+          <line x1="0" y1="1" x2={total * 10} y2="1" stroke="var(--ink)" strokeWidth="1" vectorEffect="non-scaling-stroke" className="tp-scalex" />
           {Array.from({ length: total + 1 }, (_, w) => (
             <line
               key={w}

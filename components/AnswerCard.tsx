@@ -2,7 +2,6 @@
 // The Answer Card — PRD §7.5 / DESIGN §7. One moment, one answer, one next step.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'motion/react';
 import type { Answer, ProductCard } from '@/lib/types';
 import { RULE_DESCRIPTIONS, type RuleId } from '@/lib/verdict';
 import { verdictText } from '@/lib/copy';
@@ -23,7 +22,6 @@ export interface AnswerCardProps {
 }
 
 export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBatch }: AnswerCardProps) {
-  const reduce = useReducedMotion();
   const settings = useSettings();
   const [tipsOpen, setTipsOpen] = useState(false);
   const [reported, setReported] = useState<{ similar: number } | null>(null);
@@ -50,11 +48,7 @@ export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBa
 
   useEffect(() => () => stopSpeaking(), []);
 
-  const ease = [0.2, 0.7, 0.2, 1] as const;
-  const rise = (i: number) =>
-    reduce
-      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.2 } }
-      : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.32, delay: 0.08 * i, ease } };
+  const rise = (i: number) => ({ className: 'tp-rise', style: { ['--d' as string]: `${80 * i}ms` } });
 
   const action = answer.nextStep.action;
   const primary = (() => {
@@ -84,7 +78,7 @@ export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBa
 
   return (
     <article aria-live="polite" aria-label="Your answer" data-testid="answer-card" data-rule={answer.ruleId} className="flex flex-col gap-5">
-      <motion.header {...rise(0)} className="flex items-center justify-between gap-3 pt-1">
+      <header style={{ ['--d' as string]: '0ms' }} className="tp-rise flex items-center justify-between gap-3 pt-1">
         <VerdictMark verdict={answer.verdict} label={answer.verdictLabel} />
         <button
           type="button"
@@ -95,24 +89,24 @@ export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBa
         >
           {speaking ? '■ stop' : '▶ listen'}
         </button>
-      </motion.header>
+      </header>
 
-      <motion.div {...rise(1)}>
+      <div {...rise(1)}>
         <Diptych then={then} now={now} week={answer.week} />
-      </motion.div>
+      </div>
 
-      <motion.section {...rise(2)} aria-label="Where you are">
+      <section {...rise(2)} aria-label="Where you are">
         <MonoLabel as="h3" className="mb-1">Where you are</MonoLabel>
         <p className="mb-3 text-[15px] leading-[22px] text-ink">{answer.whereYouAre}</p>
         <Almanac card={card} week={answer.week} mini caption=" " discreet={settings.discreet} />
-      </motion.section>
+      </section>
 
-      <motion.section {...rise(3)} aria-label="What it means">
+      <section {...rise(3)} aria-label="What it means">
         <MonoLabel as="h3" className="mb-1.5">What it means</MonoLabel>
         <p className="font-serif text-[21px] leading-[28px] text-ink" data-testid="what-it-means">{answer.whatItMeans}</p>
-      </motion.section>
+      </section>
 
-      <motion.div {...rise(4)} className="flex flex-col gap-3">
+      <div style={{ ['--d' as string]: '320ms' }} className="tp-rise flex flex-col gap-3">
         {primary}
         {tipsOpen && answer.tips && (
           <Sheet className="p-4" data-testid="tips">
@@ -141,9 +135,9 @@ export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBa
         {action !== 'doctor_summary' && answer.verdict === 'talk_to_doctor' && (
           <InkButton variant="quiet" href={`/doctor-summary/${answer.journeyId}`}>Prepare doctor summary</InkButton>
         )}
-      </motion.div>
+      </div>
 
-      <motion.footer {...rise(5)} className="border-t border-rule pt-3">
+      <footer style={{ ['--d' as string]: '400ms' }} className="tp-rise border-t border-rule pt-3">
         <Disclosure summary="Why this answer?" testId="why">
           <p>
             <span className="data-mono text-ink" data-testid="rule-id">{answer.ruleId.split('_')[0]}</span> · {RULE_DESCRIPTIONS[answer.ruleId as RuleId] ?? ''}
@@ -158,7 +152,7 @@ export function AnswerCard({ answer, card, then, now, staticAudioSrc, onReportBa
         <div className="mt-3">
           <Link href="/journey" className="label-mono inline-flex min-h-11 items-center text-ink-soft hover:text-kohl">← back to your journey</Link>
         </div>
-      </motion.footer>
+      </footer>
     </article>
   );
 }

@@ -2,7 +2,6 @@
 // Day Zero — PRD §7.2, DESIGN §6.7 / §7. One sheet per step, five ticks, back allowed, skips where noted.
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useReducedMotion } from 'motion/react';
 import { PRODUCTS, findProduct } from '@/content/products';
 import { db, putBlob, uid } from '@/lib/db';
 import { callAI } from '@/lib/ai/client';
@@ -17,7 +16,7 @@ import type { LabelResult } from '@/lib/ai/schemas';
 import { GuidedCamera, type CaptureResult } from '@/components/GuidedCamera';
 import { InkLine, type VoiceResult } from '@/components/primitives/InkLine';
 import { Almanac } from '@/components/primitives/Almanac';
-import { InkButton, MonoLabel, RuledOption, StepTicks, TextChip, ThenNowMark } from '@/components/primitives/base';
+import { InkButton, MonoLabel, RuledOption, StepTicks, TextChip, ThenNowMark, Toggle } from '@/components/primitives/base';
 import { Frame } from '@/components/primitives/media';
 
 type StepId = 'pack' | 'photos' | 'voice' | 'expect' | 'promise';
@@ -34,7 +33,6 @@ const VIEW_COPY: Record<string, string> = {
 
 export function DayZero() {
   const router = useRouter();
-  const reduce = useReducedMotion();
   const [step, setStep] = useState<StepId>('pack');
   const [productId, setProductId] = useState<string | null>(null);
   const [batch, setBatch] = useState('');
@@ -138,7 +136,7 @@ export function DayZero() {
         <button type="button" onClick={back} className="label-mono min-h-11 px-1 text-ink-soft hover:text-kohl">← back</button>
       </div>
 
-      <motion.div key={step + viewIdx} initial={reduce ? { opacity: 0 } : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.24, ease: [0.2, 0.7, 0.2, 1] }} className="flex flex-1 flex-col">
+      <div key={step + viewIdx} className="tp-slide flex flex-1 flex-col">
         {step === 'pack' && (
           <div className="flex flex-col gap-6">
             {packMode === 'camera' && (
@@ -291,7 +289,7 @@ export function DayZero() {
             </div>
           </div>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -310,22 +308,5 @@ export function LabelCard({ product, batch, expiry }: { product: string; batch: 
         <dt className="text-ink-soft">EXPIRY</dt><dd className="text-ink">{expiry}</dd>
       </dl>
     </div>
-  );
-}
-
-export function Toggle({ checked, onChange, label, testId }: { checked: boolean; onChange: (v: boolean) => void; label: string; testId?: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      data-testid={testId}
-      className="relative inline-flex h-11 w-[52px] shrink-0 items-center"
-    >
-      <span className={`absolute inset-x-0 h-[26px] rounded-full border transition-colors ${checked ? 'border-kohl bg-kohl' : 'border-rule-strong bg-transparent'}`} />
-      <span className={`relative size-5 rounded-full transition-transform duration-200 ${checked ? 'translate-x-[28px] bg-sheet' : 'translate-x-[4px] bg-ink-soft'}`} />
-    </button>
   );
 }

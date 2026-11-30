@@ -1,7 +1,6 @@
 'use client';
 // Base primitives — DESIGN.md §11. Paper, ink, and nothing that shouts.
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'motion/react';
 import type { ComponentProps, ReactNode } from 'react';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -28,13 +27,7 @@ export function Sheet({
   );
 }
 
-export function MonoLabel({ children, className, as: As = 'span', id }: { children: ReactNode; className?: string; as?: 'span' | 'p' | 'h2' | 'h3' | 'dt' | 'div'; id?: string }) {
-  return (
-    <As className={cx('label-mono text-ink-soft', className)} id={id}>
-      {children}
-    </As>
-  );
-}
+export { MonoLabel, MarginNote } from './note';
 
 export function SerifQuote({ children, className, size = 'md' }: { children: ReactNode; className?: string; size?: 'sm' | 'md' | 'lg' }) {
   const s = size === 'lg' ? 'text-[24px] leading-[30px]' : size === 'sm' ? 'text-[16px] leading-[21px]' : 'text-[19px] leading-[24px]';
@@ -140,63 +133,23 @@ export function TextChip({
   );
 }
 
-/** then → now: left outlined (then), right filled in kohl (now), joined by a line. */
-export function ThenNowMark({ size = 28, drawing = false, className, title }: { size?: number; drawing?: boolean; className?: string; title?: string }) {
-  const reduce = useReducedMotion();
-  const w = size * 2;
-  return (
-    <svg width={w} height={size} viewBox="0 0 56 28" className={className} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <circle cx="8" cy="14" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      {drawing && !reduce ? (
-        <motion.line
-          x1="14"
-          y1="14"
-          x2="42"
-          y2="14"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: [0, 1, 1, 0] }}
-          transition={{ duration: 2.6, times: [0, 0.6, 0.85, 1], repeat: Infinity, ease: [0.2, 0.7, 0.2, 1] }}
-        />
-      ) : (
-        <line x1="14" y1="14" x2="42" y2="14" stroke="currentColor" strokeWidth="1.2" />
-      )}
-      <circle cx="48" cy="14" r="5.5" fill="var(--kohl)" stroke="var(--kohl)" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-export function Wordmark({ className }: { className?: string }) {
-  return (
-    <span className={cx('inline-flex items-center gap-2 text-ink', className)}>
-      <ThenNowMark size={11} />
-      <span className="font-serif text-[22px] leading-none tracking-[-0.01em]">thrivepal</span>
-    </span>
-  );
-}
-
-/** Designer's annotation in the desktop margin column. */
-export function MarginNote({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="border-l border-rule pl-4">
-      <MonoLabel as="p" className="mb-2">
-        {label}
-      </MonoLabel>
-      <p className="font-serif text-[18px] italic leading-[25px] text-ink-soft">{children}</p>
-    </div>
-  );
-}
+export { ThenNowMark, Wordmark } from './mark';
 
 /** A thin rule that draws left → right on first view. */
 export function InkRule({ className, delay = 0 }: { className?: string; delay?: number }) {
-  const reduce = useReducedMotion();
   return (
     <svg className={cx('block h-px w-full overflow-visible', className)} preserveAspectRatio="none" viewBox="0 0 100 1" aria-hidden="true">
-      <motion.g style={{ originX: 0 }} initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.32, delay, ease: [0.2, 0.7, 0.2, 1] }}>
-        <line x1="0" y1="0.5" x2="100" y2="0.5" stroke="var(--rule)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      </motion.g>
+      <line x1="0" y1="0.5" x2="100" y2="0.5" stroke="var(--rule)" strokeWidth="1" vectorEffect="non-scaling-stroke" className="tp-scalex" style={{ ['--d' as string]: `${delay * 1000}ms` }} />
     </svg>
+  );
+}
+
+export function Toggle({ checked, onChange, label, testId }: { checked: boolean; onChange: (v: boolean) => void; label: string; testId?: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} data-testid={testId} className="relative inline-flex h-11 w-[52px] shrink-0 items-center">
+      <span className={`absolute inset-x-0 h-[26px] rounded-full border transition-colors ${checked ? 'border-kohl bg-kohl' : 'border-rule-strong bg-transparent'}`} />
+      <span className={`relative size-5 rounded-full transition-transform duration-200 ${checked ? 'translate-x-[28px] bg-sheet' : 'translate-x-[4px] bg-ink-soft'}`} />
+    </button>
   );
 }
 

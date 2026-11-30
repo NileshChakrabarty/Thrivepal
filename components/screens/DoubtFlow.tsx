@@ -2,7 +2,6 @@
 // Doubt flow — PRD §7.4. Tell me → (clarify) → one capture or none → thinking → Answer Card.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useReducedMotion } from 'motion/react';
 import { getPersona } from '@/content/personas';
 import { startSample, useActiveJourney } from '@/lib/journey';
 import { CHIP_TYPES, classify, resolveDoubt, type Classified, type Measurements } from '@/lib/doubt';
@@ -34,7 +33,6 @@ export function DoubtFlow() {
 // ───────────────────────── Sample playback (precomputed, no network AI) ─────────────────────────
 function SamplePlayback({ personaId }: { personaId: string }) {
   const router = useRouter();
-  const reduce = useReducedMotion();
   const persona = getPersona(personaId)!;
   const { voiceReplies } = useSettings();
   const [typed, setTyped] = useState('');
@@ -46,6 +44,7 @@ function SamplePlayback({ personaId }: { personaId: string }) {
     started.current = true;
     const ready = startSample(personaId);
     const text = persona.doubt.text;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, reduce ? Math.min(ms, 120) : ms));
     (async () => {
       if (voiceReplies && persona.doubt.audioSrc) new Audio(persona.doubt.audioSrc).play().catch(() => {});
@@ -67,7 +66,7 @@ function SamplePlayback({ personaId }: { personaId: string }) {
       const answer = await ready;
       router.replace(`/answer/${answer.id}`);
     })();
-  }, [personaId, persona, reduce, router, voiceReplies]);
+  }, [personaId, persona, router, voiceReplies]);
 
   if (line) return <Thinking line={line} />;
   return (

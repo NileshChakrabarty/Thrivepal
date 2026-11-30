@@ -6,6 +6,11 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Override default ignores of eslint-config-next.
+  {
+    // Screens read browser-only state (URL params, localStorage, IndexedDB) after mount so prerendered HTML
+    // never mismatches hydration. That deliberate pattern is a warning, not an error.
+    rules: { 'react-hooks/set-state-in-effect': 'warn' },
+  },
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",

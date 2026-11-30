@@ -24,7 +24,7 @@ type Of<K extends InsightEvent['kind']> = Extract<InsightEvent, { kind: K }>;
 export function Insights() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  if (!mounted) return <div className="flex-1" />;
+  if (!mounted) return <div className="min-h-[60vh]" />;
   return <Report />;
 }
 
@@ -62,17 +62,13 @@ function Report() {
       return acc;
     }, {}),
   ).sort((a, b) => b.last.localeCompare(a.last));
-  const weekAgo = useMemo(() => new Date(Date.now() - 7 * 86_400_000).toISOString(), []);
+  const [weekAgo] = useState(() => new Date(Date.now() - 7 * 86_400_000).toISOString());
 
   return (
-    <article className="flex flex-col gap-10 pt-4" data-testid="insights">
-      <header>
-        <MonoLabel as="p" className="mb-2">For Mosaic · anonymised demo data</MonoLabel>
-        <h1 className="text-h1">What customers are telling us.</h1>
-        <p className="mt-2 text-[15px] leading-[22px] text-ink-soft">
-          {events.length} events · {SEED_EVENTS.length} synthetic (seeded, deterministic){sessionCount ? ` · ${sessionCount} from this session` : ''}. No names, no transcripts — only event types and weeks.
-        </p>
-      </header>
+    <div className="flex flex-col gap-10" data-testid="insights">
+      <p className="-mt-6 text-[15px] leading-[22px] text-ink-soft" data-testid="insights-count">
+        {events.length} events · {SEED_EVENTS.length} synthetic (seeded, deterministic){sessionCount ? ` · ${sessionCount} from this session` : ''}. No names, no transcripts — only event types and weeks.
+      </p>
 
       <Panel n="1" title="Where doubt happens" note={`${clusterShare}% of doubt clusters in weeks ${bestStart}–${bestStart + 3}.`} testId="panel-doubt">
         <DoubtByWeek data={byWeek} />
@@ -123,7 +119,7 @@ function Report() {
         </svg>
         <div className="label-mono flex justify-between text-[10px] text-ink-soft"><span>0 days</span><span>24</span></div>
       </Panel>
-    </article>
+    </div>
   );
 }
 

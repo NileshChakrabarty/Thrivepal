@@ -7,7 +7,7 @@ import { appNow, setSettings, useSettings } from '@/lib/settings';
 import { daysOfSupplyLeft, shouldRefillEarly } from '@/lib/supply';
 import { formatDate } from '@/lib/time';
 import { nextCheckWeek } from '@/lib/verdict';
-import { CHIP_TYPES } from '@/lib/doubt';
+import { CHIP_TYPES } from '@/lib/chips';
 import { findProduct } from '@/content/products';
 import { Almanac } from '@/components/primitives/Almanac';
 import { VerdictMark } from '@/components/primitives/VerdictMark';

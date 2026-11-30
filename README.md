@@ -3,7 +3,7 @@
 **Is it working? Ask your day one.**
 A quiet companion for Man Matters treatments (hair, beard, energy, dandruff). Concept built for the Mosaic Fellowship — not an official Man Matters product, not medical advice.
 
-> **Live:** _see “Deployment” below_
+> **Live:** https://thrivepal.vercel.app
 
 ## Reviewer quick start (≈ 30 seconds)
 
@@ -126,4 +126,4 @@ npm run screens     # light + dark screenshots of every screen → docs/screens 
 
 ## Deployment
 
-Vercel (Next.js 16, Node runtime). Keys are set as Vercel environment variables and read only in route handlers; a search of the build output finds no key material.
+Live at **https://thrivepal.vercel.app** — Vercel (Next.js 16, Node runtime), connected to this GitHub repo so every push to `main` redeploys. Keys are set as Vercel environment variables and read only in route handlers; a search of the build output finds no key material.

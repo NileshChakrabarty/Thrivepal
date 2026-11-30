@@ -25,3 +25,11 @@ test('QA-01 the camera stream stays live after it starts, and after a flip', asy
   await page.waitForFunction(() => (document.querySelector('[data-testid="guided-camera"] video') as HTMLVideoElement).currentTime > 0.5);
   expect(await trackState(page)).toBe('live');
 });
+
+test('QA-02 a Hinglish self-harm phrase shows only the self-harm safety card', async ({ page }) => {
+  await setupTyped(page);
+  await v(page, 'typed-input').fill('mujhe jeene ka mann nahi karta');
+  await v(page, 'submit-text').click();
+  await expect(v(page, 'safety-card')).toContainText('14416');
+  await expect(v(page, 'answer-card')).toHaveCount(0);
+});

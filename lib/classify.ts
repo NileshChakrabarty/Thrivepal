@@ -8,6 +8,11 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 const SELF_HARM = [
   /\bkill (my ?self|me)\b/, /\bsuicid/, /\bend (my|it all|my life)\b/, /\bwant to die\b/, /\bdon'?t want to (live|be alive)\b/,
   /\bno reason to live\b/, /\bhurt(ing)? myself\b/, /khud ko (khatam|maar)/, /marna chaht/, /jeena nahi/, /जीना नहीं/, /मरना चाह/, /आत्महत्या/,
+  // QA-02: more ways people say it — English, romanised Hinglish and Devanagari
+  /\bdon'?t feel like living\b/, /\b(not|isn'?t) worth living\b/, /\bbetter off dead\b/, /\btake my (own )?life\b/, /\bno point (in )?living\b/, /\bwish i (was|were) dead\b/,
+  /j(ee?|i)ne ka (mann?|dil) nahi/, /j(ee?|i)ne ki (ichh?a|wajah|vajah) nahi/, /j(ee?|i)na nahi chaht/, /mar ja(na|un|aun|unga|oon) (chaht|hai)/, /mar jaa?n?a? chaht/, /maut chaht/,
+  /zindagi (se tang|khatam kar|nahi chahiye|bekaar)/, /khudkush/, /sab khatam kar (dun|doon|du|lun)/, /apni jaan (le|lena)/,
+  /जीने का मन नहीं/, /जीने की इच्छा नहीं/, /मर जाना चाह/, /ख़ुदकुशी|खुदकुशी/, /ज़िंदगी से तंग|जिंदगी से तंग/, /अपनी जान ले/,
 ];
 const MEDICAL = [
   /chest pain/, /pain in (my )?chest/, /seen?e (me|mein|mai) dard/, /chhati (me|mein) dard/, /सीने में दर्द/, /छाती में दर्द/,

@@ -1,0 +1,73 @@
+{
+  "id": "arjun",
+  "name": "Arjun",
+  "age": 22,
+  "label": "ENERGY · WEEK 8",
+  "productId": "t-booster",
+  "week": 8,
+  "portrait": { "variant": "b" },
+  "journey": {
+    "packDays": 30,
+    "batch": "SA1907",
+    "expiry": "2027-11",
+    "refillWeeks": [4],
+    "baseline": {
+      "transcript": "I'm wiped out by 4pm, no gym for a month. My sleep is all over the place. I want my evenings back.",
+      "audioSrc": "/audio/arjun-day1.m4a",
+      "markers": [
+        { "label": "Wiped out by afternoon", "dimension": "energy_afternoon" },
+        { "label": "Skipping the gym", "dimension": "gym" },
+        { "label": "Poor sleep", "dimension": "sleep" }
+      ],
+      "healthSnapshot": { "avgSteps": 4200, "sleepHours": 5.8, "workoutsPer2Weeks": 0 }
+    }
+  },
+  "health": { "avgSteps": 5460, "sleepHours": 6.6, "workoutsPer2Weeks": 4, "workoutsSinceWeek2": 11 },
+  "photos": [],
+  "shedCounts": [],
+  "history": [
+    {
+      "id": "w3",
+      "week": 3,
+      "text": "I don't feel anything yet.",
+      "doubtType": "no_change",
+      "inputs": {},
+      "copy": {
+        "whereYouAre": "Week 3 is in the “starting” stretch (weeks 0–4).",
+        "whatItMeans": "Feeling little at week 3 is expected. The fair time to compare with your day one is week 8.",
+        "nextStepLabel": "Keep going — compare at week 8",
+        "nowQuote": "I don't feel anything yet."
+      }
+    },
+    {
+      "id": "w5",
+      "week": 5,
+      "text": "Someone on Instagram said these are basically steroids.",
+      "doubtType": "rumour",
+      "inputs": { "rumourKey": "steroid" },
+      "copy": {
+        "whereYouAre": "Week 5 is in the “settling” stretch (weeks 4–8).",
+        "whatItMeans": "These capsules are herbal — shilajit and ashwagandha. They are not testosterone or steroids, and their effects are gentler and vary from person to person.",
+        "nextStepLabel": "Stay on your plan — ask a doctor first",
+        "nowQuote": "Someone on Instagram said these are basically steroids."
+      }
+    }
+  ],
+  "doubt": {
+    "id": "now",
+    "week": 8,
+    "text": "Is this even worth ₹1,000? I don't know if it's doing anything.",
+    "audioSrc": "/audio/arjun-doubt.m4a",
+    "doubtType": "worth_it",
+    "inputs": { "worth": { "improved": true, "moneyMentioned": true } },
+    "copy": {
+      "whereYouAre": "Week 8 is the fair time to judge these capsules (weeks 8–12).",
+      "whatItMeans": "Day one: wiped out by 4pm, no gym for a month. Now: about 30% more steps and 11 workouts. Some of that is you, not just the capsules. Whether it's worth ₹1,000 is your call — a smaller pack is fine.",
+      "nextStepLabel": "Refill check — see a smaller pack",
+      "nowQuote": "Is this even worth ₹1,000? I don't know if it's doing anything.",
+      "finding": "You've walked more and trained more than on day one.",
+      "measurementLine": "Steps ≈ 5,460/day (4,200 on day 1, +30%) · 11 workouts since week 2 · demo health data",
+      "confidence": "medium"
+    }
+  }
+}

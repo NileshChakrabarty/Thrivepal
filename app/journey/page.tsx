@@ -1,3 +1,8 @@
+import type { Metadata } from 'next';
+import { JourneyHome } from '@/components/screens/JourneyHome';
+
+export const metadata: Metadata = { title: 'Your journey' };
+
 export default function Page() {
-  return <h1 className="text-h1 pt-6">journey</h1>;
+  return <JourneyHome />;
 }

@@ -132,7 +132,7 @@ export function Frame({
           </button>
         )}
       </div>
-      {caption && <figcaption className="label-mono mt-1.5 text-[10px] text-ink-soft">{caption}</figcaption>}
+      {caption && <figcaption className="label-mono mt-1.5 whitespace-nowrap text-[10px] text-ink-soft">{caption}</figcaption>}
     </figure>
   );
 }

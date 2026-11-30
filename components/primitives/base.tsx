@@ -104,7 +104,7 @@ export function TextChip({
 }) {
   const cls = cx(
     'inline-flex items-center gap-1.5 rounded-full border transition-colors duration-200',
-    size === 'sm' ? 'px-2.5 py-[3px] font-mono text-[11px] leading-[14px] tracking-[0.02em]' : 'min-h-11 px-4 text-[15px]',
+    size === 'sm' ? 'rounded-[7px] px-2 py-[3px] text-left font-mono text-[11px] leading-[14px] tracking-[0.01em]' : 'min-h-11 px-4 text-[15px]',
     selected ? 'border-kohl bg-kohl text-sheet' : 'border-rule-strong text-ink',
     onClick && !selected && 'hover:border-kohl hover:text-kohl',
     className,
@@ -193,18 +193,9 @@ export function InkRule({ className, delay = 0 }: { className?: string; delay?: 
   const reduce = useReducedMotion();
   return (
     <svg className={cx('block h-px w-full overflow-visible', className)} preserveAspectRatio="none" viewBox="0 0 100 1" aria-hidden="true">
-      <motion.line
-        x1="0"
-        y1="0.5"
-        x2="100"
-        y2="0.5"
-        stroke="var(--rule)"
-        strokeWidth="1"
-        vectorEffect="non-scaling-stroke"
-        initial={reduce ? false : { pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.32, delay, ease: [0.2, 0.7, 0.2, 1] }}
-      />
+      <motion.g style={{ originX: 0 }} initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.32, delay, ease: [0.2, 0.7, 0.2, 1] }}>
+        <line x1="0" y1="0.5" x2="100" y2="0.5" stroke="var(--rule)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      </motion.g>
     </svg>
   );
 }

@@ -1,0 +1,99 @@
+'use client';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { buildPersona, sampleJourneyId } from '@/content/personas';
+import { findProduct } from '@/content/products';
+import { SEED_EVENTS } from '@/content/insights-seed';
+import { db, uid } from './db';
+import { appNow, getSettings, setSettings, useSettings } from './settings';
+import { weekOf } from './time';
+import type { Answer, DoubtType, InsightEvent, Journey, PhotoRef, QualityReport } from './types';
+
+export function useActiveJourney() {
+  const { activeJourneyId, timeOffsetDays } = useSettings();
+  const journey = useLiveQuery(async () => (activeJourneyId ? (await db().journeys.get(activeJourneyId)) ?? null : null), [activeJourneyId]);
+  const card = journey ? findProduct(journey.productId) : undefined;
+  // timeOffsetDays participates so "advance time" re-renders
+  const week = journey ? weekOf(journey.startDate, appNow()) : 0;
+  return { journey, card, week, loading: journey === undefined, timeOffsetDays };
+}
+
+export function useAnswers(journeyId?: string) {
+  return useLiveQuery(
+    async () => (journeyId ? (await db().answers.where('journeyId').equals(journeyId).sortBy('createdAt')) : []),
+    [journeyId],
+  );
+}
+
+export function usePhotos(journeyId?: string) {
+  return useLiveQuery(async () => (journeyId ? await db().photos.where('journeyId').equals(journeyId).toArray() : []), [journeyId]);
+}
+
+/** Load a persona into IndexedDB and make it the active journey. Pure local work — no network. */
+export async function startSample(personaId: string): Promise<Answer> {
+  const bundle = buildPersona(personaId, appNow());
+  const d = db();
+  const jid = sampleJourneyId(personaId);
+  await d.transaction('rw', [d.journeys, d.photos, d.shedCounts, d.answers, d.insightEvents], async () => {
+    await d.photos.where('journeyId').equals(jid).delete();
+    await d.shedCounts.where('journeyId').equals(jid).delete();
+    await d.answers.where('journeyId').equals(jid).delete();
+    await d.journeys.put(bundle.journey);
+    await d.photos.bulkPut(bundle.photos);
+    await d.shedCounts.bulkPut(bundle.shedCounts);
+    await d.answers.bulkPut(bundle.answers);
+    const evId = `session-sample-${personaId}`;
+    await d.insightEvents.put({
+      id: evId,
+      kind: 'doubt',
+      week: bundle.preparedAnswer.week,
+      doubtType: bundle.preparedDoubt.doubtType as DoubtType,
+      at: new Date().toISOString(),
+      session: true,
+    } as InsightEvent);
+  });
+  setSettings({ activeJourneyId: jid });
+  return bundle.preparedAnswer;
+}
+
+export async function exitSample() {
+  const own = (await db().journeys.toArray()).find((j) => !j.isSample);
+  setSettings({ activeJourneyId: own?.id ?? null });
+  return own;
+}
+
+export async function recordInsight(ev: Omit<InsightEvent, 'id' | 'at' | 'session'> & Record<string, unknown>) {
+  await db().insightEvents.put({ ...(ev as object), id: uid('ev_'), at: new Date().toISOString(), session: true } as InsightEvent);
+}
+
+/** Report a batch (simulated). Returns how many similar reports exist this week (seed + session). */
+export async function reportBatch(j: Journey, extra?: Partial<QualityReport>): Promise<{ similar: number }> {
+  const batch = j.batch ?? extra?.batch;
+  const report: QualityReport = {
+    id: uid('qr_'),
+    journeyId: j.id,
+    productId: j.productId,
+    batch,
+    expiry: j.expiry,
+    colour: extra?.colour ?? 'unknown',
+    smellChanged: extra?.smellChanged,
+    textureChanged: extra?.textureChanged,
+    createdAt: new Date().toISOString(),
+  };
+  await db().qualityReports.put(report);
+  if (batch) await recordInsight({ kind: 'batch', batch, productId: j.productId });
+  const weekAgo = Date.now() - 7 * 86_400_000;
+  const similar = SEED_EVENTS.filter((e) => e.kind === 'batch' && e.batch === batch && Date.parse(e.at) > weekAgo).length;
+  return { similar };
+}
+
+export function photoById(photos: PhotoRef[] | undefined, id?: string) {
+  return id ? photos?.find((p) => p.id === id) : undefined;
+}
+
+export function currentWeek(j: Journey) {
+  return weekOf(j.startDate, appNow());
+}
+
+export function isSampleActive() {
+  return getSettings().activeJourneyId?.startsWith('sample-') ?? false;
+}

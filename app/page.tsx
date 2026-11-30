@@ -64,15 +64,15 @@ export default function Landing() {
           <ol className="mt-3 grid grid-cols-3 gap-2">
             <li>
               <span className="block font-serif text-[19px] leading-6">day one</span>
-              <span className="text-small text-ink-soft">Pack, photos, your own words.</span>
+              <span className="text-small block text-ink-soft">Pack, photos, your own words.</span>
             </li>
             <li className="text-center">
               <span className="block font-serif text-[19px] italic leading-6 text-ink-soft">silence</span>
-              <span className="text-small text-ink-soft">No streaks. No daily tasks.</span>
+              <span className="text-small block text-ink-soft">No streaks. No daily tasks.</span>
             </li>
             <li className="text-right">
               <span className="block font-serif text-[19px] leading-6">ask when it matters</span>
-              <span className="text-small text-ink-soft">One honest card.</span>
+              <span className="text-small block text-ink-soft">One honest card.</span>
             </li>
           </ol>
         </div>

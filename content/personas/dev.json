@@ -1,0 +1,63 @@
+{
+  "id": "dev",
+  "name": "Dev",
+  "age": 23,
+  "label": "HAIR · WEEK 3",
+  "productId": "minoxidil-5",
+  "week": 3,
+  "portrait": { "variant": "d" },
+  "journey": {
+    "packDays": 30,
+    "doseFrequency": "once",
+    "standardDose": "twice",
+    "batch": "GX2611",
+    "expiry": "2027-08",
+    "refillWeeks": [],
+    "baseline": {
+      "transcript": "My hairline is going back at the front. I've just started and I'm a bit nervous about side effects.",
+      "audioSrc": "/audio/dev-day1.m4a",
+      "markers": [
+        { "label": "Receding hairline", "dimension": "hairline" },
+        { "label": "Nervous about side effects", "dimension": "confidence_social" }
+      ]
+    }
+  },
+  "photos": [
+    { "id": "dev-p0", "view": "hairline", "week": 0, "illustration": { "kind": "stipple", "view": "hairline", "density": 0.6, "seed": 31 } },
+    { "id": "dev-bottle", "view": "bottle", "week": 3, "illustration": { "kind": "bottle", "view": "bottle", "density": 0, "seed": 1, "tint": "light_yellow" } }
+  ],
+  "shedCounts": [],
+  "history": [
+    {
+      "id": "w1",
+      "week": 1,
+      "text": "My scalp itches a little after applying.",
+      "doubtType": "side_effect",
+      "inputs": { "sideEffect": { "effectKey": "itch", "doctorTriggers": [] } },
+      "copy": {
+        "whereYouAre": "Week 1 is in the “starting” stretch (weeks 0–2).",
+        "whatItMeans": "A little itch is a known, usually mild effect of minoxidil. Applying it to a dry scalp often helps.",
+        "nextStepLabel": "See what helps with itch",
+        "nowQuote": "My scalp itches a little after applying."
+      }
+    }
+  ],
+  "doubt": {
+    "id": "now",
+    "week": 3,
+    "text": "My bottle has turned yellow. Is it safe?",
+    "audioSrc": "/audio/dev-doubt.m4a",
+    "doubtType": "product_issue",
+    "inputs": { "product": { "expired": false, "colour": "light_yellow", "smellChanged": false, "textureChanged": false } },
+    "copy": {
+      "whereYouAre": "Week 3 is early in the usual shedding window (weeks 2–8).",
+      "whatItMeans": "Minoxidil solutions can vary in tint between batches. Your expiry is fine and the smell and texture haven't changed, so it's okay to keep using it. 2 similar reports came in this week, so we're checking batch GX2611 anyway.",
+      "nextStepLabel": "Report this batch",
+      "nowQuote": "My bottle has turned yellow. Is it safe?",
+      "photoId": "dev-bottle",
+      "finding": "Light yellow tint · smell and texture unchanged",
+      "measurementLine": "Batch GX2611 · expiry Aug 2027 · colour: light yellow · confidence: low",
+      "confidence": "low"
+    }
+  }
+}

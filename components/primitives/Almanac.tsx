@@ -38,7 +38,7 @@ export function Almanac({
   return (
     <div className="select-none" data-testid="almanac">
       {/* Phase labels above the ruler, serif italic, separated by thin vertical rules */}
-      <div className={`relative ${mini ? 'h-6' : 'h-[46px]'}`}>
+      <div className={`relative ${mini ? 'mb-2 h-6' : 'h-[46px]'}`}>
         {card.phases.map((ph, i) => {
           const isCurrent = ph === current;
           if (mini && !isCurrent) return null;
@@ -69,18 +69,9 @@ export function Almanac({
       {/* Ruler */}
       <div className="relative h-[34px]">
         <svg className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none" viewBox={`0 0 ${total * 10} 34`} aria-hidden="true">
-          <motion.line
-            x1="0"
-            y1="1"
-            x2={total * 10}
-            y2="1"
-            stroke="var(--ink)"
-            strokeWidth="1"
-            vectorEffect="non-scaling-stroke"
-            initial={reduce ? false : { pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.32, ease: [0.2, 0.7, 0.2, 1] }}
-          />
+          <motion.g style={{ originX: 0 }} initial={reduce ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.32, ease: [0.2, 0.7, 0.2, 1] }}>
+            <line x1="0" y1="1" x2={total * 10} y2="1" stroke="var(--ink)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          </motion.g>
           {Array.from({ length: total + 1 }, (_, w) => (
             <line
               key={w}
@@ -122,7 +113,7 @@ export function Almanac({
       </div>
 
       <div className="mt-0.5 flex items-baseline gap-3" aria-live="polite">
-        <span className="label-mono text-ink">Week {week}</span>
+        <span className="label-mono shrink-0 whitespace-nowrap text-ink">Week {week}</span>
         <span className="font-serif text-[17px] leading-[22px] text-ink">
           {shown ? (
             <>

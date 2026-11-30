@@ -1,3 +1,8 @@
+import type { Metadata } from 'next';
+import { DayZero } from '@/components/screens/DayZero';
+
+export const metadata: Metadata = { title: 'Day one' };
+
 export default function Page() {
-  return <h1 className="text-h1 pt-6">start</h1>;
+  return <DayZero />;
 }

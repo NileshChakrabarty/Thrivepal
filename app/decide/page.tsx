@@ -1,3 +1,8 @@
+import type { Metadata } from 'next';
+import { Decide } from '@/components/screens/Decide';
+
+export const metadata: Metadata = { title: 'Decide' };
+
 export default function Page() {
-  return <h1 className="text-h1 pt-6">decide</h1>;
+  return <Decide />;
 }

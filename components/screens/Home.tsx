@@ -20,7 +20,7 @@ import { GuidedCamera, type CaptureResult } from '@/components/GuidedCamera';
 import { Thinking } from '@/components/Thinking';
 import { SafetyCard } from '@/components/AnswerCard';
 import { AnswerScreen } from './AnswerScreen';
-import { HomeTop } from '@/components/HomeTop';
+import { HomeTop, Today } from '@/components/HomeTop';
 
 type Stage = 'input' | 'effect' | 'triggers' | 'rumour' | 'worth' | 'capture' | 'questions' | 'thinking' | 'safety';
 
@@ -333,11 +333,12 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
     return (
       <div className="flex flex-col" data-testid="home">
         {dueCheckIn && (
-          <p className="mb-5 rounded-[20px] border-2 border-ink bg-marigold px-5 py-3 text-[17px] font-semibold text-on-color" data-testid="check-in">
+          <p className="mb-6 rounded-[14px] bg-[#ffefcc] px-4 py-3 text-[16px] font-semibold text-on-color" data-testid="check-in">
             It’s week {week}, time for the check-in I promised at week {dueCheckIn.week}. Has anything changed?
           </p>
         )}
-        <h1 className="text-hero mb-7">How’s it going?</h1>
+        <p className="eyebrow mb-2">{onAnswer ? 'Ask' : 'Whenever you’re unsure'}</p>
+        <h2 className="text-display mb-6">How’s it going?</h2>
         <TalkBox
           text={text}
           onText={setText}
@@ -369,16 +370,17 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
 
   const shell = (
     <TreatmentShell journey={journey} card={card} week={week}>
-      <Sheet sticker className="p-6 md:p-10" key={stage}>
+      <Sheet sticker className="p-6 md:p-9" key={stage}>
         <div className="tp-fade">{view()}</div>
       </Sheet>
     </TreatmentShell>
   );
-  if (journey.isSample || onAnswer) return shell;
+  if (onAnswer) return shell;
   return (
-    <div className="flex flex-1 flex-col gap-2">
+    <div className="flex flex-1 flex-col">
       <HomeTop journey={journey} card={card} week={week} />
       {shell}
+      <Today journey={journey} card={card} week={week} />
     </div>
   );
 }
@@ -430,7 +432,7 @@ function CaptureStep({ need, journey, card, onDone }: { need: CaptureNeed; journ
 function Step({ title, sub, children, testId = 'ask-step' }: { title: string; sub?: string; children: React.ReactNode; testId?: string }) {
   return (
     <div className="flex flex-col" data-testid={testId}>
-      <h1 className="text-h1">{title}</h1>
+      <h2 className="text-h1">{title}</h2>
       {sub && <p className="mt-2 text-ink-soft">{sub}</p>}
       <div className="mt-6 flex flex-col">{children}</div>
     </div>

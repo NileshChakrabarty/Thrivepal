@@ -77,14 +77,14 @@ export function DoctorSummary({ id }: { id: string }) {
         <p className="mt-2 text-ink-soft">The doctor reads these notes before your call.</p>
         <div className="mt-6">
           {booked ? (
-            <p className="rounded-[24px] border-2 border-ink bg-doctor-soft p-5 text-[18px] font-bold text-on-color" role="status" data-testid="consult-booked">Call requested. A Man Matters doctor will call you.<span className="mt-1 block text-[13px] font-medium">Demo — no call was booked.</span></p>
+            <p className="rounded-[18px] border border-ink/10 bg-doctor-soft p-5 text-[18px] font-bold text-on-color" role="status" data-testid="consult-booked">Call requested. A Man Matters doctor will call you.<span className="mt-1 block text-[13px] font-medium">Demo — no call was booked.</span></p>
           ) : (
             <div className="max-w-[420px]"><InkButton tone="doctor" onClick={() => setBooked(true)} testId="book-consult">Book a free doctor call</InkButton></div>
           )}
         </div>
       </div>
 
-      <article className="print-plain overflow-hidden rounded-[28px] border-2 border-line bg-white text-[15px] leading-[22px] text-[#1c1a26]">
+      <article className="print-plain overflow-hidden rounded-[20px] border border-line bg-white text-[15px] leading-[22px] text-[#1c1a26]">
         <div className="h-3 bg-doctor print:bg-[#2f5bff]" aria-hidden="true" />
         <div className="p-5 md:p-8">
         <header className="flex items-start justify-between border-b-2 border-[#1c1a26] pb-3">

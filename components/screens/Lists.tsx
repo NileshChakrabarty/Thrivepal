@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useAnswers, useActiveJourney, usePhotos } from '@/lib/journey';
 import { answerHeadline } from '@/lib/copy';
 import { formatDate } from '@/lib/time';
-import { InkButton } from '@/components/primitives/base';
+import { ArrowLink, PageHeader } from '@/components/primitives/base';
 import { Frame, WipeCompare, photoCaption } from '@/components/primitives/media';
 import type { Verdict } from '@/lib/types';
 
@@ -16,19 +16,19 @@ export function PastAnswers() {
   if (!answers) return <div className="flex-1" />;
   const list = [...answers].reverse().filter((a) => !a.safety);
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col pt-4 md:pt-8" data-testid="past-answers">
-      <h1 className="text-h1">Past answers</h1>
+    <div className="flex w-full flex-1 flex-col" data-testid="past-answers">
+      <PageHeader eyebrow="Everything I’ve told you" title="Past answers" sub="Newest first. Each one keeps what you asked and what I compared it with." action={<ArrowLink href="/">Ask something new</ArrowLink>} />
       {list.length === 0 ? (
-        <p className="mt-2 text-ink-soft">Nothing yet. Ask on the home screen.</p>
+        <p className="text-ink-soft">Nothing yet. Ask on the home screen.</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="flex max-w-[860px] flex-col gap-3">
           {list.map((a, i) => (
             <li key={a.id} className="tp-pop" style={{ ['--d' as string]: `${i * 60}ms` }}>
-              <Link href={`/answer/${a.id}`} className="tp-press flex items-start gap-4 rounded-[24px] border-2 border-line bg-card p-5 transition-shadow hover:border-ink hover:shadow-[var(--shadow-sticker)]" data-testid="past-answer">
-                <span className={`mt-1.5 size-4 shrink-0 rounded-full border-2 border-ink ${DOT[a.verdict]}`} aria-hidden="true" />
+              <Link href={`/answer/${a.id}`} className="tp-press flex items-start gap-4 rounded-[18px] border border-line bg-card p-5 transition-shadow hover:border-ink hover:shadow-[var(--shadow-sticker)]" data-testid="past-answer">
+                <span className={`mt-1.5 size-4 shrink-0 rounded-full border border-ink/10 ${DOT[a.verdict]}`} aria-hidden="true" />
                 <span className="min-w-0">
                   <span className="block text-[13px] font-semibold text-ink-soft">Week {a.week} · {formatDate(a.createdAt)}</span>
-                  <span className="mt-0.5 block font-display text-[21px] font-bold leading-[26px]">{answerHeadline(a)}</span>
+                  <span className="mt-0.5 block font-display text-[20px] font-bold leading-[26px]">{answerHeadline(a)}</span>
                   {a.now.quote && <span className="mt-1 block text-[15px] text-ink-soft">You asked: “{a.now.quote}”</span>}
                 </span>
               </Link>
@@ -36,7 +36,6 @@ export function PastAnswers() {
           ))}
         </ul>
       )}
-      <div className="mt-auto pt-10"><InkButton href="/">Ask something new</InkButton></div>
     </div>
   );
 }
@@ -49,24 +48,23 @@ export function MyPhotos() {
   const first = sorted.filter((p) => p.week === 0);
   const pair = first.map((t) => ({ then: t, now: sorted.filter((p) => p.view === t.view && p.week > 0).pop() })).find((x) => x.now);
   return (
-    <div className="mx-auto flex w-full max-w-[900px] flex-1 flex-col pt-4 md:pt-8" data-testid="my-photos">
-      <h1 className="text-h1">My photos</h1>
+    <div className="flex w-full flex-1 flex-col" data-testid="my-photos">
+      <PageHeader eyebrow="Same spot, same angle" title="My photos" sub={pair ? 'Drag across the photo to compare your first day with now.' : 'Photos stay in your account. I only ask for one when it can change the answer.'} action={<ArrowLink href="/">Back to home</ArrowLink>} />
       {sorted.length === 0 ? (
-        <p className="mt-2 text-ink-soft">No photos yet. You’ll be asked for one when it helps.</p>
+        <p className="text-ink-soft">No photos yet. You’ll be asked for one when it helps.</p>
       ) : (
         <>
           {pair && (
-            <section className="mt-6 max-w-[520px]" aria-label="Before and now">
-              <p className="mb-3 text-ink-soft">Drag to compare before and now.</p>
+            <section className="max-w-[520px]" aria-label="Before and now">
               <WipeCompare then={pair.then} now={pair.now!} />
             </section>
           )}
-          <div className="mt-8 grid grid-cols-3 gap-4 md:grid-cols-5">
+          <h2 className="eyebrow mt-8">All photos</h2>
+          <div className="mt-3 grid grid-cols-3 gap-4 md:grid-cols-5">
             {sorted.map((p) => <Frame key={p.id} photo={p} caption={photoCaption(p)} size="lg" />)}
           </div>
         </>
       )}
-      <div className="mt-auto max-w-[400px] pt-10"><InkButton href="/">Back to home</InkButton></div>
     </div>
   );
 }

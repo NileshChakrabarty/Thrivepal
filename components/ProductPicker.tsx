@@ -36,7 +36,7 @@ export function ProductPicker({ onPick, owned = [] }: { onPick: (s: Sku) => void
   return (
     <div className="flex flex-col gap-5" data-testid="product-tiles">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <label className="flex min-h-12 flex-1 items-center gap-2.5 rounded-full border-2 border-line-strong bg-card px-4 focus-within:border-ink">
+        <label className="flex min-h-12 flex-1 items-center gap-2.5 rounded-full border border-line-strong bg-card px-4 focus-within:border-ink">
           <Search size={18} strokeWidth={2.25} aria-hidden="true" className="shrink-0 text-ink-soft" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Man Matters products" aria-label="Search products" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" data-testid="product-search" />
         </label>
@@ -62,10 +62,10 @@ export function ProductPicker({ onPick, owned = [] }: { onPick: (s: Sku) => void
                 const mine = owned.includes(s.id);
                 return (
                   <li key={s.id}>
-                    <button type="button" onClick={() => onPick(s)} disabled={mine} data-testid={testId(s)} data-sku={s.id} className="tp-press group flex h-full w-full flex-col overflow-hidden rounded-[20px] border-2 border-ink bg-card text-left transition-transform enabled:hover:-translate-y-0.5 enabled:hover:shadow-[var(--shadow-sticker)] disabled:opacity-60">
+                    <button type="button" onClick={() => onPick(s)} disabled={mine} data-testid={testId(s)} data-sku={s.id} className="tp-press group flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-ink/10 bg-card text-left transition-transform enabled:hover:-translate-y-0.5 enabled:hover:shadow-[var(--shadow-sticker)] disabled:opacity-60">
                       <span className="relative block aspect-[4/3] w-full border-b-2 border-ink bg-[#eef3fb]">
                         <Image src={s.img} alt="" fill sizes="(min-width: 768px) 240px, 45vw" className="object-cover" />
-                        {mine && <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full border-2 border-ink bg-mint px-2 py-0.5 text-[12px] font-bold text-on-color"><Check size={13} strokeWidth={3} aria-hidden="true" /> Added</span>}
+                        {mine && <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full border border-ink/10 bg-mint px-2 py-0.5 text-[12px] font-bold text-on-color"><Check size={13} strokeWidth={3} aria-hidden="true" /> Added</span>}
                       </span>
                       <span className="flex flex-1 flex-col justify-between gap-1.5 p-3">
                         <span className="line-clamp-2 text-[14px] font-bold leading-[18px] text-ink md:text-[15px] md:leading-5">{s.name}</span>

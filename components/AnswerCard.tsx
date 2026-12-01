@@ -35,14 +35,14 @@ const LOOK: Record<Verdict, { soft: string; strong: string; tone: Tone; Icon: ty
 export function AnswerBanner({ answer, onListen, speaking }: { answer: Answer; onListen?: () => void; speaking?: boolean }) {
   const l = LOOK[answer.verdict];
   return (
-    <div className={`tp-drop sticker flex items-start gap-4 rounded-[28px] p-5 text-on-color md:p-8 ${l.soft}`} data-testid="verdict-mark" data-verdict={answer.verdict}>
-      <span className={`grid size-12 shrink-0 place-items-center rounded-full border-2 border-ink md:size-14 ${l.strong} ${l.iconText}`} aria-hidden="true">
+    <div className={`tp-drop sticker flex items-start gap-4 rounded-[20px] p-5 text-on-color md:p-8 ${l.soft}`} data-testid="verdict-mark" data-verdict={answer.verdict}>
+      <span className={`grid size-12 shrink-0 place-items-center rounded-full border border-ink/10 md:size-14 ${l.strong} ${l.iconText}`} aria-hidden="true">
         <l.Icon size={26} strokeWidth={2.5} />
       </span>
       <div className="min-w-0 flex-1">
         <h1 className="font-display text-[28px] font-extrabold leading-[33px] tracking-[-0.01em] md:text-[40px] md:leading-[46px]" data-testid="headline">{answerHeadline(answer)}</h1>
         {onListen && (
-          <button type="button" onClick={onListen} className="tp-press mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-card px-4 text-[15px] font-bold text-ink" data-testid="listen" aria-label={speaking ? 'Stop reading aloud' : 'Listen to this answer'}>
+          <button type="button" onClick={onListen} className="tp-press mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/10 bg-card px-4 text-[15px] font-bold text-ink" data-testid="listen" aria-label={speaking ? 'Stop reading aloud' : 'Listen to this answer'}>
             {speaking ? <Pause size={18} strokeWidth={2} /> : <Volume2 size={18} strokeWidth={2} />} {speaking ? 'Stop' : 'Listen'}
           </button>
         )}
@@ -89,9 +89,9 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
         <AnswerBanner answer={answer} onListen={hideListen ? undefined : listen} speaking={speaking} />
         <Diptych then={then} now={now} week={answer.week} />
         <Why text={why} />
-        <section style={{ ['--d' as string]: '320ms' }} className="tp-pop flex flex-col gap-4 rounded-[28px] border-2 border-ink bg-card p-5 md:p-7" aria-label="What happens next" data-testid="plan">
+        <section style={{ ['--d' as string]: '320ms' }} className="tp-pop flex flex-col gap-4 rounded-[20px] border border-ink/10 bg-card p-5 md:p-7" aria-label="What happens next" data-testid="plan">
           <div className="flex items-start gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold text-on-color" aria-hidden="true"><CalendarCheck size={24} strokeWidth={2.25} /></span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-full border border-ink/10 bg-marigold text-on-color" aria-hidden="true"><CalendarCheck size={24} strokeWidth={2.25} /></span>
             <div className="min-w-0">
               <MonoLabel as="h2" className="mb-1">What happens next</MonoLabel>
               <p className="font-display text-[22px] font-extrabold leading-7 md:text-[26px] md:leading-8" data-testid="plan-line">Keep going. I’ll check in with you at week {check}.</p>
@@ -161,7 +161,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
 
 function Why({ text }: { text: string }) {
   return (
-    <section style={{ ['--d' as string]: '240ms' }} className="tp-pop rounded-[28px] border-2 border-line bg-card p-5 md:p-7" aria-label="Why">
+    <section style={{ ['--d' as string]: '240ms' }} className="tp-pop rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:p-7" aria-label="Why">
       <MonoLabel as="h2" className="mb-1.5">Why</MonoLabel>
       <p className="text-[19px] font-medium leading-[29px] text-ink md:text-[21px] md:leading-[31px]" data-testid="what-it-means">{text}</p>
     </section>
@@ -178,17 +178,17 @@ function AskAgain({ onHome }: { onHome?: () => void }) {
 /** Safety card — DESIGN §6.6: plain, red-accented, big call buttons, nothing else. */
 export function SafetyCard({ kind }: { kind: 'medical' | 'self_harm' }) {
   return (
-    <article className="rounded-[28px] border-2 border-alert bg-alert-soft p-6 text-on-color md:p-8" data-testid="safety-card" role="alert">
+    <article className="rounded-[20px] border-2 border-alert bg-alert-soft p-6 text-on-color md:p-8" data-testid="safety-card" role="alert">
       <h1 className="mb-3 font-display text-[30px] font-extrabold leading-9">{kind === 'self_harm' ? 'You don’t have to carry this alone.' : 'Please get medical help now.'}</h1>
       <p className="mb-6 text-[18px] leading-[27px]">
         {kind === 'self_harm' ? 'Talk to someone now. Tele-MANAS is free and open all day.' : 'Stop using the product. In an emergency, call 112.'}
       </p>
       <div className="flex flex-col gap-3">
-        <a href={kind === 'self_harm' ? 'tel:14416' : 'tel:112'} className="tp-press flex min-h-16 items-center justify-center rounded-full border-2 border-ink bg-alert text-[22px] font-bold text-white">
+        <a href={kind === 'self_harm' ? 'tel:14416' : 'tel:112'} className="tp-press flex min-h-16 items-center justify-center rounded-full border border-ink/10 bg-alert text-[22px] font-bold text-white">
           {kind === 'self_harm' ? 'Call Tele-MANAS · 14416' : 'Call 112'}
         </a>
         {kind === 'self_harm' && (
-          <a href="tel:112" className="tp-press flex min-h-14 items-center justify-center rounded-full border-2 border-ink bg-card text-[18px] font-bold text-ink">
+          <a href="tel:112" className="tp-press flex min-h-14 items-center justify-center rounded-full border border-ink/10 bg-card text-[18px] font-bold text-ink">
             In danger right now? Call 112
           </a>
         )}

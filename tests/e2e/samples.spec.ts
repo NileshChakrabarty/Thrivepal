@@ -90,9 +90,13 @@ test('desktop is a full-width website: setup card, no phone frame, no margin not
   await expect(page.getByText('Step 1 of 4')).toBeVisible();
   await expect(page.getByText('Sample journeys')).toHaveCount(0);
   await expect(page.locator('aside')).toHaveCount(0);
-  // Home is two columns on desktop: "Where you are" beside "How's it going?"
+  // Home is a website page: the navigation is always in view (sidebar), and "How's it going?" leads with
+  // "Where you are" beside it.
   await exampleHome(page);
-  const [left, right] = await Promise.all([v(page, 'where-you-are').boundingBox(), v(page, 'home').boundingBox()]);
+  await expect(v(page, 'sidenav')).toBeVisible();
+  await expect(v(page, 'menu-progress')).toBeVisible();
+  await expect(page.getByTestId('menu-button')).toBeHidden();
+  const [left, right] = await Promise.all([v(page, 'home').boundingBox(), v(page, 'where-you-are').boundingBox()]);
   expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);
   await page.close();
 });

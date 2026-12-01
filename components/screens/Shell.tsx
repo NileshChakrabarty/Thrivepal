@@ -1,6 +1,6 @@
 'use client';
-// Home layout — DESIGN §6.3: "Where you are" (40%) beside the main card (60%). On mobile, "Where you are"
-// becomes a compact strip on top and the main card fills the screen. The answer replaces the right column.
+// The two-column body of Home and the answer: the thing he acts on (ask, or the answer) leads; "Where you are"
+// sits beside it on laptops and under it on phones. The page header above already says the week.
 import type { ReactNode } from 'react';
 import type { Journey, ProductCard } from '@/lib/types';
 import { phaseLine, pickQuote } from '@/lib/copy';
@@ -20,17 +20,17 @@ export function ProgressStrip({ card, week }: { card: ProductCard; week: number 
   return (
     <div data-testid="progress-strip">
       <div className="relative">
-        <div className="flex h-4 overflow-hidden rounded-full border-2 border-ink" aria-hidden="true">
+        <div className="flex h-3 gap-1" aria-hidden="true">
           {card.phases.map((p, i) => (
             <span
               key={p.fromWeek}
-              className={`${SEGMENT[i % SEGMENT.length]} ${p === current ? '' : 'opacity-35'} border-r-2 border-ink last:border-r-0`}
+              className={`${SEGMENT[i % SEGMENT.length]} ${p === current ? '' : 'opacity-30'} rounded-full`}
               style={{ width: `${((Math.min(p.toWeek, end) - p.fromWeek) / end) * 100}%` }}
             />
           ))}
         </div>
         <span
-          className="absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-[#1c1a26] shadow-[0_0_0_2px_#1c1a26]"
+          className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-[#1c1a26] shadow-[0_1px_4px_rgb(0_0_0/0.3)]"
           style={{ left: `clamp(10px, ${pos * 100}%, calc(100% - 10px))` }}
           aria-hidden="true"
         />
@@ -49,19 +49,19 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
   const quote = pickQuote(journey.baseline.transcript, 20);
   return (
     <aside aria-label="Where you are" className="flex flex-col gap-4" data-testid="where-you-are">
-      <section className={`rounded-[28px] border-2 border-ink p-5 text-on-color md:p-7 ${cat.softCls}`}>
+      <section className={`rounded-[20px] p-5 text-on-color md:p-6 ${cat.softCls}`}>
         <MonoLabel as="h2" className="!text-on-color/75">Where you are</MonoLabel>
-        <p className="mt-1 text-[17px] font-bold">
+        <p className="mt-1 text-[16px] font-bold">
           <span className="discreet-hide">{treatmentShort(journey, card)}</span>
           <span className="discreet-only">Your treatment</span>
         </p>
-        <p className="font-display text-[44px] font-extrabold leading-[48px] tracking-[-0.02em] md:text-[64px] md:leading-[66px]">Week {week}</p>
+        <p className="font-display text-[44px] font-extrabold leading-[48px] tracking-[-0.02em] md:text-[56px] md:leading-[60px]">Week {week}<span className="text-[0.45em] font-bold tracking-normal text-on-color/60"> of {card.courseWeeks}</span></p>
         <div className="mt-4">
           <ProgressStrip card={card} week={week} />
         </div>
         <p className="mt-4 text-[16px] font-medium leading-6" data-testid="phase-line">{phaseLine(card, week)}</p>
       </section>
-      {showBefore && <section className="hidden rounded-[28px] border-2 border-line bg-card p-5 md:block md:p-6" aria-label="When you started">
+      {showBefore && <section className="hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:block md:p-6" aria-label="When you started">
         <MonoLabel as="h2">Before</MonoLabel>
         <p className="mb-2 font-display text-[19px] font-bold">When you started</p>
         {quote ? <SerifQuote size="sm">{quote}</SerifQuote> : <p className="text-ink-soft">You didn’t say anything when you started.</p>}
@@ -77,9 +77,9 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
 
 export function TreatmentShell({ journey, card, week, children, showBefore }: { journey: Journey; card: ProductCard; week: number; children: ReactNode; showBefore?: boolean }) {
   return (
-    <div className="grid flex-1 grid-cols-1 items-start gap-6 pt-2 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8 md:pt-6">
-      <WhereYouAre journey={journey} card={card} week={week} showBefore={showBefore} />
+    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-6 lg:grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div className="min-w-0">{children}</div>
+      <WhereYouAre journey={journey} card={card} week={week} showBefore={showBefore} />
     </div>
   );
 }

@@ -1,0 +1,203 @@
+'use client';
+// "/" for a visitor: a website, not a login wall. In five seconds he should know what it is (a straight answer
+// about his treatment), see one (the card on the right), and have exactly one thing to do (create an account) —
+// with a way to just look around. Everything below the fold answers "why should I trust this?".
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { ArrowRight, EyeOff, Languages, Mic, Package, Trash2 } from 'lucide-react';
+import { PERSONAS } from '@/content/personas';
+import { startSample } from '@/lib/journey';
+import { InkButton, cx } from '@/components/primitives/base';
+
+const CheckIcon = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg>;
+
+const QUIT = [
+  { n: '11 pm', title: 'You judge from memory.', body: 'At the mirror, late at night, with nothing to compare against.' },
+  { n: 'Week 2–8', title: 'Normal looks like failure.', body: 'Minoxidil often increases hair fall early on. It feels like it isn’t working.' },
+  { n: '“Just switch”', title: 'A friend’s advice resets the clock.', body: 'Another brand, the same drug — and the hard weeks start again.' },
+];
+
+const STEPS = [
+  { icon: <Package size={20} strokeWidth={2.25} />, title: 'Pick your product', body: 'Choose it from the Man Matters catalogue and say when you started. One photo, if it’s hair or beard.' },
+  { icon: <Mic size={20} strokeWidth={2.25} />, title: 'Say what’s worrying you', body: 'Speak it, type it, or tap a common worry. Hinglish is fine. At most one follow-up question.' },
+  { icon: <CheckIcon />, title: 'Get one straight answer', body: 'Your first day beside today, why in two sentences, and the one thing to do next.' },
+];
+
+const ANSWERS = [
+  { cls: 'bg-normal-soft', dot: 'bg-normal', title: 'You’re on track.', body: 'What you’re seeing is normal for your week. Keep going — I’ll check in when it’s worth looking again.' },
+  { cls: 'bg-early-soft', dot: 'bg-early', title: 'Too early to tell.', body: 'Nothing can be judged yet. I’ll say which week can, and why.' },
+  { cls: 'bg-doctor-soft', dot: 'bg-doctor', title: 'Talk to a doctor.', body: 'Given a fair try and it isn’t working, or something needs a look. The call is free, and I’ll write the notes.' },
+];
+
+export function Welcome() {
+  const router = useRouter();
+  const [opening, setOpening] = useState<string | null>(null);
+  const open = async (id: string) => {
+    setOpening(id);
+    await startSample(id);
+    router.push('/');
+  };
+  return (
+    <div className="flex flex-col" data-testid="welcome">
+      {/* Hero */}
+      <section className="grid items-center gap-10 pb-16 pt-6 md:pt-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14 lg:pb-24">
+        <div className="tp-rise">
+          <p className="eyebrow">For anyone on a Man Matters treatment · Free</p>
+          <h1 className="text-hero mt-3 text-balance">Know if your treatment is working.</h1>
+          <p className="mt-4 max-w-[560px] text-[18px] leading-7 text-ink-soft md:text-[19px] md:leading-8">
+            Ask any time. Get a straight answer for your week — compared with your own first day, not your memory.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <InkButton href="/sign-up" testId="welcome-sign-up" className="whitespace-nowrap sm:w-auto">Create a free account</InkButton>
+            <InkButton href="/sign-in" variant="outline" testId="welcome-sign-in" className="whitespace-nowrap sm:w-auto">I have an account</InkButton>
+          </div>
+          <Link href="/story" className="group mt-5 inline-flex min-h-11 items-center gap-2 text-[16px] font-bold text-ink" data-testid="see-example">
+            <span className="underline decoration-marigold decoration-2 underline-offset-[6px]">Just looking? See how it works</span>
+            <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+        <AnswerPreview />
+      </section>
+
+      {/* Why people quit */}
+      <section className="border-t border-line py-14 md:py-20" aria-labelledby="quit-h">
+        <p className="eyebrow">The problem</p>
+        <h2 id="quit-h" className="text-display mt-2 max-w-[720px] text-balance">These treatments take 3–6 months. Most people quit in the first three.</h2>
+        <ul className="mt-8 grid gap-4 md:grid-cols-3">
+          {QUIT.map((q) => (
+            <li key={q.title} className="rounded-[20px] border border-line bg-card p-6 shadow-[var(--shadow-card)]">
+              <p className="font-display text-[28px] font-extrabold leading-8 text-tomato">{q.n}</p>
+              <h3 className="mt-3 font-display text-[19px] font-bold leading-6">{q.title}</h3>
+              <p className="mt-1 text-[15px] leading-6 text-ink-soft">{q.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* How it works */}
+      <section className="border-t border-line py-14 md:py-20" aria-labelledby="how-h">
+        <p className="eyebrow">How it works</p>
+        <h2 id="how-h" className="text-display mt-2 max-w-[720px] text-balance">Three steps. No forms after the first.</h2>
+        <ol className="mt-8 grid gap-4 md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="relative rounded-[20px] bg-wash p-6">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-full bg-ink font-display text-[17px] font-extrabold text-cream" aria-hidden="true">{i + 1}</span>
+                <span className="text-ink-soft" aria-hidden="true">{s.icon}</span>
+              </div>
+              <h3 className="mt-4 font-display text-[20px] font-bold leading-6">{s.title}</h3>
+              <p className="mt-1 text-[15px] leading-6 text-ink-soft">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* The three answers */}
+      <section className="border-t border-line py-14 md:py-20" aria-labelledby="ans-h">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14">
+          <div>
+            <p className="eyebrow">The answer</p>
+            <h2 id="ans-h" className="text-display mt-2 text-balance">Only three things it will ever tell you.</h2>
+            <p className="mt-3 text-[16px] leading-7 text-ink-soft">Fixed rules for each product decide which one — not a mood, and not a sales target. It never counts hairs or guesses a “stage” from a photo.</p>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {ANSWERS.map((a) => (
+              <li key={a.title} className={cx('flex gap-4 rounded-[20px] p-5 text-on-color md:p-6', a.cls)}>
+                <span className={cx('mt-1.5 size-4 shrink-0 rounded-full', a.dot)} aria-hidden="true" />
+                <span>
+                  <span className="block font-display text-[21px] font-bold leading-7">{a.title}</span>
+                  <span className="mt-1 block text-[15px] leading-6 text-on-color/80">{a.body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Examples */}
+      <section className="border-t border-line py-14 md:py-20" aria-labelledby="ex-h">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow">Try it without an account</p>
+            <h2 id="ex-h" className="text-display mt-2">Open an example.</h2>
+          </div>
+          <Link href="/story" className="group inline-flex min-h-11 items-center gap-2 text-[16px] font-bold">
+            <span className="underline decoration-marigold decoration-2 underline-offset-[6px]">Or follow a guided story</span>
+            <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PERSONAS.map((p) => (
+            <li key={p.id}>
+              <button type="button" onClick={() => open(p.id)} disabled={!!opening} className="tp-press group flex h-full w-full flex-col rounded-[20px] border border-line bg-card p-5 text-left shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)] disabled:opacity-60" data-testid={`welcome-example-${p.id}`}>
+                <span className="eyebrow">{p.name}, {p.age} · {p.banner}</span>
+                <span className="mt-3 flex-1 font-display text-[18px] font-bold leading-6">“{p.doubt.text}”</span>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold">
+                  {opening === p.id ? 'Opening…' : 'See his answer'} <ArrowRight size={16} strokeWidth={2.5} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-[13px] text-ink-soft">Examples aren’t real people. Nothing you do in them is saved to an account.</p>
+      </section>
+
+      {/* Privacy */}
+      <section className="mb-6 rounded-[24px] bg-ink px-6 py-10 text-cream md:px-12 md:py-14" aria-labelledby="priv-h">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center">
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-cream/70">Private by default</p>
+            <h2 id="priv-h" className="mt-2 font-display text-[30px] font-extrabold leading-9 md:text-[38px] md:leading-[44px]">Nobody needs to know you’re on it.</h2>
+            <div className="mt-6 max-w-[360px]">
+              <Link href="/sign-up" className="tp-press flex min-h-[52px] items-center justify-center rounded-full bg-marigold px-7 text-[17px] font-bold text-on-color">Create a free account</Link>
+            </div>
+          </div>
+          <ul className="grid gap-5 sm:grid-cols-3">
+            {[
+              { icon: <EyeOff size={20} strokeWidth={2.25} />, t: 'Discreet mode', b: 'One tap hides product names and covers photos.' },
+              { icon: <Trash2 size={20} strokeWidth={2.25} />, t: 'Delete anything', b: 'Photos, voice notes, answers — or everything at once.' },
+              { icon: <Languages size={20} strokeWidth={2.25} />, t: 'Your language', b: 'Answers in English, Hinglish or Hindi.' },
+            ].map((x) => (
+              <li key={x.t}>
+                <span className="grid size-10 place-items-center rounded-[12px] bg-cream/10 text-marigold" aria-hidden="true">{x.icon}</span>
+                <p className="mt-3 font-bold">{x.t}</p>
+                <p className="mt-1 text-[14px] leading-5 text-cream/75">{x.b}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** What an answer looks like — drawn from Kabir's example, so it's honest about the product. */
+function AnswerPreview() {
+  return (
+    <figure className="tp-pop relative mx-auto w-full max-w-[480px] lg:mx-0" style={{ ['--d' as string]: '120ms' }} aria-label="An example answer">
+      <div className="absolute -right-3 -top-3 hidden h-full w-full rounded-[28px] bg-marigold/40 md:block" aria-hidden="true" />
+      <div className="relative rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-sticker)] md:p-7">
+        <div className="flex items-center justify-between">
+          <span className="eyebrow">Week 5 · Minoxidil 5%</span>
+          <span className="rounded-full bg-wash px-2.5 py-0.5 text-[12px] font-bold">Example</span>
+        </div>
+        <p className="mt-4 rounded-[14px] bg-wash px-4 py-3 text-[15px] leading-6">
+          <span className="font-bold">You asked: </span>“Bhai, hair fall has increased. Should I switch?”
+        </p>
+        <div className="mt-5 flex items-start gap-3">
+          <span className="mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-normal text-on-color" aria-hidden="true">✓</span>
+          <div>
+            <p className="font-display text-[24px] font-extrabold leading-7">This is normal for week 5.</p>
+            <p className="mt-1 text-[15px] leading-6 text-ink-soft">More hair fall in weeks 2–8 is common with minoxidil, and it usually passes. Your temple looks the same as on your first day.</p>
+          </div>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 text-[13px]">
+          <div className="rounded-[14px] border border-line p-3"><p className="font-bold">Your first day</p><p className="text-ink-soft">“My temples are going back.”</p></div>
+          <div className="rounded-[14px] border border-line p-3"><p className="font-bold">Today</p><p className="text-ink-soft">Left temple: about the same. Fairly sure.</p></div>
+        </div>
+        <p className="mt-5 rounded-[14px] bg-normal-soft px-4 py-3 text-[15px] font-semibold text-on-color">Keep going. I’ll check in with you at week 10.</p>
+      </div>
+    </figure>
+  );
+}

@@ -189,14 +189,14 @@ export function GuidedCamera({
   if (typeof document === 'undefined') return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c1a26]/60 p-0 md:items-center md:p-8" role="dialog" aria-modal="true" aria-label={title} data-testid="guided-camera" data-kind={kind}>
-      <div className="tp-pop flex max-h-dvh w-full max-w-[920px] flex-col overflow-auto rounded-t-[28px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:flex-row md:rounded-[28px]">
+      <div className="tp-pop flex max-h-dvh w-full max-w-[920px] flex-col overflow-auto rounded-t-[28px] border border-ink/10 bg-card shadow-[var(--shadow-sticker)] md:flex-row md:rounded-[20px]">
         <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#1c1a26] md:w-[58%]">
           {state === 'consent' ? (
             <div className="absolute inset-0 grid place-items-center bg-sky p-6 text-on-color">
               <div className="max-w-[320px] text-center">
                 <p className="font-display text-[22px] font-extrabold leading-7">Allow your camera?</p>
                 <p className="mt-2 text-[15px]">It’s used only here. Photos are saved privately to your account.</p>
-                <button type="button" className="tp-press mt-4 min-h-12 rounded-full border-2 border-ink bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentCamera: true }); setState('starting'); }} data-testid="camera-allow">
+                <button type="button" className="tp-press mt-4 min-h-12 rounded-full border border-ink/10 bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentCamera: true }); setState('starting'); }} data-testid="camera-allow">
                   Allow camera
                 </button>
               </div>
@@ -213,7 +213,7 @@ export function GuidedCamera({
                 <img src={ghost.url} alt="" aria-hidden="true" className={cx('pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35', facing === 'user' && '-scale-x-100')} data-testid="ghost-overlay" />
               )}
               <GuideFrame shape={shape} ready={ready} />
-              <button type="button" onClick={() => { setFacing((f) => (f === 'user' ? 'environment' : 'user')); setState('starting'); }} className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border-2 border-ink bg-card text-ink" aria-label="Flip camera">
+              <button type="button" onClick={() => { setFacing((f) => (f === 'user' ? 'environment' : 'user')); setState('starting'); }} className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border border-ink/10 bg-card text-ink" aria-label="Flip camera">
                 <RefreshCw size={20} strokeWidth={2} />
               </button>
             </>
@@ -237,7 +237,7 @@ export function GuidedCamera({
             disabled={!ready}
             aria-label={ready ? 'Take photo' : 'Take photo — waiting for good light, a steady hand and the right angle'}
             data-testid="shutter"
-            className="tp-press relative flex min-h-[60px] w-full items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-marigold text-[18px] font-bold text-on-color disabled:bg-line disabled:text-ink-soft"
+            className="tp-press relative flex min-h-[60px] w-full items-center justify-center overflow-hidden rounded-full border border-ink/10 bg-marigold text-[18px] font-bold text-on-color disabled:bg-line disabled:text-ink-soft"
           >
             <span className="absolute inset-y-0 left-0 bg-normal/40" style={{ width: `${progress * 100}%` }} aria-hidden="true" />
             <span className="relative">Take photo</span>
@@ -263,7 +263,7 @@ export function GuidedCamera({
 function Indicator({ label, ok }: { label: string; ok: boolean }) {
   return (
     <li className="flex items-center gap-2.5 text-[16px] font-semibold">
-      <span className={cx('grid size-6 place-items-center rounded-full border-2 border-ink text-[13px] transition-colors duration-200', ok ? 'bg-normal text-white' : 'bg-card text-transparent')} aria-hidden="true">✓</span>
+      <span className={cx('grid size-6 place-items-center rounded-full border border-ink/10 text-[13px] transition-colors duration-200', ok ? 'bg-normal text-white' : 'bg-card text-transparent')} aria-hidden="true">✓</span>
       {label}
       <span className="sr-only">{ok ? 'ok' : 'not yet'}</span>
     </li>

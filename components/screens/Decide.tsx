@@ -11,7 +11,7 @@ import { appNow, useSettings } from '@/lib/settings';
 import { daysOfSupplyLeft } from '@/lib/supply';
 import { toISODate } from '@/lib/time';
 import type { Journey, ProductCard, QuitReason } from '@/lib/types';
-import { InkButton, RuledOption, Sheet, TextChip, cx } from '@/components/primitives/base';
+import { InkButton, PageHeader, RuledOption, Sheet, TextChip, cx } from '@/components/primitives/base';
 import { TalkBox } from '@/components/primitives/TalkBox';
 import { StepArt } from '@/components/illustrations/brand';
 
@@ -78,12 +78,12 @@ function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
   return (
     <Screen title={`Reorder ${treatmentShort(journey, card)}?`} line={!journey.lastRefillDate && daysLeft <= 0 ? `Week ${week}. No order logged yet — if you got a pack recently, tap “I just got a new pack”.` : `Week ${week}. About ${Math.max(0, daysLeft)} days left${daysLeft <= s.courierDelayDays + 3 ? ' — order soon, delivery can take a while.' : '.'}`} testId="refill-flow" top={<Switcher />}>
       {sku && (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="mb-4 flex items-center gap-4 rounded-[20px] border-2 border-line bg-card p-3 hover:border-ink" data-testid="refill-product">
-          <span className="relative size-[72px] shrink-0 overflow-hidden rounded-[14px] border-2 border-ink bg-[#eef3fb]"><Image src={sku.img} alt="" fill sizes="72px" className="object-cover" /></span>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="mb-4 flex items-center gap-4 rounded-[20px] border border-line bg-card p-3 hover:border-ink" data-testid="refill-product">
+          <span className="relative size-[72px] shrink-0 overflow-hidden rounded-[14px] border border-ink/10 bg-[#eef3fb]"><Image src={sku.img} alt="" fill sizes="72px" className="object-cover" /></span>
           <span className="min-w-0"><span className="line-clamp-2 font-bold leading-5">{sku.name}</span><span className="text-[14px] font-semibold text-ink-soft">₹{sku.price.toLocaleString('en-IN')} on manmatters.com</span></span>
         </a>
       )}
-      <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="tp-press flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-ink bg-marigold px-6 text-[18px] font-bold text-on-color" data-testid="refill-yes">
+      <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="tp-press flex min-h-14 items-center justify-center gap-2 rounded-full border border-ink/10 bg-marigold px-6 text-[18px] font-bold text-on-color" data-testid="refill-yes">
         Reorder on Man Matters <ExternalLink size={18} strokeWidth={2.25} aria-hidden="true" />
       </a>
       {card.smallerPack && <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="min-h-11 self-center pt-2 font-semibold text-ink underline underline-offset-[6px]" data-testid="refill-small">Choose a smaller pack there</a>}
@@ -191,7 +191,7 @@ function Stop({ ctx }: { ctx: Ctx }) {
       <Screen title="Money is a real reason." line={c.essentials} testId={id}>
         {c.smallerPack && <Sheet className="mb-6 bg-mint p-4 text-on-color"><p className="text-[15px] font-semibold">{c.smallerPack.replace(' (simulated)', '')}</p></Sheet>}
         {paused ? (
-          <p className="rounded-[24px] border-2 border-ink bg-mint p-4 font-semibold text-on-color" role="status" data-testid="paused">Paused. Come back any time.<span className="mt-1 block text-[13px] font-medium">Demo — nothing changed.</span></p>
+          <p className="rounded-[18px] border border-ink/10 bg-mint p-4 font-semibold text-on-color" role="status" data-testid="paused">Paused. Come back any time.<span className="mt-1 block text-[13px] font-medium">Demo — nothing changed.</span></p>
         ) : (
           <InkButton onClick={() => setPaused(true)} testId="pause">Pause for now</InkButton>
         )}
@@ -227,14 +227,15 @@ function Stop({ ctx }: { ctx: Ctx }) {
 }
 
 function Screen({ title, line, children, testId, top }: { title: string; line?: string; children: React.ReactNode; testId: string; top?: React.ReactNode }) {
+  const stop = useSearchParams().get('mode') === 'stop';
   return (
-    <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid={testId}>
-      <Sheet sticker className="tp-pop w-full max-w-[640px] p-6 md:p-10">
-        {top}
-        <h1 className="text-h1">{title}</h1>
-        {line && <p className="mt-2 text-ink-soft">{line}</p>}
-        <div className="mt-8 flex flex-col gap-2">{children}</div>
+    <div className="flex w-full flex-1 flex-col" data-testid={testId}>
+      <PageHeader eyebrow={stop ? 'Before you stop' : 'Refill'} title={title} sub={line} />
+      {top && <div className="mb-5">{top}</div>}
+      <Sheet sticker className="tp-pop w-full max-w-[720px] p-5 md:p-8">
+        <div className="flex flex-col gap-2">{children}</div>
       </Sheet>
+      <p className="mt-5 max-w-[720px] text-[14px] text-ink-soft">{stop ? 'Leaving is always one tap. I’ll only show what helps with your reason.' : 'Orders happen on manmatters.com. I just keep track of when you’ll run out.'}</p>
     </div>
   );
 }

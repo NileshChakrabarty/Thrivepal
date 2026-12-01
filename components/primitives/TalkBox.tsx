@@ -159,10 +159,10 @@ export function TalkBox({
   return (
     <div className="flex flex-col gap-5" data-testid={testId}>
       {phase === 'consent' ? (
-        <div className="rounded-[24px] border-2 border-ink bg-sky p-5 text-on-color" role="dialog" aria-label="Microphone permission">
+        <div className="rounded-[18px] border border-ink/10 bg-sky p-5 text-on-color" role="dialog" aria-label="Microphone permission">
           <p className="text-[16px] font-medium">Your voice is recorded only while you talk, and saved privately to your account.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" className="tp-press min-h-12 rounded-full border-2 border-ink bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentMic: true }); setPhase('idle'); start(true); }} data-testid="mic-allow">
+            <button type="button" className="tp-press min-h-12 rounded-full border border-ink/10 bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentMic: true }); setPhase('idle'); start(true); }} data-testid="mic-allow">
               Allow microphone
             </button>
             <button type="button" className="min-h-12 px-3 font-semibold underline underline-offset-4" onClick={() => { setPhase('idle'); area.current?.focus(); }}>
@@ -172,7 +172,7 @@ export function TalkBox({
         </div>
       ) : recording ? (
         <div className="flex items-center gap-5">
-          <button type="button" onClick={stop} className="tp-press tp-pulse grid size-24 shrink-0 place-items-center rounded-full border-2 border-ink bg-tomato text-white" data-testid="record-stop" aria-label="Stop recording">
+          <button type="button" onClick={stop} className="tp-press tp-pulse grid size-24 shrink-0 place-items-center rounded-full border border-ink/10 bg-tomato text-white" data-testid="record-stop" aria-label="Stop recording">
             <Square size={26} strokeWidth={2} fill="currentColor" />
           </button>
           <div className="min-w-0 flex-1">
@@ -184,10 +184,10 @@ export function TalkBox({
         </div>
       ) : phase === 'transcribing' ? (
         <div className="flex items-center gap-5" role="status">
-          <div className="grid size-24 shrink-0 place-items-center rounded-full border-2 border-ink bg-card"><Mic size={30} strokeWidth={2} /></div>
+          <div className="grid size-24 shrink-0 place-items-center rounded-full border border-ink/10 bg-card"><Mic size={30} strokeWidth={2} /></div>
           <div className="flex-1">
             <p className="font-display text-[22px] font-bold">Checking…</p>
-            <div className="tp-progress mt-2 h-2.5 w-full max-w-[240px] rounded-full border-2 border-ink bg-card" aria-hidden="true" />
+            <div className="tp-progress mt-2 h-2.5 w-full max-w-[240px] rounded-full border border-ink/10 bg-card" aria-hidden="true" />
           </div>
         </div>
       ) : hasText || !micSupported ? (
@@ -196,7 +196,7 @@ export function TalkBox({
         </InkButton>
       ) : (
         <button type="button" onClick={() => start()} className="tp-press group flex items-center gap-5 self-start rounded-full text-left" data-testid="record-seal" aria-label="Tap to talk">
-          <span className="grid size-24 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold text-on-color transition-shadow group-hover:shadow-[var(--shadow-sticker)]">
+          <span className="grid size-24 shrink-0 place-items-center rounded-full border border-ink/10 bg-marigold text-on-color transition-shadow group-hover:shadow-[var(--shadow-sticker)]">
             <Mic size={34} strokeWidth={2} />
           </span>
           <span className="font-display text-[26px] font-extrabold leading-7 text-ink">Tap to talk</span>
@@ -213,7 +213,7 @@ export function TalkBox({
           placeholder={recording ? 'Listening…' : placeholder}
           rows={2}
           data-testid="typed-input"
-          className="w-full resize-none rounded-[20px] border-2 border-line-strong bg-card px-5 py-3.5 text-[17px] leading-[26px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none"
+          className="w-full resize-none rounded-[20px] border border-line-strong bg-card px-5 py-3.5 text-[17px] leading-[26px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none"
         />
         {hasText && micSupported && !recording && phase === 'idle' && (
           <button type="button" onClick={() => start()} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="talk-again">

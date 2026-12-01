@@ -142,7 +142,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
 
   return (
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid="setup" data-step={step}>
-      <div className={`tp-pop flex w-full flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card md:min-h-[520px] md:flex-row ${visible === 'product' ? 'max-w-[1000px]' : 'max-w-[760px]'}`}>
+      <div className={`tp-pop flex w-full flex-col overflow-hidden rounded-[20px] border border-ink/10 bg-card md:min-h-[520px] md:flex-row ${visible === 'product' ? 'max-w-[1000px]' : 'max-w-[760px]'}`}>
         {/* Solid colour panel: illustration + step number (DESIGN §6.2) */}
         <div className={`${visible === 'product' ? 'hidden' : 'flex'} items-center justify-between gap-4 border-b-2 border-ink px-5 py-4 text-on-color md:w-1/3 md:flex-col md:justify-center md:border-b-0 md:border-r-2 md:py-10 ${PANEL[n]}`}>
           <StepArt step={n} className="size-16 md:size-32" />
@@ -198,7 +198,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
               </div>
               {picking && (
                 <div className="mt-4 flex flex-col gap-4">
-                  <input type="date" value={startDate} max={toISODate(appNow())} onChange={(e) => setStartDate(e.target.value)} aria-label="Start date" className="min-h-[52px] rounded-full border-2 border-line-strong bg-card px-5 font-semibold focus:border-ink focus:outline-none" data-testid="start-date-input" />
+                  <input type="date" value={startDate} max={toISODate(appNow())} onChange={(e) => setStartDate(e.target.value)} aria-label="Start date" className="min-h-[52px] rounded-full border border-line-strong bg-card px-5 font-semibold focus:border-ink focus:outline-none" data-testid="start-date-input" />
                   <InkButton onClick={() => setStep('bother')} disabled={!startDate} testId="step-next">Next</InkButton>
                 </div>
               )}

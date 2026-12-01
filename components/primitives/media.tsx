@@ -76,7 +76,7 @@ export function PlayStrip({
   return (
     <div>
       <button type="button" onClick={toggle} data-testid={testId} className="group flex min-h-11 w-full items-center gap-2.5 text-left" aria-label={playing ? 'Pause' : label}>
-        <span className="tp-press grid size-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold text-on-color">
+        <span className="tp-press grid size-11 shrink-0 place-items-center rounded-full border border-ink/10 bg-marigold text-on-color">
           {playing ? <Pause size={18} strokeWidth={2} fill="currentColor" /> : <Play size={18} strokeWidth={2} fill="currentColor" className="translate-x-px" />}
         </span>
         <Waveform ticks={ticks} progress={progress} className="min-w-0 flex-1" />
@@ -113,7 +113,7 @@ export function Frame({
   const dim = size === 'lg' ? 'w-full' : size === 'sm' ? 'w-[80px]' : 'w-[128px]';
   return (
     <figure className={cx(dim, className)} data-testid="photo-frame">
-      <div className="relative aspect-square overflow-hidden rounded-[18px] border-2 border-ink bg-white text-[#1c1a26]">
+      <div className="relative aspect-square overflow-hidden rounded-[18px] border border-ink/10 bg-white text-[#1c1a26]">
         {photo.illustration ? (
           <IllustrationView ill={photo.illustration} className="h-full w-full p-1.5" batch={batch} />
         ) : url ? (
@@ -147,7 +147,7 @@ export function WipeCompare({ then, now }: { then: PhotoRef; now: PhotoRef }) {
   const covered = discreet && !revealed;
   return (
     <figure>
-      <div className="relative aspect-square w-full overflow-hidden rounded-[28px] border-2 border-ink bg-white text-[#1c1a26]">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[20px] border border-ink/10 bg-white text-[#1c1a26]">
         <div className="absolute inset-0">
           <Frame photo={now} size="lg" className="[&_div]:rounded-none [&_div]:border-0" />
         </div>

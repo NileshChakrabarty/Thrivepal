@@ -12,7 +12,7 @@ import { deleteAllData } from '@/lib/sync/client';
 import { useSession } from '@/lib/auth-client';
 import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/settings';
 import { useActiveJourney, useMyJourneys } from '@/lib/journey';
-import { InkButton, MonoLabel, TextChip, Toggle } from '@/components/primitives/base';
+import { InkButton, MonoLabel, PageHeader, TextChip, Toggle } from '@/components/primitives/base';
 
 export function Privacy() {
   const s = useSettings();
@@ -39,26 +39,23 @@ export function Privacy() {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 pt-4 md:pt-8" data-testid="privacy">
-      <header>
-        <h1 className="text-h1">Settings &amp; privacy</h1>
-        <p className="mt-2 text-ink-soft">{signedIn ? 'What you add is saved to your account, privately.' : 'Examples stay on this device.'}</p>
-      </header>
+    <div className="flex w-full max-w-[860px] flex-col gap-6" data-testid="privacy">
+      <PageHeader className="!pb-0" eyebrow="Yours, and only yours" title="Settings & privacy" sub={signedIn ? 'What you add is saved to your account, privately. You can change or delete any of it here.' : 'Examples stay on this device.'} />
 
-      <section aria-label="Your treatments" className="rounded-[28px] border-2 border-line bg-card px-5 md:px-7" data-testid="privacy-treatments">
+      <section aria-label="Your treatments" className="rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] px-5 md:px-7" data-testid="privacy-treatments">
         <h2 className="pt-5 font-display text-[20px] font-extrabold">Your treatments</h2>
         <p className="text-small text-ink-soft">Got the start date wrong? Fix it here. Weeks and answers follow it.</p>
         {(mine ?? []).length === 0 && <p className="py-4 text-ink-soft">None yet.</p>}
         {(mine ?? []).map((j) => (
           <label key={j.id} className="flex min-h-[64px] flex-wrap items-center justify-between gap-3 border-b-2 border-line py-3 last:border-b-0">
             <span className="min-w-0"><span className="block truncate text-[16px] font-bold">{treatmentShort(j)}</span><span className="text-small text-ink-soft">Started on</span></span>
-            <input type="date" value={j.startDate} max={toISODate(appNow())} aria-label={`Start date for ${treatmentShort(j)}`} onChange={async (e) => { const v = e.target.value; if (!v || v > toISODate(appNow())) return; await db().journeys.update(j.id, { startDate: v }); setDateSaved(j.id); }} className="min-h-11 rounded-full border-2 border-line-strong bg-card px-4 font-semibold focus:border-ink focus:outline-none" data-testid={`start-${j.id}`} />
+            <input type="date" value={j.startDate} max={toISODate(appNow())} aria-label={`Start date for ${treatmentShort(j)}`} onChange={async (e) => { const v = e.target.value; if (!v || v > toISODate(appNow())) return; await db().journeys.update(j.id, { startDate: v }); setDateSaved(j.id); }} className="min-h-11 rounded-full border border-line-strong bg-card px-4 font-semibold focus:border-ink focus:outline-none" data-testid={`start-${j.id}`} />
             {dateSaved === j.id && <span role="status" className="w-full text-[14px] font-semibold text-teal-ink">Saved.</span>}
           </label>
         ))}
       </section>
 
-      <section aria-label={signedIn ? 'In your account' : 'On this device'} className="rounded-[28px] border-2 border-ink bg-mint p-5 text-on-color md:p-7" data-testid="stored-list">
+      <section aria-label={signedIn ? 'In your account' : 'On this device'} className="rounded-[20px] border border-ink/10 bg-mint p-5 text-on-color md:p-7" data-testid="stored-list">
         <MonoLabel as="h2" className="mb-3 !text-on-color">{signedIn ? 'Your data, in your account' : 'On this device'}</MonoLabel>
         <ul className="flex flex-col gap-2">
           {[
@@ -73,7 +70,7 @@ export function Privacy() {
         <p className="mt-4 text-[15px]">{signedIn ? 'Stored in our database and private file store; photos are only shown to you, after you sign in. ' : ''}When you ask, your words or photo go to our AI providers (Google, Groq, OpenRouter, Sarvam) and straight back; they don’t keep them. No ads, no tracking.</p>
       </section>
 
-      <section aria-label="Settings" className="rounded-[28px] border-2 border-line bg-card px-5 md:px-7">
+      <section aria-label="Settings" className="rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] px-5 md:px-7">
         {row('Read answers out loud', 'Off unless you turn it on.', <Toggle checked={s.voiceReplies} onChange={(v) => setSettings({ voiceReplies: v })} label="Read answers out loud" testId="toggle-voice" />)}
         {row('Discreet mode', 'Hides product names and covers photos until tapped.', <Toggle checked={s.discreet} onChange={(v) => setSettings({ discreet: v })} label="Discreet mode" testId="toggle-discreet" />)}
         <div className="border-b-2 border-line py-4">
@@ -103,17 +100,17 @@ export function Privacy() {
             Delete everything
           </button>
         ) : (
-          <div role="alertdialog" aria-label="Confirm delete" className="rounded-[28px] border-2 border-alert bg-alert-soft p-5 text-on-color">
+          <div role="alertdialog" aria-label="Confirm delete" className="rounded-[20px] border-2 border-alert bg-alert-soft p-5 text-on-color">
             <p className="text-[16px]">Delete your product, words, voice notes, photos and answers{signedIn ? ' from your account and this device' : ' from this device'}? You can’t undo this.</p>
             <div className="mt-3 flex gap-5">
-              <button type="button" className="tp-press min-h-12 rounded-full border-2 border-ink bg-alert px-6 font-bold text-white" data-testid="confirm-delete" onClick={async () => { if (signedIn) await deleteAllData(); else await deleteEverything(); resetSettingsCache(); setDeleted(true); setConfirm(false); setTimeout(() => window.location.assign('/'), 1400); }}>Yes, delete</button>
+              <button type="button" className="tp-press min-h-12 rounded-full border border-ink/10 bg-alert px-6 font-bold text-white" data-testid="confirm-delete" onClick={async () => { if (signedIn) await deleteAllData(); else await deleteEverything(); resetSettingsCache(); setDeleted(true); setConfirm(false); setTimeout(() => window.location.assign('/'), 1400); }}>Yes, delete</button>
               <button type="button" className="min-h-11 text-[15px] text-ink-soft" onClick={() => setConfirm(false)}>Keep it</button>
             </div>
           </div>
         )}
       </section>
 
-      <section aria-label="Demo tools" className="rounded-[28px] border-2 border-dashed border-line-strong bg-card p-5" data-testid="demo-tools">
+      <section aria-label="Demo tools" className="rounded-[20px] border-2 border-dashed border-line-strong bg-card p-5" data-testid="demo-tools">
         <MonoLabel as="h2" className="mb-1 text-ink">For testing</MonoLabel>
         <p className="text-small text-ink-soft">Move time forward to see later weeks.</p>
         <p className="data-mono mt-3">+{Math.round(s.timeOffsetDays / 7)} weeks{journey ? ` · now week ${week}` : ''}</p>

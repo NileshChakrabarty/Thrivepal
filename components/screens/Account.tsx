@@ -13,9 +13,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { authClient, useSession } from '@/lib/auth-client';
 import { db } from '@/lib/db';
 import { flush, onSession } from '@/lib/sync/client';
-import { InkButton, MonoLabel } from '@/components/primitives/base';
+import { InkButton, MonoLabel, PageHeader } from '@/components/primitives/base';
 
-const field = 'min-h-[52px] w-full rounded-[18px] border-2 border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none';
+const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none';
 
 export function Account() {
   const router = useRouter();
@@ -83,11 +83,8 @@ export function Account() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 pt-4 md:pt-8" data-testid="account">
-      <header>
-        <h1 className="text-h1">Your account</h1>
-        <p className="mt-2 text-ink-soft">Signed in as <span className="font-semibold text-ink" data-testid="account-email">{user.email}</span></p>
-      </header>
+    <div className="flex w-full max-w-[860px] flex-col gap-6" data-testid="account">
+      <PageHeader className="!pb-0" eyebrow="You" title="Your account" sub={<>Signed in as <span className="font-semibold text-ink" data-testid="account-email">{user.email}</span></>} />
 
       <MemberCard since={new Date(user.createdAt)} standing={standing} journeys={mine ?? []} />
 
@@ -100,9 +97,9 @@ export function Account() {
           <ul className="flex flex-col gap-2">
             {(mine ?? []).map((j) => (
               <li key={j.id}>
-                <Link href="/" onClick={() => switchTreatment(j.id)} className="tp-press flex items-center justify-between gap-3 rounded-[20px] border-2 border-line bg-card px-4 py-3 hover:border-ink">
+                <Link href="/" onClick={() => switchTreatment(j.id)} className="tp-press flex items-center justify-between gap-3 rounded-[20px] border border-line bg-card px-4 py-3 hover:border-ink">
                   <span className="min-w-0"><span className="block truncate font-bold">{treatmentShort(j, findProduct(j.productId))}</span><span className="text-[14px] text-ink-soft">Started {formatDate(j.startDate)}</span></span>
-                  <span className="shrink-0 rounded-full border-2 border-ink bg-marigold px-3 py-0.5 text-[14px] font-bold text-on-color">Week {weekOf(j.startDate, appNow())}</span>
+                  <span className="shrink-0 rounded-full border border-ink/10 bg-marigold px-3 py-0.5 text-[14px] font-bold text-on-color">Week {weekOf(j.startDate, appNow())}</span>
                 </Link>
               </li>
             ))}
@@ -110,12 +107,12 @@ export function Account() {
         )}
       </section>
 
-      <section aria-label="Stored in your account" className="rounded-[24px] border-2 border-line bg-card p-5" data-testid="account-stored">
+      <section aria-label="Stored in your account" className="rounded-[18px] border border-line bg-card p-5" data-testid="account-stored">
         <MonoLabel as="h2" className="mb-2">Stored in your account</MonoLabel>
         <p className="text-[16px]">{counts?.journeys ?? 0} treatment{counts?.journeys === 1 ? '' : 's'} · {counts?.answers ?? 0} answer{counts?.answers === 1 ? '' : 's'} · {counts?.photos ?? 0} photo{counts?.photos === 1 ? '' : 's'}. <Link href="/privacy" className="font-semibold underline underline-offset-4">Settings &amp; privacy</Link></p>
       </section>
 
-      <form onSubmit={saveName} className="flex flex-col gap-3 rounded-[28px] border-2 border-line bg-card p-5 md:p-7">
+      <form onSubmit={saveName} className="flex flex-col gap-3 rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:p-7">
         <label className="flex flex-col gap-1.5"><span className="text-[17px] font-bold">Your name</span>
           <input className={field} value={name ?? user.name} onChange={(e) => { setName(e.target.value); setSaved(null); }} autoComplete="name" data-testid="account-name" />
         </label>
@@ -125,7 +122,7 @@ export function Account() {
         </div>
       </form>
 
-      <form onSubmit={changePassword} className="flex flex-col gap-3 rounded-[28px] border-2 border-line bg-card p-5 md:p-7">
+      <form onSubmit={changePassword} className="flex flex-col gap-3 rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:p-7">
         <span className="text-[17px] font-bold">Change password</span>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold text-ink-soft">Current password</span>
           <input className={field} type={showPw ? 'text' : 'password'} value={pw.current} onChange={(e) => { setPw({ ...pw, current: e.target.value }); setPwMsg(null); }} autoComplete="current-password" />
@@ -146,7 +143,7 @@ export function Account() {
         {!confirmDelete ? (
           <button type="button" onClick={() => setConfirmDelete(true)} className="min-h-11 self-center font-semibold text-tomato underline underline-offset-[6px]" data-testid="delete-account">Delete my account</button>
         ) : (
-          <div className="rounded-[24px] border-2 border-alert bg-alert-soft p-5 text-on-color" role="alertdialog" aria-label="Delete account">
+          <div className="rounded-[18px] border-2 border-alert bg-alert-soft p-5 text-on-color" role="alertdialog" aria-label="Delete account">
             <p className="text-[17px] font-bold">Delete your account and everything in it?</p>
             <p className="mt-1 text-[15px]">Your answers, photos and voice notes are removed for good.</p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -173,9 +170,9 @@ function MemberCard({ since, standing, journeys }: { since: Date; standing: { me
     ? `${weeks} weeks of ${treatmentShort(longest, card)}. You’ve stayed long enough to judge it fairly — that’s the hard part done.`
     : `Week ${weeks} of ${treatmentShort(longest, card)}. ${card.judgeAtWeek - weeks} more week${card.judgeAtWeek - weeks === 1 ? '' : 's'} to week ${card.judgeAtWeek}, when it’s fair to judge.`;
   return (
-    <section className="tp-pop relative overflow-hidden rounded-[28px] border-2 border-ink bg-marigold p-5 text-on-color shadow-[var(--shadow-sticker)] md:p-7" aria-label="Your membership" data-testid="member-card">
+    <section className="tp-pop relative overflow-hidden rounded-[20px] border border-ink/10 bg-marigold p-5 text-on-color shadow-[var(--shadow-sticker)] md:p-7" aria-label="Your membership" data-testid="member-card">
       <div className="flex items-start gap-4">
-        <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-ink bg-card" aria-hidden="true"><Trophy size={26} strokeWidth={2.25} /></span>
+        <span className="grid size-14 shrink-0 place-items-center rounded-full border border-ink/10 bg-card" aria-hidden="true"><Trophy size={26} strokeWidth={2.25} /></span>
         <div className="min-w-0">
           <p className="text-[14px] font-bold uppercase tracking-wide opacity-80">Member since {since.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · {days} day{days === 1 ? '' : 's'}</p>
           <p className="mt-1 font-display text-[24px] font-extrabold leading-8 md:text-[28px] md:leading-9" data-testid="member-line">{line}</p>

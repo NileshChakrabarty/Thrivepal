@@ -5,12 +5,13 @@
 :root,
 [data-theme='day'],
 [data-theme='system'] {
-  --cream: #fff8ee;
+  --cream: #fbf7f0;
   --card: #ffffff;
   --ink: #1c1a26;
   --ink-soft: #5c5870;
-  --line: #efe6d8;
-  --line-strong: #ddd0bc;
+  --line: #ece5d9;
+  --line-strong: #d9ccb6;
+  --wash: #f4eee3; /* quiet panels: sidebar, inset rows */
   --marigold: #ffb020;
   --tomato: #ff5a3c;
   --teal: #00a6a6;
@@ -38,6 +39,7 @@
   --ink-soft: #b8b2c8;
   --line: #38334a;
   --line-strong: #4b4560;
+  --wash: #1d1a27;
   --teal-ink: #4fd1d1;
   --blush: #4a2e28;
   --sky: #1f3a4f;
@@ -58,6 +60,7 @@
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-wash: var(--wash);
   --color-marigold: var(--marigold);
   --color-tomato: var(--tomato);
   --color-teal: var(--teal);
@@ -98,7 +101,9 @@
   --font-serif: var(--font-display);
   --font-mono: var(--font-sans);
 
-  --shadow-sticker: 4px 4px 0 #1c1a26;
+  /* Lift, not outline: one soft shadow for cards he can act on. */
+  --shadow-sticker: 0 1px 2px rgb(28 26 38 / 0.06), 0 10px 28px -12px rgb(28 26 38 / 0.18);
+  --shadow-card: 0 1px 2px rgb(28 26 38 / 0.04), 0 4px 14px -8px rgb(28 26 38 / 0.10);
   --ease-pop: cubic-bezier(0.2, 0.8, 0.2, 1.2);
 }
 
@@ -191,7 +196,16 @@ body {
 }
 @utility sticker {
   box-shadow: var(--shadow-sticker);
-  border: 2px solid #1c1a26;
+  border: 1px solid var(--line);
+}
+/* Small caps label above a heading — every page and card opens with one. */
+@utility eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 /* ───────── Motion — DESIGN §7: friendly and quick, 150–250 ms, ease-out. ───────── */

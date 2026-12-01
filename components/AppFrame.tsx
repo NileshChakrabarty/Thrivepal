@@ -1,6 +1,6 @@
 'use client';
-// Website frame — DESIGN §6.1: full width, content max 1200px. Example bar on top, top bar, page, footer.
-// The bars read IndexedDB, so they load lazily and Dexie stays out of the first paint.
+// Website frame. Visitors: header, page, footer. In his space: a sidebar with everything (laptops) beside
+// the page. The bars read IndexedDB, so they load lazily and Dexie stays out of the first paint.
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -8,6 +8,7 @@ import { applyDocumentSettings, getSettings } from '@/lib/settings';
 import { useAIStatus } from '@/lib/ai/status';
 
 const TopBar = dynamic(() => import('./ChromeLive').then((m) => m.TopBar), { ssr: false, loading: () => <div className="h-[72px]" /> });
+const SideNav = dynamic(() => import('./ChromeLive').then((m) => m.SideNav), { ssr: false });
 const ExampleBanner = dynamic(() => import('./ChromeLive').then((m) => m.ExampleBanner), { ssr: false });
 const SyncBoot = dynamic(() => import('./SyncBoot').then((m) => m.SyncBoot), { ssr: false });
 
@@ -17,20 +18,25 @@ export function AppFrame({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <SyncBoot />
       <ExampleBanner />
-      <TopBar />
-      <main id="main" className="print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8">
-        {children}
-      </main>
-      <footer className="no-print mx-auto w-full max-w-[1200px] px-5 pb-8 md:px-8">
-        <div className="flex flex-col gap-1 border-t-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 border-line pt-5 text-[13px] text-ink-soft">
-          <span>Not medical advice</span>
-          <span aria-hidden="true" className="hidden sm:inline">·</span>
-          <span>Concept built for the Mosaic Fellowship, not an official Man Matters product</span>
-          <span aria-hidden="true" className="hidden sm:inline">·</span>
-          <Link href="/about" className="font-semibold text-teal-ink underline underline-offset-4" data-testid="footer-about">About</Link>
-          <LimitedNote />
+      <div className="flex flex-1">
+        <SideNav />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar />
+          <main id="main" className="print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8 lg:px-10">
+            {children}
+          </main>
+          <footer className="no-print mx-auto w-full max-w-[1200px] px-5 pb-8 md:px-8 lg:px-10">
+            <div className="flex flex-col gap-1 border-t border-line pt-5 text-[13px] text-ink-soft sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
+              <span>Not medical advice</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span>Concept built for the Mosaic Fellowship, not an official Man Matters product</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <Link href="/about" className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" data-testid="footer-about">About</Link>
+              <LimitedNote />
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

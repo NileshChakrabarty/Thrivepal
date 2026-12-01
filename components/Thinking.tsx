@@ -13,7 +13,7 @@ export function Thinking({ line }: { line: string }) {
       <p key={slow ? 'slow' : line} className="tp-fade font-display text-[28px] font-extrabold leading-[34px] text-ink md:text-[34px] md:leading-[40px]">
         {slow ? 'Still checking…' : line}
       </p>
-      <div className="tp-progress h-3 w-full max-w-[360px] rounded-full border-2 border-ink bg-card" aria-hidden="true" />
+      <div className="tp-progress h-3 w-full max-w-[360px] rounded-full border border-ink/10 bg-card" aria-hidden="true" />
     </div>
   );
 }

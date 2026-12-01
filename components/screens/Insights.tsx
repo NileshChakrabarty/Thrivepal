@@ -148,9 +148,9 @@ function Report() {
 
 function Panel({ n, title, note, children, testId }: { n: string; title: string; note: string; children: React.ReactNode; testId: string }) {
   return (
-    <section data-testid={testId} className="rounded-[28px] border-2 border-line bg-card p-5 md:p-7">
+    <section data-testid={testId} className="rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:p-7">
       <div className="mb-3 flex items-baseline gap-3">
-        <span className="grid size-8 place-items-center rounded-full border-2 border-ink bg-marigold text-[13px] font-bold text-on-color">{n}</span>
+        <span className="grid size-8 place-items-center rounded-full border border-ink/10 bg-marigold text-[13px] font-bold text-on-color">{n}</span>
         <h2 className="text-h2">{title}</h2>
       </div>
       {children}

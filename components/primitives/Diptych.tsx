@@ -25,7 +25,7 @@ export interface DiptychNow {
 export function Diptych({ then, now, week, soft = 'bg-sky' }: { then: DiptychThen; now: DiptychNow; week: number; soft?: string }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="diptych">
-      <section aria-label="Your first day" style={{ ['--d' as string]: '80ms' }} className={`tp-pop rounded-[28px] border-2 border-ink p-5 text-on-color ${soft}`}>
+      <section aria-label="Your first day" style={{ ['--d' as string]: '80ms' }} className={`tp-pop rounded-[20px] border border-ink/10 p-5 text-on-color ${soft}`}>
         <MonoLabel as="h3" className="mb-1 !text-on-color">Week 0</MonoLabel>
         <p className="mb-3 font-display text-[20px] font-bold leading-6">Your first day</p>
         {then.quote ? <SerifQuote size="sm" className="!text-on-color">{then.quote}</SerifQuote> : <p className="text-[15px]">You didn’t say anything when you started.</p>}
@@ -36,7 +36,7 @@ export function Diptych({ then, now, week, soft = 'bg-sky' }: { then: DiptychThe
           </div>
         )}
       </section>
-      <section aria-label={`Today, week ${week}`} style={{ ['--d' as string]: '160ms' }} className="tp-pop rounded-[28px] border-2 border-ink bg-card p-5">
+      <section aria-label={`Today, week ${week}`} style={{ ['--d' as string]: '160ms' }} className="tp-pop rounded-[20px] border border-ink/10 bg-card p-5">
         <MonoLabel as="h3" className="mb-1">Week {week}</MonoLabel>
         <p className="mb-3 font-display text-[20px] font-bold leading-6">Today</p>
         {now.quote && <SerifQuote size="sm">{now.quote}</SerifQuote>}

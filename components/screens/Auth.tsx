@@ -10,7 +10,7 @@ import { InkButton } from '@/components/primitives/base';
 function Card({ panel, art, children, testId }: { panel: string; art: 1 | 2 | 3 | 4; children: ReactNode; testId: string }) {
   return (
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid={testId}>
-      <div className="tp-pop flex w-full max-w-[760px] flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card md:min-h-[500px] md:flex-row">
+      <div className="tp-pop flex w-full max-w-[760px] flex-col overflow-hidden rounded-[20px] border border-ink/10 bg-card md:min-h-[500px] md:flex-row">
         <div className={`flex items-center justify-center gap-4 border-b-2 border-ink px-5 py-4 text-on-color md:w-1/3 md:border-b-0 md:border-r-2 md:py-10 ${panel}`}>
           <StepArt step={art} className="size-16 md:size-32" />
         </div>
@@ -20,7 +20,7 @@ function Card({ panel, art, children, testId }: { panel: string; art: 1 | 2 | 3 
   );
 }
 
-const field = 'min-h-[52px] w-full rounded-[18px] border-2 border-line-strong bg-card px-5 text-[17px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none';
+const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -36,24 +36,7 @@ const nextFrom = (q: URLSearchParams | null) => {
   return n.startsWith('/') && !n.startsWith('//') ? n : '/';
 };
 
-/** "/" when signed out. */
-export function Welcome() {
-  return (
-    <Card panel="bg-marigold" art={1} testId="welcome">
-      <h1 className="text-h1">Know if your treatment is working.</h1>
-      <p className="mt-2 text-ink-soft">Ask any time. Get a straight answer for your week.</p>
-      <div className="mt-8 flex flex-col gap-3">
-        <InkButton href="/sign-up" testId="welcome-sign-up">Create a free account</InkButton>
-        <InkButton href="/sign-in" variant="outline" testId="welcome-sign-in">I have an account</InkButton>
-      </div>
-      <div className="mt-auto pt-8">
-        <Link href="/story" className="inline-flex min-h-11 items-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="see-example">
-          Just looking? See how it works
-        </Link>
-      </div>
-    </Card>
-  );
-}
+export { Welcome } from './Welcome';
 
 export function SignUpScreen() {
   const router = useRouter();

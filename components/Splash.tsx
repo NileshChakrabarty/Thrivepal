@@ -19,3 +19,16 @@ export function Splash() {
     </div>
   );
 }
+
+/** Play the opening animation again (the logo does this on every tap). Restarts the CSS animations in place —
+ *  the node is React's, so it is never replaced. Still never blocks taps; reduced-motion keeps it brief. */
+export function replaySplash() {
+  if (typeof document === 'undefined') return;
+  const el = document.querySelector<HTMLElement>('.tp-splash');
+  if (!el) return;
+  document.documentElement.dataset.splash = 'on';
+  const nodes = [el, ...el.querySelectorAll<HTMLElement>('*')];
+  nodes.forEach((n) => { n.style.animation = 'none'; });
+  void el.offsetWidth; // reflow, so the animations start again from the beginning
+  nodes.forEach((n) => { n.style.animation = ''; });
+}

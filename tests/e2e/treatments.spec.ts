@@ -59,3 +59,15 @@ test('account: member card and treatments; privacy: start date can be fixed; no 
   await page.goto('/');
   await expect(v(page, 'home-title')).toContainText(/Week (8|9|10)\b/);
 });
+
+test('tapping the logo goes home and replays the opening animation, without blocking taps', async ({ page }) => {
+  await setupTyped(page, 't-booster');
+  await page.goto('/privacy');
+  await expect(page.locator('html')).toHaveAttribute('data-splash', 'off'); // automated browsers skip it on load
+  await v(page, 'back-home').click();
+  await expect(page.locator('html')).toHaveAttribute('data-splash', 'on');
+  await expect(page.getByTestId('splash')).toBeVisible();
+  await expect(v(page, 'home')).toBeVisible();
+  await v(page, 'typed-input').fill('still works'); // taps go through while it plays
+  await expect(page.getByTestId('splash')).toBeHidden({ timeout: 4000 });
+});

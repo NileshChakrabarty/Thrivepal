@@ -11,6 +11,7 @@ import { weekOf } from '@/lib/time';
 import { appNow } from '@/lib/settings';
 import { getPersona, PERSONAS } from '@/content/personas';
 import { Wordmark } from './primitives/mark';
+import { replaySplash } from './Splash';
 import { CATEGORY } from './illustrations/brand';
 
 type Item = { href: string; label: string; testId: string; Icon: typeof Menu };
@@ -56,7 +57,7 @@ export function TopBar() {
   const cat = card ? CATEGORY[card.category] : undefined;
   return (
     <header className="no-print mx-auto flex h-[72px] w-full max-w-[1200px] items-center justify-between gap-3 px-5 md:px-8">
-      <Link href="/" className="-ml-1 flex min-h-11 items-center px-1" aria-label="thrivepal, home" data-testid="back-home">
+      <Link href="/" onClick={() => replaySplash()} className="-ml-1 flex min-h-11 items-center px-1" aria-label="thrivepal, home" data-testid="back-home">
         <Wordmark />
       </Link>
       {!isPending && !session && !journey?.isSample && !['/sign-in', '/sign-up'].includes(path) && (

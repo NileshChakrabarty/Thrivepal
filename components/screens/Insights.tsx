@@ -92,11 +92,11 @@ function Report() {
       </Panel>
 
       <Panel n="3" title="Stayed after more hair fall" note="More hair fall in weeks 2–8 is common. These people heard that and kept going." testId="panel-saved">
-        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato">{saved.length}</span> customers reported more shedding in weeks 2–8 and kept going.</p>
+        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato-ink">{saved.length}</span> customers reported more shedding in weeks 2–8 and kept going.</p>
       </Panel>
 
       <Panel n="4" title="Sent to a doctor" note="Told plainly, instead of quietly leaving." testId="panel-routed">
-        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato">{routed.length}</span> were told it wasn’t working yet and offered a free doctor call — median week <span className="font-display text-[28px] font-extrabold text-tomato">{median(routed.map((r) => r.week))}</span>.</p>
+        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato-ink">{routed.length}</span> were told it wasn’t working yet and offered a free doctor call — median week <span className="font-display text-[28px] font-extrabold text-tomato-ink">{median(routed.map((r) => r.week))}</span>.</p>
       </Panel>
 
       <Panel n="5" title="Batch reports" note="Two or more reports in a week gets a batch checked." testId="panel-batch">
@@ -135,7 +135,7 @@ function Report() {
       </Panel>
 
       <Panel n="6" title="Days without treatment" note="Late refills turn into missed weeks." testId="panel-gap">
-        <p className="text-[20px] font-semibold leading-[29px]">Median gap from a late refill: <span className="font-display text-[28px] font-extrabold text-tomato">{median(gaps)}</span> days. Longest: <span className="font-display text-[28px] font-extrabold text-tomato">{Math.max(...gaps)}</span>.</p>
+        <p className="text-[20px] font-semibold leading-[29px]">Median gap from a late refill: <span className="font-display text-[28px] font-extrabold text-tomato-ink">{median(gaps)}</span> days. Longest: <span className="font-display text-[28px] font-extrabold text-tomato-ink">{Math.max(...gaps)}</span>.</p>
         <svg viewBox="0 0 300 24" className="mt-3 h-6 w-full" aria-hidden="true">
           <line x1="0" y1="12" x2="300" y2="12" stroke="var(--ink)" strokeWidth="1" />
           {gaps.map((g, i) => <circle key={i} cx={(Math.min(g, 24) / 24) * 296 + 2} cy={12 + ((i % 3) - 1) * 5} r="3" fill="var(--tomato)" />)}

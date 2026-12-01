@@ -59,6 +59,45 @@ export function GuidedCamera({
   const faceMode = kind === 'scalp' || kind === 'beard' ? FACE_VIEWS.has(view ?? '') : false;
   const needsAlign = !!ghost?.landmarks?.length && faceMode;
   const faceRef = useRef<import('@mediapipe/tasks-vision').FaceLandmarker | null | undefined>(undefined);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogTitleRef = useRef<HTMLHeadingElement>(null);
+  const onSkipRef = useRef(onSkip);
+  useEffect(() => {
+    onSkipRef.current = onSkip;
+  }, [onSkip]);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogTitleRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onSkipRef.current?.();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const dialog = dialogRef.current;
+      const focusable = dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href], [tabindex="0"]');
+      if (!dialog || !focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogTitleRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, []);
 
   // Start camera. The stream lives in a ref: moving from "starting" to "live" must not stop it (QA-01).
   // It is stopped only when the camera restarts (flip) or the modal closes.
@@ -188,8 +227,8 @@ export function GuidedCamera({
   // Portal to <body> so animated (transformed) parents can't trap the fixed overlay.
   if (typeof document === 'undefined') return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c1a26]/60 p-0 md:items-center md:p-8" role="dialog" aria-modal="true" aria-label={title} data-testid="guided-camera" data-kind={kind}>
-      <div className="tp-pop flex max-h-dvh w-full max-w-[920px] flex-col overflow-auto rounded-t-[28px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:flex-row md:rounded-[28px]">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c1a26]/60 p-0 md:items-center md:p-8" role="dialog" aria-modal="true" aria-labelledby="camera-title" data-testid="guided-camera" data-kind={kind}>
+      <div ref={dialogRef} className="tp-pop flex max-h-dvh w-full max-w-[920px] flex-col overflow-auto rounded-t-[28px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:flex-row md:rounded-[28px]">
         <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#1c1a26] md:w-[58%]">
           {state === 'consent' ? (
             <div className="absolute inset-0 grid place-items-center bg-sky p-6 text-on-color">
@@ -222,7 +261,7 @@ export function GuidedCamera({
 
         <div className="flex flex-1 flex-col gap-4 p-5 md:p-7">
           <div>
-            <p className="font-display text-[24px] font-extrabold leading-[30px] text-ink">{title}</p>
+            <h2 id="camera-title" ref={dialogTitleRef} tabIndex={-1} className="font-display text-[24px] font-extrabold leading-[30px] text-ink">{title}</h2>
             {hint && <p className="mt-1 text-[15px] text-ink-soft">{hint}</p>}
           </div>
           <ul className="flex flex-col gap-2" aria-live="polite">
@@ -230,7 +269,7 @@ export function GuidedCamera({
             <Indicator label="Hold steady" ok={checks.steady} />
             <Indicator label="Right angle" ok={faceMode ? checks.angle : checks.light && checks.steady} />
           </ul>
-          <p className="min-h-[20px] text-[14px] font-semibold text-tomato">{state === 'live' ? checks.angleNote : state === 'starting' ? 'Starting camera…' : ''}</p>
+          <p className="min-h-[20px] text-[14px] font-semibold text-tomato-ink">{state === 'live' ? checks.angleNote : state === 'starting' ? 'Starting camera…' : ''}</p>
           <button
             type="button"
             onClick={doCapture}
@@ -263,7 +302,7 @@ export function GuidedCamera({
 function Indicator({ label, ok }: { label: string; ok: boolean }) {
   return (
     <li className="flex items-center gap-2.5 text-[16px] font-semibold">
-      <span className={cx('grid size-6 place-items-center rounded-full border-2 border-ink text-[13px] transition-colors duration-200', ok ? 'bg-normal text-white' : 'bg-card text-transparent')} aria-hidden="true">✓</span>
+      <span className={cx('grid size-6 place-items-center rounded-full border-2 border-ink text-[13px] transition-colors duration-200', ok ? 'bg-normal text-ink' : 'bg-card text-transparent')} aria-hidden="true">✓</span>
       {label}
       <span className="sr-only">{ok ? 'ok' : 'not yet'}</span>
     </li>

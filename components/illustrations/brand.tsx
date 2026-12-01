@@ -7,7 +7,7 @@ const S = { stroke: INK, strokeWidth: 2.5, strokeLinejoin: 'round' as const, str
 /** Category colours (DESIGN §3): hair marigold, beard tomato, energy cobalt, dandruff teal. */
 export const CATEGORY: Record<Category, { strong: string; soft: string; cls: string; softCls: string; onStrong: string }> = {
   hair: { strong: 'var(--marigold)', soft: '#ffe7b3', cls: 'bg-marigold', softCls: 'bg-[#ffefcc]', onStrong: 'text-on-color' },
-  beard: { strong: 'var(--tomato)', soft: 'var(--blush)', cls: 'bg-tomato', softCls: 'bg-blush', onStrong: 'text-white' },
+  beard: { strong: 'var(--tomato)', soft: 'var(--blush)', cls: 'bg-tomato', softCls: 'bg-blush', onStrong: 'text-on-color' },
   energy: { strong: 'var(--cobalt)', soft: 'var(--sky)', cls: 'bg-cobalt', softCls: 'bg-sky', onStrong: 'text-white' },
   dandruff: { strong: 'var(--teal)', soft: 'var(--mint)', cls: 'bg-teal', softCls: 'bg-mint', onStrong: 'text-on-color' },
 };

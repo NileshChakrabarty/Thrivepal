@@ -1,16 +1,18 @@
-// Deletes the accounts the tests created (e2e+…@example.com) and their files. The database is shared with
-// production, so this runs after every e2e run.
+// Deletes only test-created accounts and files (e2e+…@example.com).
+// Both Playwright configs run this cleanup because their Neon database may be shared.
 import { readFileSync } from 'node:fs';
 import { Pool } from 'pg';
 import { del } from '@vercel/blob';
 
 function loadEnv() {
-  try {
-    for (const line of readFileSync('.env.local', 'utf8').split('\n')) {
-      const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, '');
-    }
-  } catch {}
+  for (const file of ['.env.development.local', '.env.local']) {
+    try {
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
+        if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, '');
+      }
+    } catch {}
+  }
 }
 
 export default async function teardown() {

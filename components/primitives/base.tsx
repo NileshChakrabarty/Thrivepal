@@ -36,7 +36,7 @@ export function SerifQuote({ children, className, size = 'md' }: { children: Rea
 export type Tone = 'marigold' | 'normal' | 'early' | 'doctor' | 'alert';
 const TONE_BTN: Record<Tone, string> = {
   marigold: 'bg-marigold text-on-color hover:shadow-[var(--shadow-sticker)]',
-  normal: 'bg-normal text-on-color hover:shadow-[var(--shadow-sticker)]', // dark text: white on this green is 3.2:1 (QA-08)
+  normal: 'bg-normal text-ink hover:shadow-[var(--shadow-sticker)]',
   early: 'bg-early text-on-color hover:shadow-[var(--shadow-sticker)]',
   doctor: 'bg-doctor text-white hover:shadow-[var(--shadow-sticker)]',
   alert: 'bg-alert text-white hover:shadow-[var(--shadow-sticker)]',

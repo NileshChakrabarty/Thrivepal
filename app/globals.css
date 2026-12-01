@@ -13,6 +13,7 @@
   --line-strong: #ddd0bc;
   --marigold: #ffb020;
   --tomato: #ff5a3c;
+  --tomato-ink: #b42318;
   --teal: #00a6a6;
   --teal-ink: #00777a; /* teal for link text: AA on cream and white */
   --cobalt: #2f5bff;
@@ -39,6 +40,7 @@
   --line: #38334a;
   --line-strong: #4b4560;
   --teal-ink: #4fd1d1;
+  --tomato-ink: #ff8b72;
   --blush: #4a2e28;
   --sky: #1f3a4f;
   --mint: #1e3d30;
@@ -60,6 +62,7 @@
   --color-line-strong: var(--line-strong);
   --color-marigold: var(--marigold);
   --color-tomato: var(--tomato);
+  --color-tomato-ink: var(--tomato-ink);
   --color-teal: var(--teal);
   --color-teal-ink: var(--teal-ink);
   --color-cobalt: var(--cobalt);
@@ -134,6 +137,10 @@ body {
   outline: 3px solid var(--cobalt);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+#main h1:focus-visible {
+  outline-offset: 6px;
 }
 
 /* ───────── Type scale — DESIGN §4 (mobile → desktop) ───────── */

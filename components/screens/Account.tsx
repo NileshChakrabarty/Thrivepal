@@ -134,17 +134,17 @@ export function Account() {
           <input className={field} type={showPw ? 'text' : 'password'} value={pw.next} onChange={(e) => { setPw({ ...pw, next: e.target.value }); setPwMsg(null); }} autoComplete="new-password" aria-describedby="pw-rule" />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p id="pw-rule" className={pw.next && pw.next.length < 8 ? 'text-[14px] font-semibold text-tomato' : 'text-[14px] text-ink-soft'}>{pw.next.length >= 8 ? '✓ Long enough' : `At least 8 characters${pw.next ? ` · ${8 - pw.next.length} to go` : ''}`}</p>
+          <p id="pw-rule" className={pw.next && pw.next.length < 8 ? 'text-[14px] font-semibold text-tomato-ink' : 'text-[14px] text-ink-soft'}>{pw.next.length >= 8 ? '✓ Long enough' : `At least 8 characters${pw.next ? ` · ${8 - pw.next.length} to go` : ''}`}</p>
           <button type="button" onClick={() => setShowPw((v) => !v)} className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink-soft hover:text-ink" aria-pressed={showPw}>{showPw ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}{showPw ? 'Hide' : 'Show'} passwords</button>
         </div>
         <InkButton type="submit" variant="outline" className="!w-auto self-start" disabled={!pw.current || pw.next.length < 8}>Change password</InkButton>
-        {pwMsg && <p role="status" className={pwMsg.ok ? 'font-semibold' : 'font-semibold text-tomato'}>{pwMsg.text}</p>}
+        {pwMsg && <p role="status" className={pwMsg.ok ? 'font-semibold' : 'font-semibold text-tomato-ink'}>{pwMsg.text}</p>}
       </form>
 
       <section className="flex flex-col gap-3">
         <InkButton variant="outline" onClick={signOut} disabled={busy} testId="sign-out">Sign out</InkButton>
         {!confirmDelete ? (
-          <button type="button" onClick={() => setConfirmDelete(true)} className="min-h-11 self-center font-semibold text-tomato underline underline-offset-[6px]" data-testid="delete-account">Delete my account</button>
+          <button type="button" onClick={() => setConfirmDelete(true)} className="min-h-11 self-center font-semibold text-tomato-ink underline underline-offset-[6px]" data-testid="delete-account">Delete my account</button>
         ) : (
           <div className="rounded-[24px] border-2 border-alert bg-alert-soft p-5 text-on-color" role="alertdialog" aria-label="Delete account">
             <p className="text-[17px] font-bold">Delete your account and everything in it?</p>

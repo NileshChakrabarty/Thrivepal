@@ -126,6 +126,18 @@ export function Setup({ adding = false }: { adding?: boolean }) {
 
   // QA-04: red flags are checked here too — a red flag shows only the safety card, like on Home.
   const [safety, setSafety] = useState<'medical' | 'self_harm' | null>(null);
+  const today = toISODate(appNow());
+  const startDateError = !startDate ? 'Choose a start date.' : startDate > today ? 'Choose today or an earlier date.' : null;
+  const validStartDate = !startDateError;
+
+  useEffect(() => {
+    if (safety || step === 'camera') return;
+    const heading = document.querySelector<HTMLElement>('[data-testid="setup"] h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus();
+  }, [safety, step]);
+
   const nextAfterBother = (said = '') => {
     const flag = detectRedFlag(said);
     if (flag) { setSafety(flag); return; }
@@ -158,7 +170,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
             <>
               <p className="text-[13px] font-bold uppercase tracking-wide text-ink-soft">{adding ? 'Add a treatment' : `Step 1 of ${total}`}</p>
               <h1 className="text-h1 mt-1">{adding ? 'Which other Man Matters product are you using?' : 'Which Man Matters product are you using?'}</h1>
-              {scanNote ? <p className="mt-2 font-semibold text-tomato" role="status">{scanNote}</p> : <p className="mt-2 text-ink-soft">{adding ? 'Each one gets its own timeline, answers and refill reminders.' : 'Tap yours. Using more than one? You can add the others next.'}</p>}
+              {scanNote ? <p className="mt-2 font-semibold text-tomato-ink" role="status">{scanNote}</p> : <p className="mt-2 text-ink-soft">{adding ? 'Each one gets its own timeline, answers and refill reminders.' : 'Tap yours. Using more than one? You can add the others next.'}</p>}
               <div className="mt-6">
                 <ProductPicker owned={(mine ?? []).map((j) => j.skuId ?? '')} onPick={(p) => { setSku(p); setProductId(p.guide); setStep('start'); }} />
               </div>
@@ -198,8 +210,10 @@ export function Setup({ adding = false }: { adding?: boolean }) {
               </div>
               {picking && (
                 <div className="mt-4 flex flex-col gap-4">
-                  <input type="date" value={startDate} max={toISODate(appNow())} onChange={(e) => setStartDate(e.target.value)} aria-label="Start date" className="min-h-[52px] rounded-full border-2 border-line-strong bg-card px-5 font-semibold focus:border-ink focus:outline-none" data-testid="start-date-input" />
-                  <InkButton onClick={() => setStep('bother')} disabled={!startDate} testId="step-next">Next</InkButton>
+                  <label htmlFor="start-date-input" className="text-sm font-semibold text-ink">Start date</label>
+                  <input id="start-date-input" type="date" value={startDate} max={today} onChange={(e) => setStartDate(e.target.value)} aria-invalid={!!startDateError} aria-describedby={startDateError ? 'start-date-error' : undefined} className="min-h-[52px] rounded-full border-2 border-line-strong bg-card px-5 font-semibold focus:border-ink focus:outline-none" data-testid="start-date-input" />
+                  {startDateError && <p id="start-date-error" role="alert" className="text-[14px] font-semibold text-tomato-ink"><span className="sr-only">Error: </span>{startDateError}</p>}
+                  <InkButton onClick={() => { if (validStartDate) setStep('bother'); }} disabled={!validStartDate} testId="step-next">Next</InkButton>
                 </div>
               )}
             </>

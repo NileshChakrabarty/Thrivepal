@@ -1,11 +1,12 @@
 // Walks a person through every screen and state, calling `at(name)` on each — used by the accessibility,
 // responsive, copy and visual passes so they all cover the same list.
 import type { Page } from '@playwright/test';
-import { v, tap, setup, ask, typeLikeAPerson, openExampleHome } from './qa';
+import { v, tap, setup, ask, typeLikeAPerson, openExampleHome, signUpQA } from './qa';
 
 export type At = (name: string) => Promise<void>;
 
 export async function everyScreen(page: Page, at: At) {
+  await signUpQA(page);
   await page.goto('/');
   await v(page, 'product-tiles').waitFor();
   await at('01 setup · product');

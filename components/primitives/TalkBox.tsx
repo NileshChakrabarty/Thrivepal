@@ -8,7 +8,7 @@ import { compressWaveform } from '@/lib/wave';
 import { setSettings, useSettings } from '@/lib/settings';
 import { sttUsable, loadAIStatus } from '@/lib/ai/status';
 import { startBrowserRecognition, transcribeOnServer } from '@/lib/voice/stt';
-import { InkButton, cx } from './base';
+import { InkButton } from './base';
 
 const MAX_S = 30;
 
@@ -172,13 +172,13 @@ export function TalkBox({
         </div>
       ) : recording ? (
         <div className="flex items-center gap-5">
-          <button type="button" onClick={stop} className="tp-press tp-pulse grid size-24 shrink-0 place-items-center rounded-full border-2 border-ink bg-tomato text-white" data-testid="record-stop" aria-label="Stop recording">
+          <button type="button" onClick={stop} className="tp-press tp-pulse grid size-24 shrink-0 place-items-center rounded-full border-2 border-ink bg-tomato text-on-color" data-testid="record-stop" aria-label="Stop recording">
             <Square size={26} strokeWidth={2} fill="currentColor" />
           </button>
           <div className="min-w-0 flex-1">
             <canvas ref={canvas} className="h-14 w-full" aria-hidden="true" />
             <p className="mt-1 text-[14px] font-semibold text-ink-soft">
-              Listening · <span className={MAX_S - elapsed <= 5 ? 'text-tomato' : ''}>0:{String(Math.floor(elapsed)).padStart(2, '0')} / 0:30</span> · tap to stop
+              Listening · <span className={MAX_S - elapsed <= 5 ? 'text-tomato-ink' : ''}>0:{String(Math.floor(elapsed)).padStart(2, '0')} / 0:30</span> · tap to stop
             </p>
           </div>
         </div>
@@ -220,7 +220,7 @@ export function TalkBox({
             <Mic size={18} strokeWidth={2} /> Say it instead
           </button>
         )}
-        {note && <p className="text-small mt-2 font-medium text-tomato" role="status">{note}</p>}
+        {note && <p className="text-small mt-2 font-medium text-tomato-ink" role="status">{note}</p>}
       </div>
 
       {children}

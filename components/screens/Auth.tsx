@@ -92,7 +92,7 @@ export function SignUpScreen() {
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 size-5 accent-[var(--ink)]" data-testid="agree" />
           <span>Keep my answers, photos and voice notes in my account. I can delete them any time.</span>
         </label>
-        {error && <p className="font-semibold text-tomato" role="alert" data-testid="auth-error">{error}</p>}
+        {error && <p className="font-semibold text-tomato-ink" role="alert" data-testid="auth-error">{error}</p>}
         <InkButton type="submit" disabled={busy || !name.trim() || !email.trim() || !password} testId="sign-up-submit">{busy ? 'Creating…' : 'Create account'}</InkButton>
       </form>
       <p className="mt-6 text-[15px]">Already have one? <Link href={`/sign-in${q?.get('next') ? `?next=${encodeURIComponent(q.get('next')!)}` : ''}`} className="font-semibold text-teal-ink underline underline-offset-4" data-testid="to-sign-in">Sign in</Link></p>
@@ -128,7 +128,7 @@ export function SignInScreen() {
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
         <Field label="Email"><input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required data-testid="email" /></Field>
         <Field label="Password"><input className={field} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required data-testid="password" /></Field>
-        {error && <p className="font-semibold text-tomato" role="alert" data-testid="auth-error">{error}</p>}
+        {error && <p className="font-semibold text-tomato-ink" role="alert" data-testid="auth-error">{error}</p>}
         <InkButton type="submit" disabled={busy || !email.trim() || !password} testId="sign-in-submit">{busy ? 'Signing in…' : 'Sign in'}</InkButton>
       </form>
       <p className="mt-6 text-[15px]">New here? <Link href={`/sign-up${q?.get('next') ? `?next=${encodeURIComponent(q.get('next')!)}` : ''}`} className="font-semibold text-teal-ink underline underline-offset-4" data-testid="to-sign-up">Create an account</Link></p>

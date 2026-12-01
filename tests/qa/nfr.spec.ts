@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { test, expect, v, tap, setup, ask, openExampleHome } from './qa';
+import { test, expect, v, tap, setup, ask, openExampleHome, signUpQA } from './qa';
 import { everyScreen } from './screens';
 
 const OUT = 'qa-results';
@@ -25,6 +25,7 @@ test.describe('Accessibility', () => {
   });
 
   test('A2 keyboard only: setup to an answer, visible focus, no traps', async ({ page }) => {
+    await signUpQA(page);
     await page.goto('/');
     await v(page, 'product-tiles').waitFor();
     const stops: { el: string; outline: boolean }[] = [];
@@ -68,13 +69,35 @@ test.describe('Accessibility', () => {
     await tap(v(page, 'take-photo'));
     await v(page, 'guided-camera').waitFor();
     const focusInside = await page.evaluate(() => !!document.activeElement?.closest('[data-testid="guided-camera"]'));
+    await page.keyboard.press('Shift+Tab');
+    await expect(v(page, 'skip-camera')).toBeFocused();
     await page.keyboard.press('Escape');
     await test.info().attach('camera focus', { body: `focus inside modal on open: ${focusInside}`, contentType: 'text/plain' });
     await expect(v(page, 'guided-camera'), 'Escape closes the camera').toBeHidden();
     expect(focusInside, 'focus moves into the camera dialog').toBe(true);
+    await expect(v(page, 'take-photo'), 'focus returns to the camera trigger').toBeFocused();
   });
 
-  test('A4 screen reader basics: live regions, labels, alt text', async ({ page }) => {
+  test('A4 future treatment dates stay on the date step with a clear error', async ({ page }) => {
+    await signUpQA(page);
+    await page.goto('/');
+    await v(page, 'product-tiles').waitFor();
+    await tap(v(page, 'pick-minoxidil-5'));
+    await v(page, 'start-date').waitFor();
+    await tap(v(page, 'start-date'));
+    await v(page, 'start-date-input').waitFor();
+    const futureDate = await page.evaluate(() => {
+      const date = new Date();
+      date.setDate(date.getDate() + 14);
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    });
+    await v(page, 'start-date-input').fill(futureDate);
+    await expect(v(page, 'start-date-error')).toHaveText('Error: Choose today or an earlier date.');
+    await expect(v(page, 'start-date-input')).toHaveAttribute('aria-invalid', 'true');
+    await expect(v(page, 'step-next')).toBeDisabled();
+  });
+
+  test('A5 screen reader basics: live regions, labels, alt text', async ({ page }) => {
     const issues: string[] = [];
     await everyScreen(page, async (name) => {
       const r = await page.evaluate(() => ({
@@ -94,7 +117,7 @@ test.describe('Accessibility', () => {
     expect(issues).toEqual([]);
   });
 
-  test('A5 prefers-reduced-motion stops animations', async ({ page }) => {
+  test('A6 prefers-reduced-motion stops animations', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/answer/sample-kabir-now');
     await v(page, 'answer-card').waitFor();
@@ -102,7 +125,17 @@ test.describe('Accessibility', () => {
     expect(running).toEqual([]);
   });
 
-  test('A6 zoom to 200% (1440 → 720 CSS px) without horizontal scroll', async ({ browser }) => {
+  test('A7 an unknown route offers a clear way home', async ({ page }) => {
+    await page.goto('/this-route-does-not-exist');
+    await expect(v(page, 'not-found')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page isn’t here.');
+    await expect(page.getByRole('heading', { name: 'This page isn’t here.', level: 1 })).toBeFocused();
+
+    await page.getByRole('link', { name: 'Back to home' }).click();
+    await expect(page.getByRole('heading', { name: 'Know if your treatment is working.', level: 1 })).toBeFocused();
+  });
+
+  test('A8 zoom to 200% (1440 → 720 CSS px) without horizontal scroll', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 720, height: 450 }, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     const over: string[] = [];
@@ -114,7 +147,7 @@ test.describe('Accessibility', () => {
     expect(over).toEqual([]);
   });
 
-  test('A7 answers readable without colour: icon + words on every verdict', async ({ page }) => {
+  test('A9 answers readable without colour: icon + words on every verdict', async ({ page }) => {
     for (const id of ['sample-kabir-now', 'sample-rohan-now', 'sample-arjun-now', 'sample-dev-now']) {
       await page.goto(`/answer/${id}`);
       await v(page, 'verdict-mark').waitFor();

@@ -1,8 +1,9 @@
 'use client';
 // Website frame — DESIGN §6.1: full width, content max 1200px. Example bar on top, top bar, page, footer.
 // The bars read IndexedDB, so they load lazily and Dexie stays out of the first paint.
-import { useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { applyDocumentSettings, getSettings } from '@/lib/settings';
 import { useAIStatus } from '@/lib/ai/status';
@@ -15,10 +16,12 @@ export function AppFrame({ children }: { children: ReactNode }) {
   useEffect(() => applyDocumentSettings(getSettings()), []);
   return (
     <div className="flex min-h-dvh flex-col">
+      <Suspense fallback={null}><RouteTitleFocus /></Suspense>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:rounded-full focus:border-2 focus:border-ink focus:bg-card focus:px-5 focus:py-3 focus:font-bold focus:text-ink" data-testid="skip-to-content">Skip to content</a>
       <SyncBoot />
       <ExampleBanner />
       <TopBar />
-      <main id="main" className="print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8">
+      <main id="main" tabIndex={-1} className="print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8">
         {children}
       </main>
       <footer className="no-print mx-auto w-full max-w-[1200px] px-5 pb-8 md:px-8">
@@ -33,6 +36,45 @@ export function AppFrame({ children }: { children: ReactNode }) {
       </footer>
     </div>
   );
+}
+
+function RouteTitleFocus() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const routeKey = `${pathname}?${searchParams.toString()}`;
+
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>('#main');
+    if (!main) return;
+
+    let lastFocusedHeading: HTMLElement | null = null;
+    const focusVisibleHeading = () => {
+      const heading = Array.from(main.querySelectorAll<HTMLElement>('h1')).find(
+        (candidate) => candidate.getClientRects().length > 0,
+      );
+      if (!heading || heading === lastFocusedHeading) return;
+      lastFocusedHeading = heading;
+      heading.tabIndex = -1;
+      heading.focus();
+    };
+
+    const observer = new MutationObserver(focusVisibleHeading);
+    observer.observe(main, {
+      attributes: true,
+      attributeFilter: ['class', 'hidden', 'style'],
+      childList: true,
+      subtree: true,
+    });
+    focusVisibleHeading();
+
+    const timeoutId = window.setTimeout(() => observer.disconnect(), 1500);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeoutId);
+    };
+  }, [routeKey]);
+
+  return null;
 }
 
 function LimitedNote() {

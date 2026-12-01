@@ -37,6 +37,13 @@ export function TopBar() {
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => setOpen(false), [path]);
+  const hasJourney = !!journey;
+  // Menu pages load before he taps: their links only exist while the menu is open, which is too late to prefetch.
+  useEffect(() => {
+    if (!hasJourney) return;
+    const id = setTimeout(() => ['/decide', '/answers', '/photos', '/add', '/account', '/privacy'].forEach((r) => router.prefetch(r)), 1500);
+    return () => clearTimeout(id);
+  }, [hasJourney, router]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);

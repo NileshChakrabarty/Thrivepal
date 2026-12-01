@@ -21,3 +21,14 @@ describe('romanize: Hindi script → Hinglish in English letters', () => {
     expect(romanize('minoxidil लगाने के बाद itching')).toBe('minoxidil lagane ke baad itching');
   });
 });
+
+import { tidyHinglish } from '@/lib/voice/romanize';
+describe('tidyHinglish: one spelling for common words, English untouched', () => {
+  it.each([
+    ['Mujhe koi difference naheen dikh raha.', 'Mujhe koi difference nahi dikh raha.'],
+    ['Mera scalp bahoot sticky aur itchy ho gaya hai', 'Mera scalp bahut sticky aur itchy ho gaya hai'],
+    ['Mujhi product switch karna chaheye?', 'Mujhe product switch karna chahiye?'],
+    ['Should I switch the product?', 'Should I switch the product?'],
+    ['Hey bhai, is this normal?', 'Hey bhai, is this normal?'],
+  ])('%s', (raw, out) => expect(tidyHinglish(raw)).toBe(out));
+});

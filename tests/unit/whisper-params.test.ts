@@ -5,7 +5,7 @@ import { toSpeechLanguage, whisperParams } from '@/lib/voice/whisperParams';
 describe('whisperParams', () => {
   it('Hinglish (the default) = hi + a romanised prompt with the red-flag words', () => {
     const p = whisperParams('hinglish');
-    expect(p.language).toBe('hi');
+    expect(p.language).toBe('en'); // English letters out; the Hinglish prompt keeps Hindi words as spoken
     expect(p.prompt).toMatch(/bhai/);
     expect(p.prompt).toMatch(/chest pain/i);
   });

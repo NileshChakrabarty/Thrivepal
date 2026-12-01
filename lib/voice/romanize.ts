@@ -88,3 +88,30 @@ export function romanize(text: string): string {
     .replace(/\s+([.,?!])/g, '$1')
   return startsHindi ? out.replace(/^\s*([a-z])/, (_, c: string) => c.toUpperCase()) : out;
 }
+
+// Speech models spell Hinglish phonetically and inconsistently ("naheen", "bahoot"). People text these words one
+// way; use that. Only whole words, only spellings that can't mean anything else.
+const SPELLING: Record<string, string> = {
+  naheen: 'nahi', nahin: 'nahi', nahee: 'nahi',
+  bahoot: 'bahut', bohot: 'bahut', bahot: 'bahut', bohat: 'bahut', bhaiot: 'bahut', bahout: 'bahut',
+  chaheye: 'chahiye', chahie: 'chahiye', chahye: 'chahiye',
+  mujhi: 'mujhe', mujhey: 'mujhe', mereko: 'mujhe',
+  kyaa: 'kya',
+  haii: 'hai', hein: 'hain',
+  reha: 'raha', rehe: 'rahe', rehi: 'rahi',
+  dikhh: 'dikh', dikhai: 'dikhayi',
+  theekh: 'theek', thik: 'theek',
+  merah: 'mera', meraa: 'mera',
+  dabai: 'dawai', dawaai: 'dawai', dawaee: 'dawai',
+};
+const SPELL_RE = new RegExp(`\\b(${Object.keys(SPELLING).join('|')})\\b`, 'gi');
+
+/** Romanise, then settle the spelling of common Hinglish words. English words are left exactly as heard. */
+export function tidyHinglish(text: string): string {
+  return romanize(text)
+    .replace(SPELL_RE, (w) => {
+      const fixed = SPELLING[w.toLowerCase()];
+      return w[0] === w[0].toUpperCase() && w[0] !== w[0].toLowerCase() ? fixed[0].toUpperCase() + fixed.slice(1) : fixed;
+    })
+    .replace(/^\s*([a-z])/, (_, c: string) => c.toUpperCase());
+}

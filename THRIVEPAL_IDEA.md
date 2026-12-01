@@ -96,7 +96,7 @@ The verdict comes from fixed, testable rules (R0–R12, first match wins), appli
 - the week;
 - the product's timeline: phases, normal windows for effects, and the week when it's fair to judge;
 - the kind of question;
-- any measurements (a hair count from a drain photo, a before/after photo comparison, what the bottle label says).
+- any measurements (a same-angle photo compared with the first one, what the bottle label says).
 
 | Rule | When | Answer |
 |---|---|---|
@@ -123,7 +123,7 @@ Adding a product means adding a card, not writing code.
 
 ### Seeing and hearing
 
-- **Photos:** a guided camera checks light, steadiness and angle before the shutter enables, and lines new photos up with the first one. Vision AI reads bottle labels (product, batch, expiry, colour), estimates hair in the drain, and compares before/after photos. It never gives hair counts or "stages" for the scalp itself, and always states how sure it is.
+- **Photos:** a guided camera checks light, steadiness and angle before the shutter enables, and lines new photos up with the first one. Vision AI reads bottle labels (product, batch, expiry, colour) and compares a new photo with the first one from the same angle: more, the same or less scalp showing. Hair can't be counted reliably from a photo, so it never gives hair counts or "stages" for the scalp itself, and always states how sure it is.
 - **Voice:** speech-to-text handles English, Hinglish and Hindi. Answers can be read aloud.
 - **Free AI providers with fallbacks:** Gemini for photos, Groq for wording and Whisper speech-to-text, OpenRouter as a backup. A busy provider is skipped automatically, and if every provider fails, the app still answers with its built-in wording.
 

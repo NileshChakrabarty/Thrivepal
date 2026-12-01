@@ -2,12 +2,13 @@
 // Home: "How's it going?" → (one short follow-up, or a photo only when it helps) → answer.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { getPersona, sampleAnswerId } from '@/content/personas';
 import { useActiveJourney, recordInsight } from '@/lib/journey';
 import { classify, resolveDoubt, type Classified, type Measurements } from '@/lib/doubt';
 import { homeChips, CHIP_TYPES } from '@/lib/chips';
 import { captureFor } from '@/lib/classify';
-import { analyzeCloseup, analyzeCompare, analyzeLabel, analyzeShed } from '@/lib/analyze';
+import { analyzeCloseup, analyzeCompare, analyzeLabel } from '@/lib/analyze';
 import { db, getBlobUrl, putBlob, uid } from '@/lib/db';
 import { appNow } from '@/lib/settings';
 import { weekOf } from '@/lib/time';
@@ -25,11 +26,9 @@ type Stage = 'input' | 'effect' | 'triggers' | 'rumour' | 'worth' | 'capture' | 
 /** Ask for a photo only when it can change the answer. */
 function captureNeeded(c: Classified, card: ProductCard, journey: Journey, week: number): CaptureNeed {
   switch (c.doubtType) {
-    case 'shedding_increase': {
-      const win = card.commonEffects.find((e) => e.key === 'shedding')?.normalWindow;
-      if (win && week >= win[0] && week <= win[1]) return 'none'; // normal at this stage whatever the count
-      return captureFor('shedding_increase', card);
-    }
+    case 'shedding_increase':
+      // Hair can't be counted from a photo; how much scalp shows at the same spot as day one can be compared.
+      return journey.baseline.photos.length ? captureFor('shedding_increase', card) : 'none';
     case 'no_change':
       if (week < card.judgeAtWeek) return 'none'; // too early whatever the photo shows
       return journey.baseline.photos.length ? captureFor('no_change', card) : 'none';
@@ -65,6 +64,12 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   const capture = useRef<{ photo?: PhotoRef; blob?: Blob; label?: Promise<Awaited<ReturnType<typeof analyzeLabel>>> }>({});
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const resolving = useRef(false);
+  // "I'll check in with you at week N": the last answer's promise, kept here when that week comes.
+  const checkIn = useLiveQuery(async () => {
+    if (!journey) return null;
+    const last = (await db().answers.where('journeyId').equals(journey.id).sortBy('createdAt')).pop();
+    return last?.nextStep.checkAtWeek ? { at: last.nextStep.checkAtWeek, week: last.week } : null;
+  }, [journey?.id]);
 
   // Next.js keeps this page's state (hidden) while you're on another screen and re-runs effects
   // when it is shown again. Coming back should always show a fresh "How's it going?".
@@ -175,11 +180,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
       const ph = capture.current.photo;
       const blob = capture.current.blob;
       try {
-        if (cls.needsCapture === 'drain' && blob && ph) {
-          setLine('Counting the hair in your photo…');
-          const r = await analyzeShed(blob);
-          if (r) m.shed = { ...r, photo: ph };
-        } else if (cls.needsCapture === 'aligned_photo' && blob && ph) {
+        if (cls.needsCapture === 'aligned_photo' && blob && ph) {
           setLine('Comparing your photos…');
           const first = journey.baseline.photos.find((p) => p.view === ph.view);
           if (first) {
@@ -230,6 +231,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   }, [stage, cls, journey, card, week, text, mode, effectKey, triggers, rumourKey, worth, smell, texture, audio, openAnswer, persona]);
 
   if (!journey || !card) return <div className="flex-1" />;
+  const dueCheckIn = checkIn && checkIn.week < checkIn.at && week >= checkIn.at ? checkIn : null;
   if (stage === 'safety' && safety) return <div className="mx-auto w-full max-w-[640px] pt-6"><SafetyCard kind={safety} /></div>;
   if (inlineAnswer)
     return <AnswerScreen id={inlineAnswer} onHome={() => { resolving.current = false; setInlineAnswer(null); setStage('input'); setCls(null); setText(''); }} />;
@@ -329,6 +331,11 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
 
     return (
       <div className="flex flex-col" data-testid="home">
+        {dueCheckIn && (
+          <p className="mb-5 rounded-[20px] border-2 border-ink bg-marigold px-5 py-3 text-[17px] font-semibold text-on-color" data-testid="check-in">
+            It’s week {week}, time for the check-in I promised at week {dueCheckIn.week}. Has anything changed?
+          </p>
+        )}
         <h1 className="text-hero mb-7">How’s it going?</h1>
         <TalkBox
           text={text}
@@ -369,7 +376,6 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
 }
 
 const CAPTURE_COPY: Record<string, { title: string; line: string; guide: string }> = {
-  drain: { title: 'Take a photo of the fallen hair.', line: 'A photo of the hair in your drain helps me compare.', guide: 'Hair on a plain surface, phone straight above.' },
   aligned_photo: { title: 'Take a photo from the same angle.', line: 'A photo like your first one helps me compare.', guide: 'Line up with your first photo.' },
   bottle: { title: 'Take a photo of the bottle.', line: 'I’ll read the batch and expiry on the label.', guide: 'Label facing the camera.' },
   closeup: { title: 'Take a close-up of your scalp.', line: 'It helps me see flakes and redness.', guide: 'Good light, about a hand’s width away.' },
@@ -383,7 +389,7 @@ function CaptureStep({ need, journey, card, onDone }: { need: CaptureNeed; journ
     if (first?.blobId) getBlobUrl(first.blobId).then((url) => url && setGhost({ url, landmarks: first.capture.landmarks }));
   }, [first?.blobId, first?.capture.landmarks]);
 
-  const kind = need === 'drain' ? 'drain' : need === 'bottle' ? 'bottle' : need === 'closeup' ? 'closeup' : card.captureType.includes('beard') ? 'beard' : 'scalp';
+  const kind = need === 'bottle' ? 'bottle' : need === 'closeup' ? 'closeup' : card.captureType.includes('beard') ? 'beard' : 'scalp';
   const copy = CAPTURE_COPY[need] ?? CAPTURE_COPY.closeup;
   const finish = async (r: CaptureResult | null) => {
     if (!r) return onDone({});

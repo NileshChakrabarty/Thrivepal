@@ -5,7 +5,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Check, Frown, Pause, Play, Smile, Volume2, VolumeX } from 'lucide-react';
 import { PHOTOS, STORYLINES, storyline, type Beat, type Storyline, type Tone } from '@/content/story';
 import { exitSample, recordInsight, startSample } from '@/lib/journey';
 import { getSettings } from '@/lib/settings';
@@ -14,6 +14,8 @@ import { Home } from '@/components/screens/Home';
 import { AnswerScreen } from '@/components/screens/AnswerScreen';
 import { StoryArt } from './Art';
 import { Spotlight } from './Spotlight';
+import { Phone } from './Phone';
+import { Wordmark } from '@/components/primitives/mark';
 import RECORDED from '@/public/story/audio/manifest.json';
 
 const PANEL: Record<Tone, string> = { marigold: 'bg-marigold', sky: 'bg-sky', blush: 'bg-blush', mint: 'bg-mint', cobalt: 'bg-cobalt', teal: 'bg-teal' };
@@ -52,6 +54,8 @@ export function Story() {
   const [expanded, setExpanded] = useState(true);
   const audio = useRef<HTMLAudioElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const guideRef = useRef<HTMLElement>(null);
+  const guideBottom = useCallback(() => guideRef.current?.getBoundingClientRect().bottom ?? 0, []);
   const seen = useRef(new Set<string>());
 
   const line = place?.line;
@@ -102,13 +106,13 @@ export function Story() {
   useEffect(() => {
     if (!ready || !beat?.live) return;
     const target = beat.live.target;
-    const offset = beat.live.screen === 'home' ? 110 : 90;
     const t = setTimeout(() => {
       const el = [...document.querySelectorAll<HTMLElement>(`[data-testid="${target}"]`)].find((e) => e.offsetParent);
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const roomBelow = window.innerWidth >= 768 ? window.innerHeight : window.innerHeight * 0.55;
-      if (r.top < 90 || r.bottom > roomBelow) {
+      // Phones: the guide card is pinned at the top, so the highlight goes just below it (with room for its label).
+      const offset = (guideRef.current?.offsetHeight ?? 0) + 72;
+      if (r.top < offset || r.bottom > window.innerHeight - 16) {
         window.scrollTo({ top: Math.max(0, r.top + window.scrollY - offset), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
     }, 450);
@@ -180,25 +184,35 @@ export function Story() {
   // ---------- the picker ----------
   if (!line || !beat) {
     return (
-      <div className="flex flex-1 flex-col items-center pt-4 md:pt-10" data-testid="story" data-chapter="picker">
-        <div className="w-full max-w-[1040px]">
-          <h1 ref={heading} tabIndex={-1} className="text-h1 outline-none">Pick a story. Each takes about a minute.</h1>
-          <p className="mt-2 text-[18px] text-ink-soft">Three real worries. See what Thrivepal tells each of them.</p>
-          <ul className="mt-6 grid gap-4 md:grid-cols-3" data-testid="story-picker">
-            {STORYLINES.map((l) => (
-              <li key={l.id}>
-                <button type="button" onClick={() => choose(l)} className="tp-press group flex h-full w-full flex-row overflow-hidden rounded-[24px] border-2 border-ink bg-card text-left hover:-translate-y-0.5 hover:shadow-[var(--shadow-sticker)] md:flex-col md:rounded-[28px]" data-testid={`story-pick-${l.id}`}>
-                  <span className={cx('grid w-[92px] shrink-0 place-items-center border-r-2 border-ink md:h-[150px] md:w-auto md:border-b-2 md:border-r-0', PANEL[l.tone])}><StoryArt art={l.art} className="h-[72px] w-auto md:h-[120px]" /></span>
-                  <span className="flex flex-1 flex-col gap-1 p-4 md:p-5">
-                    <span className="text-[12px] font-bold uppercase tracking-wide text-ink-soft md:text-[13px]">{l.name}, {l.age} · {l.about}</span>
-                    <span className="font-display text-[19px] font-extrabold leading-6 md:text-[22px] md:leading-7">“{l.worry}”</span>
-                    <span className="mt-auto pt-2 font-semibold text-teal-ink md:pt-3">See {l.name}’s story →</span>
+      <div className="flex flex-1 flex-col items-center pt-4 md:pt-8" data-testid="story" data-chapter="picker">
+        <div className="w-full max-w-[1080px]">
+          <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-marigold px-3 py-1 text-[13px] font-bold uppercase tracking-wide text-on-color">See how Thrivepal works</p>
+          <h1 ref={heading} tabIndex={-1} className="text-h1 mt-3 outline-none md:text-[44px] md:leading-[50px]">Pick a story.</h1>
+          <p className="mt-2 max-w-[640px] text-[18px] leading-7 text-ink-soft">Three young men, three real worries about their treatment. Each story takes about a minute, and you’ll use the real app on the way.</p>
+          <ul className="mt-7 grid gap-5 md:grid-cols-3" data-testid="story-picker">
+            {STORYLINES.map((l, i) => (
+              <li key={l.id} style={{ ['--d' as string]: `${i * 90}ms` }} className="tp-rise">
+                <button type="button" onClick={() => choose(l)} className="tp-press group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card text-left shadow-[var(--shadow-sticker)] transition-transform hover:-translate-y-1" data-testid={`story-pick-${l.id}`}>
+                  <span className={cx('relative flex h-[150px] items-end justify-between gap-3 border-b-2 border-ink px-5 pb-4 pt-5 md:h-[190px]', PANEL[l.tone])}>
+                    <span className="relative z-10 max-w-[62%] rounded-[18px] rounded-bl-[5px] border-2 border-ink bg-card px-3.5 py-2.5 font-display text-[16px] font-extrabold leading-5 shadow-[3px_3px_0_var(--ink)] md:text-[17px] md:leading-[22px]">“{l.worry}”</span>
+                    <StoryArt art={l.art} className="h-[110px] w-auto shrink-0 transition-transform group-hover:-rotate-3 md:h-[150px]" />
+                  </span>
+                  <span className="flex flex-1 flex-col gap-2 p-5">
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-display text-[26px] font-extrabold leading-8">{l.name}, {l.age}</span>
+                    </span>
+                    <span className="self-start rounded-full border-2 border-line-strong px-2.5 py-0.5 text-[13px] font-bold text-ink-soft">{l.about}</span>
+                    <span className="text-[17px] leading-6">{l.situation}</span>
+                    <span className="mt-auto flex items-center justify-between pt-3">
+                      <span className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-ink px-4 font-bold text-cream group-hover:bg-teal-ink">See {l.name}’s story <span aria-hidden="true">→</span></span>
+                      <span className="text-[13px] font-semibold text-ink-soft">1 min</span>
+                    </span>
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-          <div className="mt-6 flex flex-wrap items-center gap-5">
+          <div className="mt-7 flex flex-wrap items-center gap-5">
             <button type="button" onClick={() => void leave('explore')} className="min-h-11 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="story-explore">Skip the story and look around</button>
             <button type="button" onClick={() => void leave('exit')} className="min-h-11 font-semibold text-ink-soft underline underline-offset-4" data-testid="story-exit">Back</button>
           </div>
@@ -210,8 +224,11 @@ export function Story() {
   // ---------- shared pieces ----------
   const header = (
     <div className="no-print flex flex-col gap-3 pb-4 md:flex-row md:items-center md:justify-between" data-testid="story-header">
-      <div className="flex min-w-0 flex-1 items-center gap-1" role="progressbar" aria-label={`${line.name}’s story`} aria-valuemin={1} aria-valuemax={last} aria-valuenow={step} aria-valuetext={`Step ${step} of ${last}`} data-testid="story-progress">
-        {line.beats.map((b, i) => <span key={b.id} className={cx('h-2.5 flex-1 rounded-full border-2 border-ink', i < step ? PANEL[line.tone] : 'bg-card')} />)}
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className={cx('hidden shrink-0 items-center gap-2 rounded-full border-2 border-ink px-3 py-1 text-[14px] font-bold text-on-color sm:inline-flex', PANEL[line.tone])}>{line.name}’s story</span>
+        <div className="flex min-w-0 flex-1 items-center gap-1" role="progressbar" aria-label={`${line.name}’s story`} aria-valuemin={1} aria-valuemax={last} aria-valuenow={step} aria-valuetext={`Step ${step} of ${last}`} data-testid="story-progress">
+          {line.beats.map((b, i) => <span key={b.id} className={cx('h-2.5 flex-1 rounded-full border-2 border-ink', i < step ? PANEL[line.tone] : 'bg-card')} />)}
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 md:justify-end">
         {canGuide && (
@@ -242,90 +259,136 @@ export function Story() {
   );
   const caption = guide && playing ? <Caption text={beat.narration} progress={progress} /> : null;
   const backLink = <button type="button" onClick={back} className="inline-flex min-h-11 items-center px-1 font-semibold text-ink-soft hover:text-ink" data-testid="story-back">← Back</button>;
-  const stepLabel = <p className="text-[13px] font-bold uppercase tracking-wide text-ink-soft">{line.name}’s story · step {step} of {last}</p>;
+  const stepLabel = <p className="text-[13px] font-bold uppercase tracking-wide text-ink-soft">Step {step} of {last}</p>;
+  const says = beat.says ? (
+    <div className="tp-pop flex items-start gap-2.5" data-testid="story-says">
+      <div className="min-w-0">
+        <span aria-hidden="true"><Wordmark className="!text-[15px]" /></span>
+        <p className="mt-1 rounded-[18px] rounded-tl-[5px] border-2 border-ink bg-mint px-4 py-2.5 font-display text-[19px] font-extrabold leading-6 text-on-color md:text-[22px] md:leading-7"><span className="sr-only">Thrivepal says: </span>{beat.says}</p>
+      </div>
+    </div>
+  ) : null;
 
-  // ---------- the real app, one spotlight ----------
+  // ---------- the real app, one spotlight; the guide sits top-left ----------
   if (beat.live) {
     const live = beat.live;
     return (
       <div className="flex flex-1 flex-col pt-3" data-testid="story" data-chapter={`${line.id}:${beat.id}`}>
         {header}
-        <div className="pb-[240px] md:pb-10">
+        <section ref={guideRef} key={beat.id} className="tp-drop sticky top-2 z-40 rounded-[24px] border-2 border-ink bg-card p-4 shadow-[var(--shadow-sticker)] md:top-4 md:flex md:items-center md:gap-8 md:px-7 md:py-5" aria-labelledby="story-title" data-testid="story-guide-card">
+          <div className="min-w-0 md:flex-1">
+            {stepLabel}
+            <h1 id="story-title" ref={heading} tabIndex={-1} className="mt-1 font-display text-[21px] font-extrabold leading-7 outline-none md:text-[28px] md:leading-9">{beat.title}</h1>
+            {beat.line && (
+              <>
+                <p className={cx('mt-1 text-[16px] leading-6 text-ink-soft md:text-[17px]', !expanded && 'hidden md:block')}>{beat.line}</p>
+                <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} className="inline-flex min-h-9 items-center text-[14px] font-semibold text-teal-ink underline underline-offset-4 md:hidden" data-testid="story-guide-toggle">{expanded ? 'Less' : 'More'}</button>
+              </>
+            )}
+            {caption && <div className="mt-2">{caption}</div>}
+          </div>
+          {says && <div className="mt-2 md:mt-0 md:w-[38%] md:max-w-[440px] md:shrink-0">{says}</div>}
+          <div className="mt-2 flex items-center justify-between gap-2 md:mt-0 md:shrink-0 md:flex-col md:items-end">
+            {live.tap
+              ? <button type="button" onClick={next} className="order-2 inline-flex min-h-11 items-center px-1 font-semibold text-teal-ink underline underline-offset-4 md:order-1" data-testid="story-next">Skip this step</button>
+              : <InkButton variant="outline" onClick={next} className="order-2 !w-auto min-w-[130px] md:order-1" testId="story-next">Next <span aria-hidden="true">→</span></InkButton>}
+            <span className="order-1 md:order-2">{backLink}</span>
+          </div>
+        </section>
+        <div className="min-w-0 pb-10 pt-5">
           {ready && (live.screen === 'home'
             ? <Home onAnswer={() => next()} />
             : <AnswerScreen id={line.answerId} onNextStep={() => next()} />)}
         </div>
-        {ready && <Spotlight target={live.target} label={live.label} />}
-        <section className="tp-rise fixed inset-x-3 bottom-3 z-40 rounded-[24px] border-2 border-ink bg-card p-4 shadow-[var(--shadow-sticker)] md:inset-x-auto md:bottom-6 md:left-[max(2rem,calc((100vw-1200px)/2+2rem))] md:w-[min(440px,calc((100vw-6rem)*0.4))] md:p-5" aria-labelledby="story-title" data-testid="story-guide-card">
+        {ready && <Spotlight target={live.target} label={live.label} avoidTop={guideBottom} />}
+      </div>
+    );
+  }
+
+  const nav = (
+    <div className="flex items-center justify-between gap-3">
+      {backLink}
+      <InkButton onClick={next} className="!w-auto min-w-[180px]" testId="story-next">Next <span aria-hidden="true">→</span></InkButton>
+    </div>
+  );
+
+  // ---------- without / with ----------
+  if (beat.compare) {
+    const c = beat.compare;
+    return (
+      <div className="flex flex-1 flex-col pt-3" data-testid="story" data-chapter={`${line.id}:${beat.id}`} {...swipe}>
+        {header}
+        <article key={`${line.id}-${beat.id}`} className="tp-slide flex w-full flex-col gap-5 rounded-[28px] border-2 border-ink bg-card p-5 md:p-9" aria-labelledby="story-title">
           {stepLabel}
-          <h1 id="story-title" ref={heading} tabIndex={-1} className="mt-1 font-display text-[22px] font-extrabold leading-7 outline-none md:text-[26px] md:leading-8">{beat.title}</h1>
-          <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} className="mt-1 inline-flex min-h-9 items-center text-[14px] font-semibold text-teal-ink underline underline-offset-4 md:hidden" data-testid="story-guide-toggle">{expanded ? 'Less' : 'More'}</button>
-          {expanded && <p className="mt-1 text-[16px] leading-6 text-ink-soft">{beat.line}</p>}
-          {caption && <div className="mt-2">{caption}</div>}
-          <div className="mt-3 flex items-center justify-between">
-            {backLink}
-            {live.tap
-              ? <button type="button" onClick={next} className="inline-flex min-h-11 items-center px-1 font-semibold text-teal-ink underline underline-offset-4" data-testid="story-next">Skip this step</button>
-              : <InkButton variant="outline" onClick={next} className="!w-auto min-w-[150px]" testId="story-next">Next <span aria-hidden="true">→</span></InkButton>}
+          <h1 id="story-title" ref={heading} tabIndex={-1} className="text-h1 -mt-3 outline-none">{beat.title}</h1>
+          <div className="grid gap-4 md:grid-cols-2" data-testid="story-compare">
+            <section className="rounded-[24px] border-2 border-line-strong bg-[#ebe8e3] p-5 text-[#5c5852] grayscale md:p-6" aria-label={`Without Thrivepal`} data-testid="story-without">
+              <p className="flex items-center gap-3 font-display text-[22px] font-extrabold text-[#4a4741]"><Frown size={30} strokeWidth={2} aria-hidden="true" /> Without Thrivepal</p>
+              <ol className="mt-4 flex flex-col gap-2.5">
+                {c.without.map((x, i) => <li key={x} className="flex gap-3 text-[17px] leading-6"><span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 border-[#8a857d] text-[13px] font-bold">{i + 1}</span>{x}</li>)}
+              </ol>
+            </section>
+            <section style={{ ['--d' as string]: '180ms' }} className="tp-pop rounded-[24px] border-2 border-ink bg-mint p-5 text-on-color shadow-[var(--shadow-sticker)] md:p-6" aria-label="With Thrivepal" data-testid="story-with">
+              <p className="flex items-center gap-3 font-display text-[22px] font-extrabold"><Smile size={30} strokeWidth={2.25} aria-hidden="true" /> With Thrivepal</p>
+              <ol className="mt-4 flex flex-col gap-2.5">
+                {c.with.map((x) => <li key={x} className="flex gap-3 text-[17px] font-semibold leading-6"><span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold"><Check size={14} strokeWidth={3} /></span>{x}</li>)}
+              </ol>
+            </section>
           </div>
-        </section>
+          {beat.line && <p className="rounded-[20px] bg-cream px-5 py-4 font-display text-[20px] font-extrabold leading-7 md:text-[24px] md:leading-8">{beat.line}</p>}
+          {caption}
+          {nav}
+        </article>
       </div>
     );
   }
 
   // ---------- a story step ----------
   const v = beat.visual;
-  const d = beat.detail;
   return (
     <div className="flex flex-1 flex-col pt-3" data-testid="story" data-chapter={`${line.id}:${beat.id}`} {...swipe}>
       {header}
-      <article key={`${line.id}-${beat.id}`} className="tp-slide flex w-full flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card md:min-h-[500px] md:flex-row" aria-labelledby="story-title">
+      <article key={`${line.id}-${beat.id}`} className="tp-slide flex w-full flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:min-h-[580px] md:flex-row" aria-labelledby="story-title">
         {v && (
-          <div className={cx('relative flex items-center justify-center border-b-2 border-ink p-5 md:w-[44%] md:border-b-0 md:border-r-2 md:p-8', PANEL[v.tone])}>
-            {v.kind === 'photo' ? (
+          <div className={cx('tp-dots relative flex items-center justify-center border-b-2 border-ink px-5 py-4 md:w-[46%] md:border-b-0 md:border-r-2 md:p-8', PANEL[v.tone])}>
+            {v.kind === 'phone' ? (
+              <figure className="w-full">
+                <Phone screen={v.screen} line={line} />
+                {v.screen.kind !== 'app' && <figcaption className="mt-3 text-center text-[12px] font-semibold text-on-color/80">{v.screen.kind === 'chat' ? 'Messages made up for this story.' : 'Search results made up for this story.'}</figcaption>}
+              </figure>
+            ) : v.kind === 'photo' ? (
               <figure className="w-full">
                 {v.photo.kind === 'screenshot' ? (
-                  <div className="mx-auto w-full max-w-[210px] overflow-hidden rounded-[24px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:max-w-[320px]">
-                    <Image src={v.photo.src} alt={v.photo.alt} width={v.photo.width} height={v.photo.height} sizes="(min-width: 768px) 320px, 60vw" className="h-auto w-full" />
+                  <div className="mx-auto w-full max-w-[220px] rotate-[-1.5deg] overflow-hidden rounded-[24px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:max-w-[330px]">
+                    <Image src={v.photo.src} alt={v.photo.alt} width={v.photo.width} height={v.photo.height} sizes="(min-width: 768px) 330px, 60vw" className="h-auto w-full" />
                   </div>
                 ) : (
-                  <div className={cx('overflow-hidden rounded-[24px] border-2 border-ink', PANEL[v.tone])}>
+                  <div className={cx('overflow-hidden rounded-[24px] border-2 border-ink shadow-[var(--shadow-sticker)]', PANEL[v.tone])}>
                     <Image src={v.photo.src} alt={v.photo.alt} width={v.photo.width} height={v.photo.height} sizes="(min-width: 768px) 500px, 100vw" priority={step === 1} className="tp-duo aspect-[4/3] h-auto w-full object-cover" />
                   </div>
                 )}
-                <figcaption className="mt-2 text-center text-[12px] font-semibold text-on-color/80">{v.photo.kind === 'screenshot' ? v.photo.source : `Photo: ${v.photo.author} on ${v.photo.source}`}</figcaption>
+                <figcaption className="mt-3 text-center text-[12px] font-semibold text-on-color/80">{v.photo.kind === 'screenshot' ? v.photo.source : `Photo: ${v.photo.author} on ${v.photo.source}`}</figcaption>
               </figure>
             ) : (
-              <StoryArt art={v.art} className="h-auto w-[40%] max-w-[180px] md:w-[72%] md:max-w-[280px]" />
+              <span className="grid aspect-square w-[46%] max-w-[200px] place-items-center rounded-full border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:w-[78%] md:max-w-[320px]">
+                <StoryArt art={v.art} className="h-auto w-[78%]" />
+              </span>
             )}
           </div>
         )}
-        <div className="flex flex-1 flex-col gap-4 p-5 md:p-9">
+        <div className="flex flex-1 flex-col gap-4 p-5 md:p-10">
           {stepLabel}
-          <h1 id="story-title" ref={heading} tabIndex={-1} className="text-h1 -mt-2 outline-none">{beat.title}</h1>
-          <p className="-mt-2 text-[19px] leading-7 text-ink-soft">{beat.line}</p>
-
-          {d?.kind === 'quote' && (
-            <blockquote className="rounded-[22px] border-2 border-ink bg-sky p-5 text-on-color" data-testid="story-quote">
-              <p className="font-display text-[24px] font-extrabold leading-8 md:text-[28px] md:leading-9">“{d.text}”</p>
+          <div className="flex flex-col gap-4 md:my-auto">
+          <h1 id="story-title" ref={heading} tabIndex={-1} className="text-h1 -mt-2 outline-none md:text-[40px] md:leading-[46px]">{beat.title}</h1>
+          {beat.line && <p className="-mt-1 text-[19px] leading-7 text-ink-soft md:text-[20px] md:leading-8">{beat.line}</p>}
+          {beat.quote && (
+            <blockquote className="relative mt-1 rounded-[24px] rounded-br-[6px] border-2 border-ink bg-sky p-5 text-on-color shadow-[var(--shadow-sticker)]" data-testid="story-quote">
+              <p className="text-[13px] font-bold uppercase tracking-wide opacity-80">{line.name} types</p>
+              <p className="mt-1 font-display text-[24px] font-extrabold leading-8 md:text-[30px] md:leading-9">“{beat.quote}”</p>
             </blockquote>
           )}
-          {d?.kind === 'message' && (
-            <div className="flex flex-col gap-3" data-testid="story-message">
-              <div className="rounded-[20px] border-2 border-line bg-card p-4 shadow-[3px_3px_0_var(--line-strong)]">
-                <p className="flex justify-between text-[13px] font-bold text-ink-soft"><span>{d.from}</span><span>{d.time}</span></p>
-                <p className="mt-1 text-[16px]">{d.text}</p>
-              </div>
-              {d.search && (
-                <div className="flex items-center gap-3 rounded-full border-2 border-line-strong bg-card px-5 py-3 text-[15px] text-ink-soft">
-                  <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-ink-soft" />{d.search}
-                </div>
-              )}
-              <p className="text-[13px] text-ink-soft">Made up for this story.</p>
-            </div>
-          )}
-
-          <div className="mt-auto flex flex-col gap-4 pt-2">
+          </div>
+          <div className="flex flex-col gap-4 pt-2 md:mt-0">
             {caption}
             {beat.id === 'your-turn' ? (
               <div className="flex flex-col gap-3">
@@ -339,12 +402,7 @@ export function Story() {
                 </div>
                 <Credits />
               </div>
-            ) : (
-              <div className="flex items-center justify-between gap-3">
-                {backLink}
-                <InkButton onClick={next} className="!w-auto min-w-[180px]" testId="story-next">Next <span aria-hidden="true">→</span></InkButton>
-              </div>
-            )}
+            ) : nav}
           </div>
         </div>
       </article>

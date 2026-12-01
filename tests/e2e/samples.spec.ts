@@ -23,8 +23,8 @@ for (const p of EXAMPLES) {
     await expect(card).toHaveAttribute('data-rule', new RegExp(`^${p.rule}_`));
     await expect(v(page, 'verdict-mark')).toHaveAttribute('data-verdict', p.verdict);
     await expect(v(page, 'headline')).toHaveText(p.headline);
-    await expect(card).toContainText('Before');
-    await expect(card).toContainText('Now');
+    await expect(card).toContainText('Your first day');
+    await expect(card).toContainText('Today');
     await expect(page.locator('footer')).toContainText('Not medical advice');
     await expect(v(page, 'where-you-are')).toContainText(`Week`); // his week stays visible beside the answer
     await expect(v(page, 'ask-again')).toHaveText('Ask something else');

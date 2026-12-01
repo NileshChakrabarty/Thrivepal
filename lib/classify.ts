@@ -95,7 +95,7 @@ export function classifyDoubtFallback(text: string, card?: ProductCard): Fallbac
 export function captureFor(doubtType: DoubtType, card?: ProductCard): CaptureNeed {
   switch (doubtType) {
     case 'shedding_increase':
-      return card && card.category !== 'hair' ? 'none' : 'drain';
+      return card && card.category !== 'hair' ? 'none' : 'aligned_photo'; // compare how much scalp shows vs day one — hairs can't be counted reliably
     case 'no_change':
       return card && (card.captureType.includes('scalp') || card.captureType.includes('beard')) ? 'aligned_photo' : 'none';
     case 'side_effect':

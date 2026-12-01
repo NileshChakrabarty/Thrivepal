@@ -72,27 +72,25 @@ flowchart LR
 
 ## The guided stories (`/story`)
 
-"Just looking? See how it works" opens a picker with three stories, one person and one worry each ([STORY_V3_PLAN.md](STORY_V3_PLAN.md)):
+"Just looking? See how it works" opens a picker with three stories, one person and one worry each ([STORY_V4_PLAN.md](STORY_V4_PLAN.md)):
 
 | Story | Worry | What Thrivepal says |
 |---|---|---|
-| Kabir, 21 · minoxidil · week 5 | "More hair is falling. Is it making it worse?" | This is normal for week 5. Check again at week 10 |
+| Kabir, 21 · minoxidil · week 5 | "More hair is falling. Is it making it worse?" | This is normal for week 5. Keep going, I'll check in with you at week 10 |
 | Rohan, 24 · minoxidil · week 20 | "Five months. Nothing has changed." | This doesn't seem to be working. Talk to a doctor |
 | Arjun, 22 · energy capsules · week 8 | "Is this even worth ₹1,000?" | You've improved since you started. A smaller pack is fine |
 
-Each story has 12 small steps, one idea per step:
-1. The moment he's about to give up.
-2. What's at stake. Kabir and Rohan see the real Man Matters product page (screenshot, credited).
-3. A friend's advice (made up).
-4. He opens Thrivepal.
-5. What he types, in his own words.
-6. In the **real app**, you tap See answer.
-7. The answer, highlighted on its own.
-8. His own words from when he started, next to today.
-9. One next step (you tap it).
-10. What he does: honest, not a fairy tale.
-11. Why it matters.
-12. Your turn.
+Each story stays with one person, one idea per step (14–15 steps):
+1. His night: what he sees and what he's afraid of.
+2. What's at stake (Kabir and Rohan: the real Man Matters product page, a credited screenshot).
+3. He texts a friend, who gives confident, wrong advice (a drawn chat, made up).
+4. Now he's more confused (a drawn search page, made up).
+5. Where Thrivepal comes in: an AI companion he set up on his first day, so it knows where he started.
+6. He opens Thrivepal. 7. He types what he'd text a friend. 8. (Hair) It asks for one same-angle photo.
+9–12. The **real app**: you tap See answer; Thrivepal's reply; his first day next to today; what happens next (you tap it).
+13. What he does next, and what he texts his friend.
+14. Without Thrivepal (grey) next to with Thrivepal (bright).
+15. Your turn: try it with your own treatment.
 
 - **Navigation:** the place is in the URL (`/story#rohan/7`), so Back, Forward and reload work. Use ←/→ or swipe to move and Esc to leave; "All stories" returns to the picker.
 - **No robotic voices:** narration comes only from natural-voice recordings (`npx tsx scripts/story-audio.mjs --engine groq|gemini|sarvam`). Until a story is fully recorded there's no audio button, and the device voice is never used.
@@ -164,7 +162,7 @@ Every screen: one question or statement as the title (≈ 8 words) plus at most 
 ## AI tools used
 
 - **Coding agent:** Claude Code (Claude Opus 5.5) built the app from the PRD and design spec.
-- **AI fallback chain** (`lib/server/llm.ts`, OpenAI-compatible APIs, plain `fetch`): label reading, photo comparison, shed-hair estimate, close-ups, starting-point markers, question classification, answer wording.
+- **AI fallback chain** (`lib/server/llm.ts`, OpenAI-compatible APIs, plain `fetch`): label reading, photo comparison, close-ups, starting-point markers, question classification, answer wording.
   - Photos: Gemini 3.5 Flash-Lite → Gemini 3.1 Flash-Lite → Groq Qwen 3.8 → OpenRouter Nemotron VL (free) → OpenRouter Particle-1 (free).
   - Wording: Groq Qwen 3.8 → Gemini 3.5 Flash-Lite → Groq GPT-OSS 20B → Gemini 3.1 Flash-Lite → OpenRouter Nemotron VL (free).
   - A route that is rate-limited, overloaded or failing is skipped for 30 s–1 h, so the next request goes straight to one that works. Each route gets at most ~40% of the time budget (10 s for photos, 8 s for text). Output is JSON-schema, re-validated with Zod, one corrective retry, then the next route; if all fail, the on-device fallback. Server logs record which route answered (never the content).

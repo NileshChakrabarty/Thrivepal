@@ -107,7 +107,8 @@ Two columns on desktop (stack on mobile):
 ### 6.4 Answer
 - Replaces the right column in place (no new page needed on desktop), with a smooth slide/fade.
 - Top: a full-width coloured banner in the answer's soft colour with the answer as a big heading in plain words ("This is normal for week 5.") and a small coloured icon (check, clock or stethoscope).
-- **Before / Now:** two side-by-side cards, "When you started" (soft colour) and "Today" (white), with quotes, photos if any, and one measurement line ("About 60 hairs today, about 40 in week 2").
+- **Your first day / Today:** two side-by-side cards (soft colour, then white), with quotes, photos if any, and one measurement line ("Left temple: about the same as on your first day. Fairly sure."). Never a hair count.
+- **What happens next (keep going):** a plan in the companion's voice — "Keep going. I'll check in with you at week 10." — with "Okay, I'll keep going". When that week comes, Home opens with the check-in.
 - **Why:** max 2 sentences.
 - One big primary button in the answer's strong colour (e.g. "Check again at week 10", "Book a free doctor call"), and an "Ask something else" text link.
 - "Listen" button to hear the answer.

@@ -9,9 +9,7 @@ test('own setup in 4 screens with typing only, then a typed Hinglish question �
   await expect(v(page, 'ai-limited')).toBeVisible();
   await v(page, 'typed-input').fill('bhai hair fall badh gaya hai');
   await v(page, 'submit-text').click();
-  // week 0 is outside the shedding window, so a drain photo can change the answer → offered, skippable
-  await expect(v(page, 'capture-intro')).toContainText('A photo of the hair in your drain helps me compare.');
-  await v(page, 'skip-capture').click();
+  // No first photo to compare with → straight to the answer (hairs are never counted from a photo)
   await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R5_/, { timeout: 15_000 });
   await expect(v(page, 'headline')).toHaveText('Too early to tell. Check again at week 4.');
   await expect(v(page, 'answer-card')).toContainText('There\'s a lot of hair in the drain.');

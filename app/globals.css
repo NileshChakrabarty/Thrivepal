@@ -228,6 +228,8 @@ html:not([data-discreet='on']) .discreet-only {
 /* Story: photos sit in the brand palette — greyscale multiplied onto a solid brand colour (flat duotone, no gradient). */
 .tp-duo { filter: grayscale(1) contrast(1.08) brightness(1.04); mix-blend-mode: multiply; }
 /* Story: the guide ring breathes gently around the element to tap. */
+/* Story panels: a faint dot grid behind the art. */
+.tp-dots { background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.3px); background-size: 18px 18px; }
 .tp-spot { animation: tp-spot 1.6s ease-out infinite; }
 @keyframes tp-spot { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.35; } }
 

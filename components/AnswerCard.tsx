@@ -3,7 +3,7 @@
 // Before / Now cards, a two-sentence "Why", one big button in the answer's strong colour, "Ask something else", Listen.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check, Clock, Pause, Stethoscope, Volume2 } from 'lucide-react';
+import { CalendarCheck, Check, Clock, Pause, Stethoscope, Volume2 } from 'lucide-react';
 import type { Answer, Verdict } from '@/lib/types';
 import { answerHeadline, twoSentences } from '@/lib/copy';
 import { speak, stopSpeaking } from '@/lib/voice/tts';
@@ -79,9 +79,34 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
   useEffect(() => () => stopSpeaking(), []);
 
   const check = answer.nextStep.checkAtWeek;
+  // Keep going: not a task to tap, a plan — said the way a companion would say it.
+  if (answer.nextStep.action === 'keep_going' && check) {
+    const ok = onNextStep
+      ? <InkButton tone={tone} onClick={onNextStep} testId="next-step">Okay, I’ll keep going</InkButton>
+      : <InkButton tone={tone} href={onHome ? undefined : '/'} onClick={onHome} testId="next-step">Okay, I’ll keep going</InkButton>;
+    return (
+      <article aria-live="polite" aria-label="Your answer" data-testid="answer-card" data-rule={answer.ruleId} className="flex flex-col gap-5">
+        <AnswerBanner answer={answer} onListen={hideListen ? undefined : listen} speaking={speaking} />
+        <Diptych then={then} now={now} week={answer.week} />
+        <Why text={why} />
+        <section style={{ ['--d' as string]: '320ms' }} className="tp-pop flex flex-col gap-4 rounded-[28px] border-2 border-ink bg-card p-5 md:p-7" aria-label="What happens next" data-testid="plan">
+          <div className="flex items-start gap-4">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-ink bg-marigold text-on-color" aria-hidden="true"><CalendarCheck size={24} strokeWidth={2.25} /></span>
+            <div className="min-w-0">
+              <MonoLabel as="h2" className="mb-1">What happens next</MonoLabel>
+              <p className="font-display text-[22px] font-extrabold leading-7 md:text-[26px] md:leading-8" data-testid="plan-line">Keep going. I’ll check in with you at week {check}.</p>
+              <p className="mt-1 text-[16px] text-ink-soft">You don’t have to decide anything today. The check-in will be waiting here.</p>
+            </div>
+          </div>
+          {ok}
+        </section>
+        <AskAgain onHome={onHome} />
+      </article>
+    );
+  }
   const primary = (() => {
     if (onNextStep) {
-      const label = answer.nextStep.action === 'doctor_summary' ? 'Book a free doctor call' : answer.nextStep.action === 'refill' ? 'Check my refill' : check ? `Check again at week ${check}` : 'Done';
+      const label = answer.nextStep.action === 'doctor_summary' ? 'Book a free doctor call' : answer.nextStep.action === 'refill' ? 'Check my refill' : 'Done';
       return <InkButton tone={tone} onClick={onNextStep} testId="next-step">{label}</InkButton>;
     }
     switch (answer.nextStep.action) {
@@ -96,7 +121,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
           <InkButton tone={tone} testId="next-step" onClick={async () => setReported((await onReportBatch?.()) ?? { similar: 0 })}>Report this batch</InkButton>
         );
       default:
-        return <InkButton tone={tone} href={onHome ? undefined : '/'} onClick={onHome} testId="next-step">{check ? `Check again at week ${check}` : 'Done'}</InkButton>;
+        return <InkButton tone={tone} href={onHome ? undefined : '/'} onClick={onHome} testId="next-step">Done</InkButton>;
     }
   })();
 
@@ -106,10 +131,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
 
       <Diptych then={then} now={now} week={answer.week} />
 
-      <section style={{ ['--d' as string]: '240ms' }} className="tp-pop rounded-[28px] border-2 border-line bg-card p-5 md:p-7" aria-label="Why">
-        <MonoLabel as="h2" className="mb-1.5">Why</MonoLabel>
-        <p className="text-[19px] font-medium leading-[29px] text-ink md:text-[21px] md:leading-[31px]" data-testid="what-it-means">{why}</p>
-      </section>
+      <Why text={why} />
 
       <div className="flex flex-col gap-3">
         {primary}
@@ -131,18 +153,26 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
             {reported.similar > 0 && <p className="mt-1 text-[15px]">{reported.similar} other reports this week</p>}
           </Sheet>
         )}
-        {onHome ? (
-          <button type="button" onClick={onHome} className="inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="ask-again">
-            Ask something else
-          </button>
-        ) : (
-          <Link href="/" className="inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="ask-again">
-            Ask something else
-          </Link>
-        )}
+        <AskAgain onHome={onHome} />
       </div>
     </article>
   );
+}
+
+function Why({ text }: { text: string }) {
+  return (
+    <section style={{ ['--d' as string]: '240ms' }} className="tp-pop rounded-[28px] border-2 border-line bg-card p-5 md:p-7" aria-label="Why">
+      <MonoLabel as="h2" className="mb-1.5">Why</MonoLabel>
+      <p className="text-[19px] font-medium leading-[29px] text-ink md:text-[21px] md:leading-[31px]" data-testid="what-it-means">{text}</p>
+    </section>
+  );
+}
+
+function AskAgain({ onHome }: { onHome?: () => void }) {
+  const cls = 'inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]';
+  return onHome
+    ? <button type="button" onClick={onHome} className={cls} data-testid="ask-again">Ask something else</button>
+    : <Link href="/" className={cls} data-testid="ask-again">Ask something else</Link>;
 }
 
 /** Safety card — DESIGN §6.6: plain, red-accented, big call buttons, nothing else. */

@@ -6,6 +6,8 @@ import { STORYLINES } from '../../content/story';
 import { v } from './helpers';
 
 const chapter = (page: Page) => v(page, 'story').getAttribute('data-chapter');
+/** 1-based step number of a beat, so tests survive steps being added. */
+const at = (id: string, beat: string) => STORYLINES.find((l) => l.id === id)!.beats.findIndex((b) => b.id === beat) + 1;
 const sampleIds = (page: Page) => page.evaluate(() => new Promise<string[]>((res) => {
   const rq = indexedDB.open('thrivepal');
   rq.onsuccess = () => {
@@ -38,13 +40,13 @@ for (const line of STORYLINES) {
       if (i === line.beats.length - 1) break;
       if (beat.live?.tap) {
         await expect(page.locator('[data-testid="spotlight"]')).toBeAttached();
-        await v(page, beat.live.target).click(); // the real "See answer" / next step
+        await v(page, beat.live.tap).click(); // the real "See answer" / next step
       } else {
         await v(page, 'story-next').click();
       }
     }
     if (line.id === 'rohan') {
-      await page.goto('/story#rohan/7');
+      await page.goto(`/story#rohan/${at('rohan', 'answer')}`);
       await expect(v(page, 'headline')).toHaveText('This doesn’t seem to be working. Talk to a doctor.');
     }
     expect(calls).toEqual([]);
@@ -52,7 +54,7 @@ for (const line of STORYLINES) {
 }
 
 test('the answer steps show the real answer, one highlight at a time', async ({ page }) => {
-  await page.goto('/story#kabir/7');
+  await page.goto(`/story#kabir/${at('kabir', 'answer')}`);
   await expect(v(page, 'headline')).toHaveText('This is normal for week 5.');
   await expect(page.locator('[data-testid="spotlight"]')).toHaveCount(1);
   await v(page, 'story-next').click();
@@ -66,7 +68,7 @@ test('keyboard: →/← move, focus on each title, ← from step 1 returns to th
   await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'arjun:night');
   await expect.poll(() => sampleIds(page)).toContain('sample-arjun');
   await page.keyboard.press('ArrowRight');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'arjun:promise');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'arjun:doubt');
   await expect(page.locator('#story-title')).toBeFocused();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
@@ -79,11 +81,11 @@ test('keyboard: →/← move, focus on each title, ← from step 1 returns to th
 test('reload resumes the step; browser Back moves between steps; "All stories" returns to the picker', async ({ page }) => {
   await page.goto('/story#rohan/2');
   await v(page, 'story-next').click();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:advice');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:friend');
   await page.reload();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:advice');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:friend');
   await page.goBack();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:promise');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:doubt');
   await v(page, 'story-all').click();
   await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'picker');
 });
@@ -108,7 +110,7 @@ test('no robotic voices: no audio button until every step is recorded naturally;
 });
 
 test('credits list the Pexels photo and the Man Matters screenshot; images are self-hosted with alt text', async ({ page }) => {
-  await page.goto('/story#kabir/12');
+  await page.goto(`/story#kabir/${at('kabir', 'your-turn')}`);
   await v(page, 'story-credits').locator('summary').click();
   await expect(v(page, 'story-credits')).toContainText('Pexels');
   await expect(v(page, 'story-credits')).toContainText('screenshot of manmatters.com');
@@ -124,7 +126,7 @@ test('credits list the Pexels photo and the Man Matters screenshot; images are s
 test('axe (WCAG 2.2 AA): the picker and steps from every story', async ({ page }) => {
   test.setTimeout(120_000);
   const found: string[] = [];
-  const stops = ['/story', ...STORYLINES.flatMap((l) => [1, 3, 5, 6, 7, 9, 12].map((s) => `/story#${l.id}/${s}`))];
+  const stops = ['/story', ...STORYLINES.flatMap((l) => ['night', 'friend', 'companion', 'asks', 'tap', 'answer', 'difference', 'your-turn'].map((b) => `/story#${l.id}/${at(l.id, b)}`))];
   for (const url of stops) {
     await page.goto(url);
     await page.reload();

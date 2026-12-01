@@ -1,22 +1,14 @@
 'use client';
 // Photo analyses — PRD §10.3 / §10.4. Vision LLM + in-browser segmentation, always with confidence.
 import { callAI, imageToBase64 } from './ai/client';
-import { CloseupSchema, CompareSchema, LabelSchema, ShedSchema, type LabelResult } from './ai/schemas';
+import { CloseupSchema, CompareSchema, LabelSchema, type LabelResult } from './ai/schemas';
 import { PRODUCTS } from '@/content/products';
-import { db, getBlob } from './db';
+import { getBlob } from './db';
 import type { Comparison, Confidence, PhotoRef } from './types';
 
 // Groq's free tier allows ~8k tokens/minute and images are billed by size, so photos that only need
 // a visual trend go at 512 px (~830 tokens each). Labels keep 1024 px so small batch/expiry print stays legible.
 const TREND_PX = 512;
-
-export async function analyzeShed(blob: Blob) {
-  const image = await imageToBase64(blob, TREND_PX);
-  const r = await callAI('shed', { image }, ShedSchema);
-  if (!r.data || !r.data.surfaceOk) return null;
-  const [lo, hi] = r.data.range as [number, number];
-  return { count: r.data.estimatedCount, range: [Math.min(lo, hi), Math.max(lo, hi)] as [number, number], confidence: r.data.confidence };
-}
 
 export async function analyzeCloseup(blob: Blob) {
   const image = await imageToBase64(blob, TREND_PX);

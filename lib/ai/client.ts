@@ -10,10 +10,10 @@ export type AISource = 'ai' | 'fallback';
 // out the full timeout again (QA-06). Outages (5xx, network) still switch AI off for the session.
 const SLOW_PAUSE_MS = 120_000;
 let slowUntil = 0;
-const IMAGE_ENDPOINTS = new Set(['label', 'compare', 'shed', 'closeup']);
+const IMAGE_ENDPOINTS = new Set(['label', 'compare', 'closeup']);
 
 export async function callAI<T>(
-  endpoint: 'label' | 'compare' | 'shed' | 'closeup' | 'baseline' | 'classify' | 'answer',
+  endpoint: 'label' | 'compare' | 'closeup' | 'baseline' | 'classify' | 'answer',
   body: unknown,
   schema: z.ZodType<T>,
   timeoutMs?: number,

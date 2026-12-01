@@ -51,50 +51,18 @@
       }
     },
     {
-      "id": "kabir-drain2",
-      "view": "drain",
-      "week": 2,
-      "illustration": {
-        "kind": "drain",
-        "view": "drain",
-        "density": 0,
-        "seed": 3,
-        "count": 40
-      }
-    },
-    {
-      "id": "kabir-drain5",
-      "view": "drain",
+      "id": "kabir-p5",
+      "view": "left_temple",
       "week": 5,
       "illustration": {
-        "kind": "drain",
-        "view": "drain",
-        "density": 0,
-        "seed": 5,
-        "count": 60
+        "kind": "stipple",
+        "view": "left_temple",
+        "density": 0.5,
+        "seed": 12
       }
     }
   ],
-  "shedCounts": [
-    {
-      "week": 2,
-      "count": 40,
-      "range": [
-        34,
-        46
-      ],
-      "confidence": "medium"
-    },
-    {
-      "week": 5,
-      "count": 60,
-      "range": [
-        52,
-        68
-      ],
-      "confidence": "medium"
-    }
-  ],
+  "shedCounts": [],
   "history": [
     {
       "id": "w1",
@@ -119,20 +87,12 @@
       "week": 2,
       "text": "Hair fall has started. Is that bad?",
       "doubtType": "shedding_increase",
-      "inputs": {
-        "shed": {
-          "count": 40,
-          "previousCounts": []
-        }
-      },
+      "inputs": {},
       "copy": {
         "whereYouAre": "Week 2 is the start of the usual shedding window (weeks 2–8).",
-        "whatItMeans": "Extra hair fall from week 2 is common with minoxidil. About 40 hairs today — we'll compare against this.",
-        "nextStepLabel": "Keep going — check again at week 10",
-        "nowQuote": "Hair fall has started. Is that bad?",
-        "photoId": "kabir-drain2",
-        "measurementLine": "About 40 hairs today. Fairly sure.",
-        "confidence": "medium"
+        "whatItMeans": "Extra hair fall from week 2 is common with minoxidil. It’s usually a sign it has started working on the roots.",
+        "nextStepLabel": "Keep going — I’ll check in with you at week 10",
+        "nowQuote": "Hair fall has started. Is that bad?"
       }
     }
   ],
@@ -142,20 +102,18 @@
     "text": "Bhai, hair fall has increased. Should I switch?",
     "doubtType": "shedding_increase",
     "inputs": {
-      "shed": {
-        "count": 60,
-        "previousCounts": [
-          40
-        ]
+      "comparison": {
+        "result": "about_same",
+        "confidence": "medium"
       }
     },
     "copy": {
       "whereYouAre": "Week 5 is inside the usual shedding window (weeks 2–8).",
-      "whatItMeans": "More hair fall in weeks 2–8 is common with minoxidil and usually passes. Switching brands would likely start this stage again.",
-      "nextStepLabel": "Keep going — check again at week 10",
+      "whatItMeans": "More hair fall in weeks 2–8 is common with minoxidil, and it usually passes. Your temple looks the same as on your first day, and switching now would only start this stage again.",
+      "nextStepLabel": "Keep going — I’ll check in with you at week 10",
       "nowQuote": "Bhai, hair fall has increased. Should I switch?",
-      "photoId": "kabir-drain5",
-      "measurementLine": "About 60 hairs today, about 40 in week 2. Fairly sure.",
+      "photoId": "kabir-p5",
+      "measurementLine": "Left temple: about the same as on your first day. Fairly sure.",
       "confidence": "medium"
     }
   },

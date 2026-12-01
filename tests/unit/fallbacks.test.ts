@@ -28,10 +28,10 @@ describe('red flags', () => {
 
 describe('doubt classification fallback (English + Hinglish + Devanagari)', () => {
   it.each([
-    ['Bhai, hair fall has increased. Should I switch?', 'shedding_increase', 'drain'],
-    ['bhai hair fall badh gaya hai', 'shedding_increase', 'drain'],
-    ['baal jhad rahe hain bahut', 'shedding_increase', 'drain'],
-    ['भाई hair fall बढ़ गया है', 'shedding_increase', 'drain'],
+    ['Bhai, hair fall has increased. Should I switch?', 'shedding_increase', 'aligned_photo'],
+    ['bhai hair fall badh gaya hai', 'shedding_increase', 'aligned_photo'],
+    ['baal jhad rahe hain bahut', 'shedding_increase', 'aligned_photo'],
+    ['भाई hair fall बढ़ गया है', 'shedding_increase', 'aligned_photo'],
     ["I've used it every day. Nothing is changing.", 'no_change', 'aligned_photo'],
     ['kuch farak nahi pada', 'no_change', 'aligned_photo'],
     ['my hair is so sticky and chipchipa', 'side_effect', 'closeup'],
@@ -82,7 +82,7 @@ describe('template copy', () => {
   it('produces copy for every rule within length limits', () => {
     const cases = [
       decideVerdict({ week: 5, card: minox, doubtType: 'shedding_increase' }),
-      decideVerdict({ week: 12, card: minox, doubtType: 'shedding_increase', shed: { count: 90, previousCounts: [40] } }),
+      decideVerdict({ week: 12, card: minox, doubtType: 'shedding_increase', comparison: { result: 'more_visible_scalp', confidence: 'high' } }),
       decideVerdict({ week: 12, card: minox, doubtType: 'shedding_increase' }),
       decideVerdict({ week: 6, card: minox, doubtType: 'no_change' }),
       decideVerdict({ week: 20, card: minox, doubtType: 'no_change', comparison: { result: 'about_same', confidence: 'medium' } }),

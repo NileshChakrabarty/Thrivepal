@@ -22,7 +22,6 @@ export interface VerdictInput {
     smellChanged?: boolean;
     textureChanged?: boolean;
   };
-  shed?: { count: number; previousCounts: number[] };
   comparison?: { result: Comparison; confidence: Confidence; previousResults?: Comparison[] };
   sideEffect?: { effectKey?: string; doctorTriggers: string[]; redness?: number };
   worth?: { improved?: boolean; moneyMentioned?: boolean };
@@ -63,8 +62,8 @@ export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
   R1_product_unsafe: 'The pack looks expired, very dark, or its smell/texture changed — so this bottle should not be used.',
   R2_product_ok: 'The batch and expiry look fine and nothing suggests the bottle has gone off.',
   R3_shedding_in_window: 'More shedding was reported during the week range where it is commonly expected for this product.',
-  R4_shedding_spike: 'Shedding is outside the expected window and well above your own earlier counts (more than 1.5×).',
-  R5_shedding_outside_window: 'Shedding is outside the expected window but not sharply up versus your own counts.',
+  R4_shedding_spike: 'Shedding is outside the expected window and the same-angle photo shows more scalp than on the first day.',
+  R5_shedding_outside_window: 'Shedding is outside the expected window, but the photo doesn’t show more scalp than on the first day (or there is no photo).',
   R6_no_change_early: 'It is before the earliest fair week to judge this product.',
   R7_no_change_honest: 'It is past the fair week to judge, and your lined-up photos look about the same as when you started.',
   R8_no_change_improving: 'It is past the fair week to judge, and your lined-up photos show less visible scalp than when you started.',
@@ -133,8 +132,8 @@ export function decideVerdict(input: VerdictInput): VerdictResult {
         phase,
       };
     }
-    const prev = input.shed?.previousCounts ?? [];
-    if (input.shed && prev.length && input.shed.count > 1.5 * median(prev)) {
+    const c = input.comparison;
+    if (c && c.result === 'more_visible_scalp' && CONF_RANK[c.confidence] >= CONF_RANK.medium) {
       return { verdict: 'talk_to_doctor', ruleId: 'R4_shedding_spike', action: 'doctor_summary', effect, phase };
     }
     return { verdict: 'too_early', ruleId: 'R5_shedding_outside_window', action: 'keep_going', checkAtWeek: week + 4, effect, phase };

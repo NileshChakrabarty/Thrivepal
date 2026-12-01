@@ -103,15 +103,15 @@ test.describe('AI with real keys', () => {
     await page.waitForLoadState('networkidle');
     await test.info().attach('after label', { body: await page.locator('main').innerText(), contentType: 'text/plain' });
     await page.goto('/');
-    // shed: a drain photo at week 0
-    await setup(page, 'minoxidil-5');
+    // hair fall: a same-angle photo compared with the first one (hairs are never counted)
+    await setup(page, 'minoxidil-5', { photo: 'take' });
     await typeLikeAPerson(v(page, 'typed-input'), 'hair fall has increased');
     await tap(v(page, 'submit-text'));
     await tap(v(page, 'take-photo'));
     if (await v(page, 'camera-allow').isVisible().catch(() => false)) await tap(v(page, 'camera-allow'));
-    const shed = page.waitForResponse((r) => r.url().includes('/api/ai/shed'), { timeout: 20_000 });
-    await page.locator('[data-testid="file-input"]').first().setInputFiles(`${FIX}/drain.jpg`);
-    await shed;
+    const compare = page.waitForResponse((r) => r.url().includes('/api/ai/compare'), { timeout: 20_000 });
+    await page.locator('[data-testid="file-input"]').first().setInputFiles(`${FIX}/drain.jpg`); // any photo: only the comparison call is checked here
+    await compare;
     await finishFollowUps(page);
     await page.waitForLoadState('networkidle');
     await test.info().attach('ai-calls', { body: JSON.stringify(calls, null, 2), contentType: 'application/json' });
@@ -121,7 +121,7 @@ test.describe('AI with real keys', () => {
       expect(typeof c.json, c.url).toBe('object');
     }
     expect(calls.some((c) => c.url.includes('/label'))).toBe(true);
-    expect(calls.some((c) => c.url.includes('/shed'))).toBe(true);
+    expect(calls.some((c) => c.url.includes('/compare'))).toBe(true);
   });
 });
 

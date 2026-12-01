@@ -4,7 +4,7 @@ import { db, uid } from './db';
 import { callAI } from './ai/client';
 import { AnswerCopySchema, ClassifySchema, type ClassifyResult } from './ai/schemas';
 import { classifyDoubtFallback, captureFor, detectRedFlag, matchRumour } from './classify';
-import { decideVerdict, median, type VerdictInput, type VerdictResult } from './verdict';
+import { decideVerdict, type VerdictInput, type VerdictResult } from './verdict';
 import { answerHeadline, pickQuote, templateCopy } from './copy';
 import { getSettings } from './settings';
 import { isExpired } from './time';
@@ -64,7 +64,6 @@ function fromLocal(l: ReturnType<typeof classifyDoubtFallback>): Classified {
 export { CHIP_TYPES } from './chips';
 
 export interface Measurements {
-  shed?: { count: number; range: [number, number]; confidence: Confidence; photo?: PhotoRef };
   comparison?: { result: Comparison; confidence: Confidence; notes?: string; photo?: PhotoRef; dayOne?: PhotoRef };
   closeup?: { flakes: number; redness: number; confidence: Confidence; notes?: string; photo?: PhotoRef };
   product?: { batch?: string; expiry?: string; colour: 'clear' | 'light_yellow' | 'yellow' | 'dark' | 'unknown'; smellChanged?: boolean; textureChanged?: boolean; confidence: Confidence; photo?: PhotoRef };
@@ -89,10 +88,7 @@ const COLOUR_WORD = { clear: 'clear', light_yellow: 'light yellow', yellow: 'yel
 export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
   const { journey, card, week, classified: c, m } = input;
   const d = db();
-  const [prevShed, prevAnswers] = await Promise.all([
-    d.shedCounts.where('journeyId').equals(journey.id).sortBy('week'),
-    d.answers.where('journeyId').equals(journey.id).sortBy('createdAt'),
-  ]);
+const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy('createdAt');
   const prevDoubts = await d.doubts.where('journeyId').equals(journey.id).toArray();
   const prevComparisons = prevDoubts
     .map((x) => x.details?.comparison as Comparison | undefined)
@@ -106,7 +102,6 @@ export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
     rumourKey: input.rumourKey ?? c.rumourKey,
     sideEffect: input.sideEffect && { ...input.sideEffect, redness: m.closeup?.redness },
   };
-  if (m.shed) vIn.shed = { count: m.shed.count, previousCounts: prevShed.map((s) => s.count) };
   if (m.comparison) vIn.comparison = { result: m.comparison.result, confidence: m.comparison.confidence, previousResults: prevComparisons };
   if (c.doubtType === 'product_issue') {
     const expiry = m.product?.expiry ?? journey.expiry;
@@ -130,12 +125,7 @@ export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
   let confidence: Confidence | undefined;
   let nowPhoto: PhotoRef | undefined;
   const sure = (c: Confidence) => (c === 'high' ? 'Clear photo.' : c === 'medium' ? 'Fairly sure.' : 'Hard to tell from the photo.');
-  if (m.shed) {
-    const last = prevShed[prevShed.length - 1];
-    measurementLine = `About ${m.shed.count} hairs today${last ? `, about ${last.count} in week ${last.week}` : ''}. ${sure(m.shed.confidence)}`;
-    confidence = m.shed.confidence;
-    nowPhoto = m.shed.photo;
-  } else if (m.comparison) {
+  if (m.comparison) {
     const words = { less_visible_scalp: 'less scalp showing than when you started', about_same: 'about the same as when you started', more_visible_scalp: 'more scalp showing than when you started', unclear: 'hard to compare' };
     const view = (m.comparison.photo?.view ?? 'photo').replace('_', ' ');
     measurementLine = `${view.charAt(0).toUpperCase() + view.slice(1)}: ${words[m.comparison.result]}. ${sure(m.comparison.confidence)}`;
@@ -197,7 +187,7 @@ export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
   // Persist
   const doubtId = uid('d_');
   const answerId = uid('a_');
-  const photos = [m.shed?.photo, m.comparison?.photo, m.closeup?.photo, m.product?.photo].filter(Boolean) as PhotoRef[];
+  const photos = [m.comparison?.photo, m.closeup?.photo, m.product?.photo].filter(Boolean) as PhotoRef[];
   const dayOne = m.comparison?.dayOne ?? journey.baseline.photos[0];
   const answer: Answer = {
     id: answerId,
@@ -226,9 +216,8 @@ export async function resolveDoubt(input: ResolveInput): Promise<Answer> {
     return { ...answer, then: { markers: [] }, now: {}, whatItMeans: tpl.whatItMeans };
   }
 
-  await d.transaction('rw', [d.doubts, d.answers, d.photos, d.shedCounts], async () => {
+  await d.transaction('rw', [d.doubts, d.answers, d.photos], async () => {
     if (photos.length) await d.photos.bulkPut(photos.map((p) => ({ ...p, journeyId: journey.id })));
-    if (m.shed) await d.shedCounts.put({ id: uid('s_'), journeyId: journey.id, week, count: m.shed.count, range: m.shed.range, confidence: m.shed.confidence, blobId: m.shed.photo?.blobId, takenAt: new Date().toISOString() });
     await d.doubts.put({
       id: doubtId,
       journeyId: journey.id,

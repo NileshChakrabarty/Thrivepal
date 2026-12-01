@@ -20,14 +20,6 @@ export const CompareSchema = z.object({
 });
 export type CompareResult = z.infer<typeof CompareSchema>;
 
-export const ShedSchema = z.object({
-  estimatedCount: z.number().int().min(0).max(2000),
-  range: z.array(z.number().int().min(0)).length(2),
-  surfaceOk: z.boolean(),
-  confidence: conf,
-});
-export type ShedResult = z.infer<typeof ShedSchema>;
-
 export const CloseupSchema = z.object({
   flakes: z.number().int().min(0).max(3),
   redness: z.number().int().min(0).max(3),

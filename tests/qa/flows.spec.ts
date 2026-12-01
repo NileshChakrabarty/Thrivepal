@@ -93,12 +93,13 @@ test.describe('F6 week and supply from start dates', () => {
 test.describe('F2 Home chips and free text route correctly', () => {
   // Week 0 unless noted. capture = which photo step appears before the answer (or none).
   const cases: { id: string; when?: string; chip?: string; text?: string; capture: string | null; rule: RegExp }[] = [
-    { id: 'minoxidil-5', chip: 'shedding_increase', capture: 'drain', rule: /^R5_/ },
+    // Hair fall: hairs are never counted. With no first photo there is nothing to compare, so no photo step.
+    { id: 'minoxidil-5', chip: 'shedding_increase', capture: null, rule: /^R5_/ },
     { id: 'minoxidil-5', when: 'start-2-4', chip: 'shedding_increase', capture: null, rule: /^R3_/ },
     { id: 'minoxidil-5', chip: 'no_change', capture: null, rule: /^R6_/ },
     { id: 'minoxidil-5', chip: 'side_effect', capture: null, rule: /^R9_/ },
     { id: 'minoxidil-5', chip: 'worth_it', capture: null, rule: /^R10_/ },
-    // Beard: hair fall doesn't ask for a drain photo (by design: captureFor → none for non-hair).
+    // Beard: hair fall doesn't ask for a photo (by design: captureFor → none for non-hair).
     { id: 'beard-minoxidil', chip: 'shedding_increase', capture: null, rule: /^R5_|^R12_/ },
     { id: 'beard-minoxidil', chip: 'no_change', capture: null, rule: /^R6_/ },
     { id: 'beard-minoxidil', chip: 'side_effect', capture: null, rule: /^R9_/ },
@@ -111,7 +112,7 @@ test.describe('F2 Home chips and free text route correctly', () => {
     { id: 'minoxidil-5', text: 'my bottle has turned yellow', capture: 'bottle', rule: /^R2_/ },
     { id: 'minoxidil-5', text: 'I read on reddit that minoxidil is a scam', capture: null, rule: /^R11_/ },
     { id: 'minoxidil-5', text: 'kuch farak nahi pada', capture: null, rule: /^R6_/ },
-    { id: 'minoxidil-5', text: 'baal jhad rahe hain bahut', capture: 'drain', rule: /^R5_/ },
+    { id: 'minoxidil-5', text: 'baal jhad rahe hain bahut', capture: null, rule: /^R5_/ },
     { id: 't-booster', text: 'is it worth the paisa', capture: null, rule: /^R10_/ },
     { id: 'minoxidil-5', text: 'what time of day should I apply it', capture: null, rule: /^R12_|^R11_/ },
   ];
@@ -226,7 +227,7 @@ test.describe('F4 answer screen', () => {
     await tap(v(page, 'submit-text'));
     await v(page, 'answer-card').waitFor();
     await expect(v(page, 'headline')).toBeVisible();
-    await expect(v(page, 'diptych')).toContainText(/Before|When you started/i);
+    await expect(v(page, 'diptych')).toContainText(/Your first day/i);
     await expect(v(page, 'diptych')).toContainText(/Now|Today/i);
     const why = await v(page, 'what-it-means').innerText();
     expect(why.split(/(?<=[.!?])\s+/).filter(Boolean).length).toBeLessThanOrEqual(2);

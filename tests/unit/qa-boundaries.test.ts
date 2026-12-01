@@ -12,11 +12,11 @@ describe.each(PRODUCTS.map((c) => [c.id, c] as const))('%s boundaries', (_id, ca
       for (const week of [from, to]) expect(decideVerdict({ week, card, doubtType: 'shedding_increase' }).ruleId).toBe('R3_shedding_in_window');
     });
     it(`R5 just outside the window: weeks ${from - 1} and ${to + 1}`, () => {
-      for (const week of [from - 1, to + 1].filter((w) => w >= 0)) expect(decideVerdict({ week, card, doubtType: 'shedding_increase', shed: { count: 40, previousCounts: [40] } }).ruleId).toBe('R5_shedding_outside_window');
+      for (const week of [from - 1, to + 1].filter((w) => w >= 0)) expect(decideVerdict({ week, card, doubtType: 'shedding_increase', comparison: { result: 'about_same', confidence: 'high' } }).ruleId).toBe('R5_shedding_outside_window');
     });
-    it('R4 outside the window at exactly 1.5× the median is not a spike; just above is', () => {
-      expect(decideVerdict({ week: to + 1, card, doubtType: 'shedding_increase', shed: { count: 60, previousCounts: [40] } }).ruleId).toBe('R5_shedding_outside_window');
-      expect(decideVerdict({ week: to + 1, card, doubtType: 'shedding_increase', shed: { count: 61, previousCounts: [40] } }).ruleId).toBe('R4_shedding_spike');
+    it('R4 outside the window needs more scalp showing than day one, at least fairly sure', () => {
+      expect(decideVerdict({ week: to + 1, card, doubtType: 'shedding_increase', comparison: { result: 'more_visible_scalp', confidence: 'low' } }).ruleId).toBe('R5_shedding_outside_window');
+      expect(decideVerdict({ week: to + 1, card, doubtType: 'shedding_increase', comparison: { result: 'more_visible_scalp', confidence: 'medium' } }).ruleId).toBe('R4_shedding_spike');
     });
   }
   it(`R6 at week ${card.judgeAtWeek - 1}, R7/R8 from exactly judgeAtWeek ${card.judgeAtWeek}`, () => {

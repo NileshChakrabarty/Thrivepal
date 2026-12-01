@@ -44,13 +44,13 @@ describe('verdict engine R0–R12', () => {
     }
     expect(decideVerdict({ week: 5, card: minox, doubtType: 'shedding_increase' }).checkAtWeek).toBe(10);
   });
-  it('R4: shedding outside window and > 1.5× previous median → doctor', () => {
-    const r = decideVerdict({ week: 12, card: minox, doubtType: 'shedding_increase', shed: { count: 80, previousCounts: [40, 50] } });
+  it('R4: shedding outside window and the same-angle photo shows more scalp than day one → doctor', () => {
+    const r = decideVerdict({ week: 12, card: minox, doubtType: 'shedding_increase', comparison: { result: 'more_visible_scalp', confidence: 'medium' } });
     expect(r.ruleId).toBe('R4_shedding_spike');
     expect(r.verdict).toBe('talk_to_doctor');
   });
   it('R5: shedding outside window otherwise → too early, check in 4 weeks', () => {
-    const r = decideVerdict({ week: 12, card: minox, doubtType: 'shedding_increase', shed: { count: 60, previousCounts: [45] } });
+    const r = decideVerdict({ week: 12, card: minox, doubtType: 'shedding_increase', comparison: { result: 'about_same', confidence: 'medium' } });
     expect(r.ruleId).toBe('R5_shedding_outside_window');
     expect(r.verdict).toBe('too_early');
     expect(r.checkAtWeek).toBe(16);

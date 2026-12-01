@@ -1,0 +1,61 @@
+// More than one treatment: add, switch, and every per-treatment screen follows the one you picked.
+import { expect, test } from '@playwright/test';
+import { setupTyped, v } from './helpers';
+
+test('two treatments: add from Home, switch, menu lists both, refill links to that product on manmatters.com', async ({ page }) => {
+  await page.context().route('https://manmatters.com/**', (r) => r.fulfill({ body: 'Man Matters' }));
+  await setupTyped(page, 'minoxidil-5');
+  await expect(v(page, 'home-top')).toBeVisible();
+  await expect(v(page, 'just-added')).toContainText('Using anything else from Man Matters?');
+  await v(page, 'add-another').click();
+  await expect(page).toHaveURL(/\/add$/);
+  await v(page, 'product-search').fill('shilajit');
+  await expect(page.locator('[data-testid="product-tiles"] button[data-sku]')).toHaveCount(3);
+  await page.locator('[data-testid="product-tiles"] button[data-sku]').first().click();
+  await v(page, 'start-week').click();
+  await v(page, 'skip-bother').click();
+  await expect(v(page, 'treatments').locator('button[aria-pressed]')).toHaveCount(2);
+  await expect(v(page, 'home-title')).toContainText('Shilajit');
+
+  // Switch back from the strip
+  await v(page, 'treatments').locator('button[aria-pressed="false"]').click();
+  await expect(v(page, 'home-title')).toContainText('Minoxidil');
+
+  // Menu: this treatment, your treatments (both), add
+  await v(page, 'menu-button').click();
+  await expect(v(page, 'menu').locator('[data-testid^="menu-treatment-"]')).toHaveCount(2);
+  await expect(v(page, 'menu-add')).toBeVisible();
+  await v(page, 'menu-refill').click();
+  await expect(v(page, 'refill-yes')).toHaveAttribute('href', /^https:\/\/manmatters\.com\/dp\/.*/);
+  await expect(v(page, 'decide-switcher').locator('button')).toHaveCount(2);
+
+  // Regression: Refill → "I want to stop" from the menu used to stay on Refill.
+  await v(page, 'menu-button').click();
+  await v(page, 'menu-stop').click();
+  await expect(v(page, 'stop-flow')).toBeVisible();
+  await v(page, 'menu-button').click();
+  await v(page, 'menu-refill').click();
+  await expect(v(page, 'refill-flow')).toBeVisible();
+});
+
+test('account: member card and treatments; privacy: start date can be fixed; no hair counts anywhere', async ({ page }) => {
+  await setupTyped(page, 't-booster');
+  await page.goto('/account');
+  await expect(v(page, 'member-card')).toContainText('Member since');
+  await expect(v(page, 'member-line')).toContainText(/Week \d+ of|weeks of|top \d+%/);
+  await expect(v(page, 'account-treatments')).toContainText('Week');
+  const standing = await page.request.get('/api/account/standing');
+  expect(standing.ok()).toBe(true);
+  const s = await standing.json();
+  expect(s.members).toBeGreaterThanOrEqual(1);
+  expect(s.top === null || (s.top >= 1 && s.top <= 100)).toBe(true);
+
+  await page.goto('/privacy');
+  const date = page.locator('[data-testid^="start-"]:visible').first();
+  await date.fill('2026-10-01');
+  await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
+  await expect(v(page, 'stored-list')).toContainText('Voice notes');
+  await expect(page.locator('main')).not.toContainText(/hair count/i);
+  await page.goto('/');
+  await expect(v(page, 'home-title')).toContainText(/Week (8|9|10)\b/);
+});

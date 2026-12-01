@@ -2,7 +2,13 @@
 // Your account: name, email, what's stored, password, sign out, delete account.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Eye, EyeOff, Trophy } from 'lucide-react';
+import { treatmentShort } from '@/content/catalog';
+import { findProduct } from '@/content/products';
+import { switchTreatment, useMyJourneys } from '@/lib/journey';
+import { appNow } from '@/lib/settings';
+import { formatDate, weekOf } from '@/lib/time';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { authClient, useSession } from '@/lib/auth-client';
 import { db } from '@/lib/db';
@@ -29,6 +35,13 @@ export function Account() {
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const mine = useMyJourneys();
+  const [standing, setStanding] = useState<{ members: number; weeks: number; top: number | null } | null>(null);
+  useEffect(() => {
+    if (!session) return;
+    fetch('/api/account/standing', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(setStanding).catch(() => {});
+  }, [session]);
 
   if (isPending) return <div className="flex-1" aria-busy="true" />;
   if (!session) {
@@ -76,14 +89,30 @@ export function Account() {
         <p className="mt-2 text-ink-soft">Signed in as <span className="font-semibold text-ink" data-testid="account-email">{user.email}</span></p>
       </header>
 
-      <section aria-label="Stored in your account" className="rounded-[28px] border-2 border-ink bg-sky p-5 text-on-color md:p-7" data-testid="account-stored">
-        <MonoLabel as="h2" className="mb-2 !text-on-color">Stored in your account</MonoLabel>
-        <ul className="flex flex-col gap-1 text-[16px] font-medium leading-6">
-          <li>— treatments: {counts?.journeys ?? 0}</li>
-          <li>— answers: {counts?.answers ?? 0}</li>
-          <li>— photos: {counts?.photos ?? 0}</li>
-        </ul>
-        <p className="mt-3 text-[15px]">Member since {new Date(user.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}. <Link href="/privacy" className="font-semibold underline underline-offset-4">Settings &amp; privacy</Link></p>
+      <MemberCard since={new Date(user.createdAt)} standing={standing} journeys={mine ?? []} />
+
+      <section aria-label="Your treatments" className="flex flex-col gap-3" data-testid="account-treatments">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-[22px] font-extrabold">Your treatments</h2>
+          <Link href="/add" className="font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[5px]" data-testid="account-add">+ Add a treatment</Link>
+        </div>
+        {(mine ?? []).length === 0 ? <p className="text-ink-soft">None yet. <Link href="/" className="font-semibold underline">Set one up</Link>.</p> : (
+          <ul className="flex flex-col gap-2">
+            {(mine ?? []).map((j) => (
+              <li key={j.id}>
+                <Link href="/" onClick={() => switchTreatment(j.id)} className="tp-press flex items-center justify-between gap-3 rounded-[20px] border-2 border-line bg-card px-4 py-3 hover:border-ink">
+                  <span className="min-w-0"><span className="block truncate font-bold">{treatmentShort(j, findProduct(j.productId))}</span><span className="text-[14px] text-ink-soft">Started {formatDate(j.startDate)}</span></span>
+                  <span className="shrink-0 rounded-full border-2 border-ink bg-marigold px-3 py-0.5 text-[14px] font-bold text-on-color">Week {weekOf(j.startDate, appNow())}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-label="Stored in your account" className="rounded-[24px] border-2 border-line bg-card p-5" data-testid="account-stored">
+        <MonoLabel as="h2" className="mb-2">Stored in your account</MonoLabel>
+        <p className="text-[16px]">{counts?.journeys ?? 0} treatment{counts?.journeys === 1 ? '' : 's'} · {counts?.answers ?? 0} answer{counts?.answers === 1 ? '' : 's'} · {counts?.photos ?? 0} photo{counts?.photos === 1 ? '' : 's'}. <Link href="/privacy" className="font-semibold underline underline-offset-4">Settings &amp; privacy</Link></p>
       </section>
 
       <form onSubmit={saveName} className="flex flex-col gap-3 rounded-[28px] border-2 border-line bg-card p-5 md:p-7">
@@ -98,9 +127,17 @@ export function Account() {
 
       <form onSubmit={changePassword} className="flex flex-col gap-3 rounded-[28px] border-2 border-line bg-card p-5 md:p-7">
         <span className="text-[17px] font-bold">Change password</span>
-        <input className={field} type="password" placeholder="Current password" aria-label="Current password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
-        <input className={field} type="password" placeholder="New password (8+ characters)" aria-label="New password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
-        <InkButton type="submit" variant="outline" className="!w-auto self-start" disabled={!pw.current || !pw.next}>Change password</InkButton>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold text-ink-soft">Current password</span>
+          <input className={field} type={showPw ? 'text' : 'password'} value={pw.current} onChange={(e) => { setPw({ ...pw, current: e.target.value }); setPwMsg(null); }} autoComplete="current-password" />
+        </label>
+        <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold text-ink-soft">New password</span>
+          <input className={field} type={showPw ? 'text' : 'password'} value={pw.next} onChange={(e) => { setPw({ ...pw, next: e.target.value }); setPwMsg(null); }} autoComplete="new-password" aria-describedby="pw-rule" />
+        </label>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p id="pw-rule" className={pw.next && pw.next.length < 8 ? 'text-[14px] font-semibold text-tomato' : 'text-[14px] text-ink-soft'}>{pw.next.length >= 8 ? '✓ Long enough' : `At least 8 characters${pw.next ? ` · ${8 - pw.next.length} to go` : ''}`}</p>
+          <button type="button" onClick={() => setShowPw((v) => !v)} className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-ink-soft hover:text-ink" aria-pressed={showPw}>{showPw ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}{showPw ? 'Hide' : 'Show'} passwords</button>
+        </div>
+        <InkButton type="submit" variant="outline" className="!w-auto self-start" disabled={!pw.current || pw.next.length < 8}>Change password</InkButton>
         {pwMsg && <p role="status" className={pwMsg.ok ? 'font-semibold' : 'font-semibold text-tomato'}>{pwMsg.text}</p>}
       </form>
 
@@ -120,5 +157,31 @@ export function Account() {
         )}
       </section>
     </div>
+  );
+}
+
+/** Why it's worth staying: how long he's been at it, and — once there are enough members to mean something —
+ *  how that compares with other Thrivepal members. Never a claim about Man Matters' customers as a whole. */
+function MemberCard({ since, standing, journeys }: { since: Date; standing: { members: number; weeks: number; top: number | null } | null; journeys: import('@/lib/types').Journey[] }) {
+  const days = Math.max(1, Math.round((appNow().getTime() - since.getTime()) / 86_400_000));
+  const longest = [...journeys].sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+  const card = longest ? findProduct(longest.productId) : undefined;
+  const weeks = longest ? weekOf(longest.startDate, appNow()) : 0;
+  let line = 'Every week you stay with it is a week closer to knowing if it works.';
+  if (standing?.top != null) line = `You’re in the top ${standing.top}% of Thrivepal members for sticking with a treatment.`;
+  else if (longest && card) line = weeks >= card.judgeAtWeek
+    ? `${weeks} weeks of ${treatmentShort(longest, card)}. You’ve stayed long enough to judge it fairly — that’s the hard part done.`
+    : `Week ${weeks} of ${treatmentShort(longest, card)}. ${card.judgeAtWeek - weeks} more week${card.judgeAtWeek - weeks === 1 ? '' : 's'} to week ${card.judgeAtWeek}, when it’s fair to judge.`;
+  return (
+    <section className="tp-pop relative overflow-hidden rounded-[28px] border-2 border-ink bg-marigold p-5 text-on-color shadow-[var(--shadow-sticker)] md:p-7" aria-label="Your membership" data-testid="member-card">
+      <div className="flex items-start gap-4">
+        <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-ink bg-card" aria-hidden="true"><Trophy size={26} strokeWidth={2.25} /></span>
+        <div className="min-w-0">
+          <p className="text-[14px] font-bold uppercase tracking-wide opacity-80">Member since {since.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · {days} day{days === 1 ? '' : 's'}</p>
+          <p className="mt-1 font-display text-[24px] font-extrabold leading-8 md:text-[28px] md:leading-9" data-testid="member-line">{line}</p>
+          {standing?.top == null && standing && <p className="mt-2 text-[14px] opacity-80">Once more members join, you’ll see how you compare.</p>}
+        </div>
+      </div>
+    </section>
   );
 }

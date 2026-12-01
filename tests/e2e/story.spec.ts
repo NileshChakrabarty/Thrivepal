@@ -131,7 +131,7 @@ test('axe (WCAG 2.2 AA): the picker and steps from every story', async ({ page }
     await page.goto(url);
     await page.reload();
     await v(page, 'story').waitFor();
-    await page.waitForTimeout(600); // measuring at rest: entry animations finish before contrast is read
+    await page.waitForTimeout(1300); // measuring at rest: entry animations (chat messages arrive one by one) finish before contrast is read
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     for (const x of r.violations) found.push(`${url}: ${x.id} — ${x.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
   }

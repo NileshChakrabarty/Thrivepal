@@ -26,7 +26,8 @@ export interface Journey {
   id: string;
   isSample: boolean;
   personaId?: string;
-  productId: string;
+  productId: string; // the guidance card (what's normal week by week)
+  skuId?: string; // the exact Man Matters product (content/catalog.json)
   alsoUsing?: string[]; // other product card ids (e.g. Kabir also takes gummies)
   batch?: string;
   expiry?: string; // YYYY-MM

@@ -87,7 +87,7 @@ test('desktop is a full-width website: setup card, no phone frame, no margin not
   await expect(v(page, 'product-tiles')).toBeVisible();
   const main = await page.locator('main').evaluate((e) => e.getBoundingClientRect().width);
   expect(main).toBeGreaterThan(1100);
-  await expect(v(page, 'step-count')).toHaveText('1 of 4');
+  await expect(page.getByText('Step 1 of 4')).toBeVisible();
   await expect(page.getByText('Sample journeys')).toHaveCount(0);
   await expect(page.locator('aside')).toHaveCount(0);
   // Home is two columns on desktop: "Where you are" beside "How's it going?"

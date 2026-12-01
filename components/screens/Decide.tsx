@@ -1,13 +1,17 @@
 'use client';
 // Refill and "I want to stop". Never guilt, never a hidden cancel. One primary action per screen.
 import { useLayoutEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
+import { ExternalLink } from 'lucide-react';
+import { shopUrl, skuOf, treatmentShort } from '@/content/catalog';
 import { db, uid } from '@/lib/db';
-import { recordInsight, useActiveJourney } from '@/lib/journey';
+import { recordInsight, switchTreatment, useActiveJourney, useMyJourneys } from '@/lib/journey';
 import { appNow, useSettings } from '@/lib/settings';
 import { daysOfSupplyLeft } from '@/lib/supply';
 import { toISODate } from '@/lib/time';
 import type { Journey, ProductCard, QuitReason } from '@/lib/types';
-import { InkButton, RuledOption, Sheet, TextChip } from '@/components/primitives/base';
+import { InkButton, RuledOption, Sheet, TextChip, cx } from '@/components/primitives/base';
 import { TalkBox } from '@/components/primitives/TalkBox';
 import { StepArt } from '@/components/illustrations/brand';
 
@@ -21,15 +25,14 @@ const REASONS: { key: QuitReason; label: string }[] = [
 ];
 
 export function Decide() {
-  const [mode, setMode] = useState<'refill' | 'stop' | null>(null);
+  // The mode follows the URL, so Refill ⇄ I want to stop from the menu always switches (it used to stick).
+  const router = useRouter();
+  const mode = useSearchParams().get('mode') === 'refill' ? 'refill' : 'stop';
   // Next.js restores this page's old state when you come back; start fresh on every visit.
   const [visit, setVisit] = useState(0);
-  useLayoutEffect(() => {
-    setVisit((n) => n + 1);
-    setMode(new URLSearchParams(window.location.search).get('mode') === 'refill' ? 'refill' : 'stop');
-  }, []);
+  useLayoutEffect(() => { setVisit((n) => n + 1); }, []);
   const { journey, card, week, loading } = useActiveJourney();
-  if (!mode || loading) return <div className="flex-1" />;
+  if (loading) return <div className="flex-1" />;
   if (!journey || !card) {
     return (
       <Screen title="Set up your product first." testId="decide-empty">
@@ -38,7 +41,7 @@ export function Decide() {
     );
   }
   const ctx: Ctx = { journey, card, week };
-  return mode === 'refill' ? <Refill key={`r${visit}`} ctx={ctx} onNo={() => { window.history.replaceState(null, '', '/decide?mode=stop'); setMode('stop'); }} /> : <Stop key={`${journey.id}-${visit}`} ctx={ctx} />;
+  return mode === 'refill' ? <Refill key={`r${journey.id}-${visit}`} ctx={ctx} onNo={() => router.replace('/decide?mode=stop')} /> : <Stop key={`${journey.id}-${visit}`} ctx={ctx} />;
 }
 
 interface Ctx { journey: Journey; card: ProductCard; week: number }
@@ -46,28 +49,64 @@ interface Ctx { journey: Journey; card: ProductCard; week: number }
 function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
   const { journey, card, week } = ctx;
   const s = useSettings();
-  const [done, setDone] = useState<'full' | 'small' | null>(null);
+  const [done, setDone] = useState<'full' | 'have' | null>(null);
   const standardDose = card.doseOptions?.includes('twice') ? 'twice' : 'once';
   const daysLeft = daysOfSupplyLeft({ startDate: journey.startDate, lastRefillDate: journey.lastRefillDate, packDays: journey.packDays, doseFrequency: journey.doseFrequency, standardDose }, appNow());
   void s.timeOffsetDays; // re-render when demo time moves
-  const order = async (small: boolean) => {
+  const [prev, setPrev] = useState<{ last?: string; dates: string[] } | null>(null);
+  const order = async () => {
+    if (prev) return; // a double tap orders once
+    setPrev({ last: journey.lastRefillDate, dates: journey.refillDates ?? [] });
     const today = toISODate(appNow());
     await db().journeys.update(journey.id, { lastRefillDate: today, refillDates: [...(journey.refillDates ?? []), today] });
-    setDone(small ? 'small' : 'full');
+    setDone('full');
   };
+  const undo = async () => {
+    if (prev) await db().journeys.update(journey.id, { lastRefillDate: prev.last, refillDates: prev.dates });
+    setPrev(null);
+    setDone(null);
+  };
+  const sku = skuOf(journey);
+  const url = shopUrl(journey);
   if (done)
     return (
-      <Screen title={done === 'small' ? 'Smaller pack ordered.' : 'Reorder placed.'} line="This is a demo, so nothing was charged." testId="reorder-done">
+      <Screen title={done === 'have' ? 'Got it. New pack from today.' : 'Man Matters is open in a new tab.'} line={done === 'have' ? 'I’ll remind you before it runs out.' : 'Once you’ve ordered, your new pack counts from today. I’ll remind you before it runs out.'} testId="reorder-done">
         <InkButton href="/">Done</InkButton>
+        <InkButton variant="quiet" onClick={undo} className="self-center" testId="refill-undo">{done === 'have' ? 'Undo' : 'I didn’t order. Undo'}</InkButton>
       </Screen>
     );
   return (
-    <Screen title={`Reorder ${card.shortName}?`} line={`Week ${week}. About ${Math.max(0, daysLeft)} days left${daysLeft <= s.courierDelayDays + 3 ? ' — order soon, delivery can take a while.' : '.'}`} testId="refill-flow">
-      <InkButton onClick={() => order(false)} testId="refill-yes">Reorder</InkButton>
-      {card.smallerPack && <InkButton variant="quiet" onClick={() => order(true)} testId="refill-small" className="self-center">Order a smaller pack</InkButton>}
+    <Screen title={`Reorder ${treatmentShort(journey, card)}?`} line={!journey.lastRefillDate && daysLeft <= 0 ? `Week ${week}. No order logged yet — if you got a pack recently, tap “I just got a new pack”.` : `Week ${week}. About ${Math.max(0, daysLeft)} days left${daysLeft <= s.courierDelayDays + 3 ? ' — order soon, delivery can take a while.' : '.'}`} testId="refill-flow" top={<Switcher />}>
+      {sku && (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="mb-4 flex items-center gap-4 rounded-[20px] border-2 border-line bg-card p-3 hover:border-ink" data-testid="refill-product">
+          <span className="relative size-[72px] shrink-0 overflow-hidden rounded-[14px] border-2 border-ink bg-[#eef3fb]"><Image src={sku.img} alt="" fill sizes="72px" className="object-cover" /></span>
+          <span className="min-w-0"><span className="line-clamp-2 font-bold leading-5">{sku.name}</span><span className="text-[14px] font-semibold text-ink-soft">₹{sku.price.toLocaleString('en-IN')} on manmatters.com</span></span>
+        </a>
+      )}
+      <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="tp-press flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-ink bg-marigold px-6 text-[18px] font-bold text-on-color" data-testid="refill-yes">
+        Reorder on Man Matters <ExternalLink size={18} strokeWidth={2.25} aria-hidden="true" />
+      </a>
+      {card.smallerPack && <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="min-h-11 self-center pt-2 font-semibold text-ink underline underline-offset-[6px]" data-testid="refill-small">Choose a smaller pack there</a>}
+      <InkButton variant="quiet" onClick={async () => { await order(); setDone('have'); }} testId="refill-have" className="self-center">I just got a new pack</InkButton>
       <InkButton variant="quiet" href="/?ask=worth_it" testId="refill-unsure" className="self-center">Not sure it’s worth it</InkButton>
       <InkButton variant="quiet" onClick={onNo} testId="refill-no" className="self-center">I want to stop</InkButton>
     </Screen>
+  );
+}
+
+/** With more than one treatment: which one is this about? */
+function Switcher() {
+  const mine = useMyJourneys();
+  const { journey } = useActiveJourney();
+  if (!mine || mine.length < 2 || !journey) return null;
+  return (
+    <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Which treatment" data-testid="decide-switcher">
+      {mine.map((j) => (
+        <button key={j.id} type="button" onClick={() => switchTreatment(j.id)} aria-pressed={j.id === journey.id} className={cx('tp-press min-h-10 max-w-full truncate rounded-full border-2 px-4 text-[14px] font-bold', j.id === journey.id ? 'border-ink bg-ink text-cream' : 'border-line-strong bg-card')}>
+          {treatmentShort(j)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -104,7 +143,7 @@ function Stop({ ctx }: { ctx: Ctx }) {
 
   if (!reason)
     return (
-      <Screen title="What’s making you stop?" line="Any answer is fine." testId="stop-flow">
+      <Screen title={`What’s making you stop ${treatmentShort(journey, c)}?`} line="Any answer is fine. I’ll only show you what helps with it." testId="stop-flow" top={<Switcher />}>
         <div>
           {REASONS.map((r) => (
             <RuledOption key={r.key} onClick={() => (r.key === 'other' ? setTyping(true) : pick(r.key))} testId={`reason-${r.key}`}>
@@ -119,8 +158,8 @@ function Stop({ ctx }: { ctx: Ctx }) {
   if (reason === 'too_early' && week < c.judgeAtWeek) {
     const n = c.judgeAtWeek - week;
     return (
-      <Screen title={`Week ${week} is early to judge.`} line={`Most people see change from week ${c.judgeAtWeek} — ${n} week${n === 1 ? '' : 's'} away.`} testId={id}>
-        <InkButton href="/">Keep going</InkButton>
+      <Screen title={`Week ${week} is too early to judge.`} line={`If it’s going to work for you, it usually shows from week ${c.judgeAtWeek}. That’s ${n} week${n === 1 ? '' : 's'} away. Stop now and you won’t find out.`} testId={id}>
+        <InkButton href="/">Okay, I’ll keep going</InkButton>
         <InkButton variant="quiet" onClick={() => setStopped(true)} className="self-center" testId="stop-anyway">Stop anyway</InkButton>
       </Screen>
     );
@@ -187,10 +226,11 @@ function Stop({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function Screen({ title, line, children, testId }: { title: string; line?: string; children: React.ReactNode; testId: string }) {
+function Screen({ title, line, children, testId, top }: { title: string; line?: string; children: React.ReactNode; testId: string; top?: React.ReactNode }) {
   return (
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid={testId}>
       <Sheet sticker className="tp-pop w-full max-w-[640px] p-6 md:p-10">
+        {top}
         <h1 className="text-h1">{title}</h1>
         {line && <p className="mt-2 text-ink-soft">{line}</p>}
         <div className="mt-8 flex flex-col gap-2">{children}</div>

@@ -1,0 +1,120 @@
+{
+  "id": "hair-serum",
+  "name": "Hair serum (non-prescription, peptides and plant extracts)",
+  "shortName": "Hair serum",
+  "brandLine": "Man Matters · hair support",
+  "category": "hair",
+  "isRx": false,
+  "courseWeeks": 16,
+  "judgeAtWeek": 12,
+  "packOptions": [
+    {
+      "label": "One bottle · about 1 month",
+      "days": 30
+    }
+  ],
+  "captureType": [
+    "scalp"
+  ],
+  "photoViews": [
+    "hairline",
+    "left_temple",
+    "crown"
+  ],
+  "dimensions": [
+    "shedding",
+    "temples",
+    "crown",
+    "confidence_social"
+  ],
+  "phases": [
+    {
+      "fromWeek": 0,
+      "toWeek": 4,
+      "name": "starting",
+      "whatsNormal": "Nothing shows yet. Use it every day."
+    },
+    {
+      "fromWeek": 4,
+      "toWeek": 12,
+      "name": "settling",
+      "whatsNormal": "Some notice less hair fall. Change is slow."
+    },
+    {
+      "fromWeek": 12,
+      "toWeek": 16,
+      "name": "judge results",
+      "whatsNormal": "A fair time to decide if it helps you."
+    }
+  ],
+  "expectations": {
+    "early": "A serum supports your hair. It works slowly, and it isn't a prescription treatment.",
+    "whenChangeShows": "If it helps, less hair fall usually shows by week 12.",
+    "whatWorkingMeans": "Working means less hair fall and the same or less scalp showing than when you started."
+  },
+  "signalsOfWorking": [
+    "Less hair fall when washing",
+    "Scalp showing about the same or less"
+  ],
+  "commonEffects": [
+    {
+      "key": "itch",
+      "label": "Itch or redness",
+      "tips": [
+        "Apply to a dry scalp.",
+        "Use the amount on the pack, not more.",
+        "Patch-test on a small area if it stings."
+      ],
+      "seeDoctorIf": [
+        "Redness that spreads or blisters"
+      ]
+    },
+    {
+      "key": "sticky",
+      "label": "Sticky or greasy hair",
+      "tips": [
+        "Apply at night and let it dry before sleeping.",
+        "Use a light, gentle shampoo in the morning."
+      ],
+      "seeDoctorIf": [
+        "Rash on the scalp"
+      ]
+    }
+  ],
+  "redFlags": [
+    "Severe rash or swelling"
+  ],
+  "rumours": [
+    {
+      "key": "serum_enough",
+      "claim": "A serum alone will regrow hair",
+      "answer": "Non-prescription serums can support hair, but for pattern hair loss a doctor-prescribed treatment does most of the work.",
+      "switchingCost": "A doctor can tell you which stage you're at and what fits."
+    }
+  ],
+  "storage": [
+    "Store below 30°C, cap closed."
+  ],
+  "essentials": "If money is tight, ask a doctor whether a prescription treatment would suit you better.",
+  "nudges": [
+    {
+      "week": 4,
+      "text": "Week 4 check"
+    },
+    {
+      "week": 12,
+      "text": "Week 12 check"
+    }
+  ],
+  "sources": [
+    {
+      "title": "DermNet — Male pattern hair loss",
+      "url": "https://dermnetnz.org/topics/male-pattern-hair-loss"
+    }
+  ],
+  "sourceStatus": "to_verify",
+  "sideEffectChip": "Itch or sticky scalp",
+  "doseOptions": [
+    "once"
+  ]
+}

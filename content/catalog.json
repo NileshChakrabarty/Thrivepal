@@ -1,0 +1,452 @@
+[
+ {
+  "id": "1587",
+  "name": "Hair Strengthening Serum (90ml)",
+  "price": 249,
+  "url": "https://manmatters.com/dp/1587",
+  "img": "/mm/1587.png",
+  "concern": "hair",
+  "guide": "hair-serum"
+ },
+ {
+  "id": "1596",
+  "name": "DHT Blocking Shampoo (200ml)",
+  "price": 399,
+  "url": "https://manmatters.com/dp/p-anti-hairfall-shampoo/1596",
+  "img": "/mm/1596.png",
+  "concern": "hair",
+  "guide": "dht-shampoo"
+ },
+ {
+  "id": "1605",
+  "name": "Biotin Hair Gummies (30N)",
+  "price": 549,
+  "url": "https://manmatters.com/dp/1605",
+  "img": "/mm/1605.jpg",
+  "concern": "hair",
+  "guide": "biotin-gummies"
+ },
+ {
+  "id": "1613",
+  "name": "5% Minoxidil + Procapil (Growmax)",
+  "price": 699,
+  "url": "https://manmatters.com/dp/1613",
+  "img": "/mm/1613.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "100379",
+  "name": "Stage 2 Hair Regrowth Kit - 3M",
+  "price": 2996,
+  "url": "https://manmatters.com/dp/100379",
+  "img": "/mm/100379.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "141464",
+  "name": "Stage 2 Hair Regrowth Kit",
+  "price": 1248,
+  "url": "https://manmatters.com/dp/141464",
+  "img": "/mm/141464.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "252370",
+  "name": "5% Minoxidil + Procapil (Growmax) 180ml",
+  "price": 1947,
+  "url": "https://manmatters.com/dp/252370",
+  "img": "/mm/252370.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2007083",
+  "name": "5% Minoxidil + 0.1% Finasteride (Minoxifin)",
+  "price": 799,
+  "url": "https://manmatters.com/dp/p-minoxifin/2007083",
+  "img": "/mm/2007083.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2023006",
+  "name": "Stage 3 Hair Regrowth Kit (1 year+)",
+  "price": 1599,
+  "url": "https://manmatters.com/dp/2023006",
+  "img": "/mm/2023006.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2023074",
+  "name": "Severe Flakes Kit",
+  "price": 599,
+  "url": "https://manmatters.com/dp/2023074",
+  "img": "/mm/2023074.jpg",
+  "concern": "dandruff",
+  "guide": "keto-shampoo"
+ },
+ {
+  "id": "2023126",
+  "name": "Advanced Hair Serum Roll On",
+  "price": 449,
+  "url": "https://manmatters.com/dp/advanced-hair-regrowth-serum/2023126",
+  "img": "/mm/2023126.jpg",
+  "concern": "hair",
+  "guide": "hair-serum"
+ },
+ {
+  "id": "2023128",
+  "name": "Minoxidil Tablets IP 2.5 mg (60 tablets)",
+  "price": 998,
+  "url": "https://manmatters.com/dp/Oral%20minoxidil%20for%20beard%20growth/2023128",
+  "img": "/mm/2023128.jpg",
+  "concern": "hair",
+  "guide": "oral-minoxidil"
+ },
+ {
+  "id": "2023141",
+  "name": "10% Minoxidil + Finasteride (Growmax+)",
+  "price": 849,
+  "url": "https://manmatters.com/dp/2023141",
+  "img": "/mm/2023141.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2023203",
+  "name": "Stage 1 Anti-Hairfall Kit",
+  "price": 1049,
+  "url": "https://manmatters.com/dp/anti-hair-fall-shampoo-300ml/2023203",
+  "img": "/mm/2023203.jpg",
+  "concern": "hair",
+  "guide": "hair-serum"
+ },
+ {
+  "id": "2024056",
+  "name": "Stage 3 Hair Regrowth Kit (35+)",
+  "price": 1699,
+  "url": "https://manmatters.com/dp/1x-minoxifin-1x-nourish-hair-gummies/2024056",
+  "img": "/mm/2024056.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2024057",
+  "name": "Stage 3 Hair Regrowth Kit for 26-34 yrs",
+  "price": 1649,
+  "url": "https://manmatters.com/dp/1x-minoxifin-1x-nourish-hair-gummies/2024057",
+  "img": "/mm/2024057.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2024137",
+  "name": "Advanced Growmax Serum (120 ml)",
+  "price": 1398,
+  "url": "https://manmatters.com/dp/2024137",
+  "img": "/mm/2024137.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2024138",
+  "name": "Advanced Growmax Serum (180 ml)",
+  "price": 1749,
+  "url": "https://manmatters.com/dp/2024138",
+  "img": "/mm/2024138.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2024142",
+  "name": "Stage 1 Hair Regrowth Kit 6 months+ (26-34)",
+  "price": 1149,
+  "url": "https://manmatters.com/dp/2024142",
+  "img": "/mm/2024142.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2024149",
+  "name": "Stage 1 Hair Regrowth Kit 6 months+ (35+)",
+  "price": 1349,
+  "url": "https://manmatters.com/dp/2024149",
+  "img": "/mm/2024149.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2024153",
+  "name": "Man Matters Beard Serum",
+  "price": 549,
+  "url": "https://manmatters.com/dp/beardmax-growth-serum-30-ml/2024153",
+  "img": "/mm/2024153.jpg",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "2024233",
+  "name": "Beard Growth Kit for 22-28 + Lifestyle Concern",
+  "price": 1549,
+  "url": "https://manmatters.com/dp/beard-growth-kit-1-month-pack/2024233",
+  "img": "/mm/2024233.jpg",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "2024301",
+  "name": "Beard Serum Roll-On",
+  "price": 232,
+  "url": "https://manmatters.com/dp/beardmax-growth-serum-25-ml-roll-on/2024301",
+  "img": "/mm/2024301.jpg",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "2024337",
+  "name": "Beard Gummies for Less Dense beard - 2 Months",
+  "price": 749,
+  "url": "https://manmatters.com/dp/beard-growth-kit-1-month-pack/2024337",
+  "img": "/mm/2024337.jpg",
+  "concern": "beard",
+  "guide": "biotin-gummies"
+ },
+ {
+  "id": "2024396",
+  "name": "Shilajit Gummies (15 days Pack)",
+  "price": 549,
+  "url": "https://manmatters.com/dp/shilajit-gummies/2024396",
+  "img": "/mm/2024396.jpg",
+  "concern": "energy",
+  "guide": "t-booster"
+ },
+ {
+  "id": "2024397",
+  "name": "Shilajit Gummies (1 Month Pack)",
+  "price": 899,
+  "url": "https://manmatters.com/dp/shilajit-gummies/2024397",
+  "img": "/mm/2024397.jpg",
+  "concern": "energy",
+  "guide": "t-booster"
+ },
+ {
+  "id": "2024466",
+  "name": "Hair Health Booster",
+  "price": 293,
+  "url": "https://manmatters.com/dp/daily-heath-booster/2024466",
+  "img": "/mm/2024466.jpg",
+  "concern": "hair",
+  "guide": "biotin-gummies"
+ },
+ {
+  "id": "2024468",
+  "name": "Shilajit Gummies Advanced (1 Month Pack)",
+  "price": 999,
+  "url": "https://manmatters.com/dp/shilajit-gummies/2024468",
+  "img": "/mm/2024468.jpg",
+  "concern": "energy",
+  "guide": "t-booster"
+ },
+ {
+  "id": "2025026",
+  "name": "Stage 1 Hairfall Kit",
+  "price": 899,
+  "url": "https://manmatters.com/dp/1x-anti-hairfall-shampoo-300ml-1x-hair-gummies/2025026",
+  "img": "/mm/2025026.jpg",
+  "concern": "hair",
+  "guide": "hair-serum"
+ },
+ {
+  "id": "2025050",
+  "name": "Advanced Anti-Dandruff Shampoo for Men",
+  "price": 549,
+  "url": "https://manmatters.com/dp/advance-ads/2025050",
+  "img": "/mm/2025050.jpg",
+  "concern": "dandruff",
+  "guide": "keto-shampoo"
+ },
+ {
+  "id": "2025060",
+  "name": "Anti - Dandruff Pro Kit",
+  "price": 848,
+  "url": "https://manmatters.com/dp/advance-ads/2025060",
+  "img": "/mm/2025060.jpg",
+  "concern": "dandruff",
+  "guide": "keto-shampoo"
+ },
+ {
+  "id": "2025084",
+  "name": "Anti Hairfall Kit for Dandruff",
+  "price": 1349,
+  "url": "https://manmatters.com/dp/anti-hair-fall-shampoo-300ml/2025084",
+  "img": "/mm/2025084.jpg",
+  "concern": "dandruff",
+  "guide": "keto-shampoo"
+ },
+ {
+  "id": "2025093",
+  "name": "Advanced Hair Regrowth Regime",
+  "price": 1599,
+  "url": "https://manmatters.com/dp/1x-minoxifin-1x-nourish-hair-gummies/2025093",
+  "img": "/mm/2025093.png",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2025116",
+  "name": "5% Minoxidil + 0.1% Finasteride with Cetosomal Technology (Minoxifin Advanced)",
+  "price": 999,
+  "url": "https://manmatters.com/dp/minoxidil-5-0-1-finasteride/2025116",
+  "img": "/mm/2025116.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "2861144",
+  "name": "Stage 3 Hair Regrowth Kit",
+  "price": 1399,
+  "url": "https://manmatters.com/dp/2861144",
+  "img": "/mm/2861144.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "3526736",
+  "name": "2% Ketoconazole Anti-Dandruff Shampoo (100 ml)",
+  "price": 349,
+  "url": "https://manmatters.com/dp/p-keto-power-shampoo/3526736",
+  "img": "/mm/3526736.png",
+  "concern": "dandruff",
+  "guide": "keto-shampoo"
+ },
+ {
+  "id": "5100216",
+  "name": "Flakes Removal Lotion",
+  "price": 299,
+  "url": "https://manmatters.com/dp/p-dandruff-lotion/5100216",
+  "img": "/mm/5100216.png",
+  "concern": "dandruff",
+  "guide": "keto-shampoo"
+ },
+ {
+  "id": "6102393",
+  "name": "Biotin Hair Gummies (60N)",
+  "price": 849,
+  "url": "https://manmatters.com/dp/6102393",
+  "img": "/mm/6102393.jpg",
+  "concern": "hair",
+  "guide": "biotin-gummies"
+ },
+ {
+  "id": "11954287",
+  "name": "Beardmax Growth Serum (30 ml)",
+  "price": 449,
+  "url": "https://manmatters.com/dp/p-beardmax-5-minoxidil-beard-growth-serum-30-ml-/11954287",
+  "img": "/mm/11954287.jpg",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "13738888",
+  "name": "BeardMax (2 Month Pack)",
+  "price": 699,
+  "url": "https://manmatters.com/dp/beardmax-2-month-pack/13738888",
+  "img": "/mm/13738888.png",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "16755529",
+  "name": "1x DHT Blocking Shampoo (300ml) + 1x Growmax",
+  "price": 899,
+  "url": "https://manmatters.com/dp/16755529",
+  "img": "/mm/16755529.png",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "22189260",
+  "name": "Beard Gummies (30N)",
+  "price": 499,
+  "url": "https://manmatters.com/dp/beard-gummies-30n/22189260",
+  "img": "/mm/22189260.jpg",
+  "concern": "beard",
+  "guide": "biotin-gummies"
+ },
+ {
+  "id": "25750445",
+  "name": "Beard Activator Kit",
+  "price": 898,
+  "url": "https://manmatters.com/dp/25750445",
+  "img": "/mm/25750445.jpg",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "26166902",
+  "name": "Beard Activator Kit (2 Months Pack)",
+  "price": 1199,
+  "url": "https://manmatters.com/dp/26166902",
+  "img": "/mm/26166902.jpg",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "26166915",
+  "name": "Stage 4 Hair Regrowth Solution",
+  "price": 1459,
+  "url": "https://manmatters.com/dp/1x-minoxifin-1x-nourish-hair-gummies/26166915",
+  "img": "/mm/26166915.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "26166937",
+  "name": "Advanced Growmax (60ml) + Biotin Hair Gummies (30)",
+  "price": 1299,
+  "url": "https://manmatters.com/dp/26166937",
+  "img": "/mm/26166937.jpg",
+  "concern": "hair",
+  "guide": "minoxidil-5"
+ },
+ {
+  "id": "26166956",
+  "name": "Advanced Hair Serum",
+  "price": 649,
+  "url": "https://manmatters.com/dp/26166956",
+  "img": "/mm/26166956.jpg",
+  "concern": "hair",
+  "guide": "hair-serum"
+ },
+ {
+  "id": "26166957",
+  "name": "Minoxidil Tablets IP 2.5 mg - 30 tablets",
+  "price": 499,
+  "url": "https://manmatters.com/dp/minoxidil-5-procapil-60ml/26166957",
+  "img": "/mm/26166957.jpg",
+  "concern": "hair",
+  "guide": "oral-minoxidil"
+ },
+ {
+  "id": "26166966",
+  "name": "Beard Growth Kit for Low Beard",
+  "price": 1199,
+  "url": "https://manmatters.com/dp/beard-growth-kit-1-month-pack/26166966",
+  "img": "/mm/26166966.jpg",
+  "concern": "beard",
+  "guide": "beard-minoxidil"
+ },
+ {
+  "id": "26167098",
+  "name": "Advanced Growmax + Minoxidil Tablets IP 2.5 mg (30 tablets)",
+  "price": 1248,
+  "url": "https://manmatters.com/dp/26167098",
+  "img": "/mm/26167098.jpg",
+  "concern": "hair",
+  "guide": "oral-minoxidil"
+ }
+]

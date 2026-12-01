@@ -20,6 +20,7 @@ import { GuidedCamera, type CaptureResult } from '@/components/GuidedCamera';
 import { Thinking } from '@/components/Thinking';
 import { SafetyCard } from '@/components/AnswerCard';
 import { AnswerScreen } from './AnswerScreen';
+import { HomeTop } from '@/components/HomeTop';
 
 type Stage = 'input' | 'effect' | 'triggers' | 'rumour' | 'worth' | 'capture' | 'questions' | 'thinking' | 'safety';
 
@@ -366,12 +367,19 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
     );
   };
 
-  return (
+  const shell = (
     <TreatmentShell journey={journey} card={card} week={week}>
       <Sheet sticker className="p-6 md:p-10" key={stage}>
         <div className="tp-fade">{view()}</div>
       </Sheet>
     </TreatmentShell>
+  );
+  if (journey.isSample || onAnswer) return shell;
+  return (
+    <div className="flex flex-1 flex-col gap-2">
+      <HomeTop journey={journey} card={card} week={week} />
+      {shell}
+    </div>
   );
 }
 

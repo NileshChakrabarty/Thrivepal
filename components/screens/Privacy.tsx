@@ -1,21 +1,30 @@
 'use client';
 // Settings & privacy. Plain rows. Signed in: records sync to your account; examples stay on this device.
 import { useState } from 'react';
+import Link from 'next/link';
+import { Camera, ChevronRight, MessageCircle, Mic } from 'lucide-react';
+import { treatmentShort } from '@/content/catalog';
+import { toISODate } from '@/lib/time';
+import { appNow } from '@/lib/settings';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, deleteEverything } from '@/lib/db';
 import { deleteAllData } from '@/lib/sync/client';
 import { useSession } from '@/lib/auth-client';
 import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/settings';
-import { useActiveJourney } from '@/lib/journey';
+import { useActiveJourney, useMyJourneys } from '@/lib/journey';
 import { InkButton, MonoLabel, TextChip, Toggle } from '@/components/primitives/base';
 
 export function Privacy() {
   const s = useSettings();
   const { journey, week } = useActiveJourney();
+  const mine = useMyJourneys();
+  const [dateSaved, setDateSaved] = useState<string | null>(null);
   const counts = useLiveQuery(async () => {
     const d = db();
-    const [journeys, doubts, answers, photos, shed, blobs] = await Promise.all([d.journeys.count(), d.doubts.count(), d.answers.count(), d.photos.count(), d.shedCounts.count(), d.blobs.count()]);
-    return { journeys, doubts, answers, photos, shed, blobs };
+    const own = <T extends { journeyId?: string }>(x: T) => !String(x.journeyId ?? '').startsWith('sample-');
+    const [journeys, doubts, answers, photos] = await Promise.all([d.journeys.filter((j) => !j.isSample).toArray(), d.doubts.filter(own).toArray(), d.answers.filter(own).count(), d.photos.filter(own).count()]);
+    const voice = journeys.filter((j) => j.baseline.audioBlobId).length + doubts.filter((x) => x.input.audioBlobId).length;
+    return { answers, photos, voice };
   }, []);
   const { data: session } = useSession();
   const signedIn = !!session;
@@ -36,15 +45,32 @@ export function Privacy() {
         <p className="mt-2 text-ink-soft">{signedIn ? 'What you add is saved to your account, privately.' : 'Examples stay on this device.'}</p>
       </header>
 
-      <section aria-label={signedIn ? 'In your account' : 'On this device'} className="rounded-[28px] border-2 border-ink bg-mint p-5 text-on-color md:p-7">
-        <MonoLabel as="h2" className="mb-2 !text-on-color">{signedIn ? 'In your account' : 'On this device'}</MonoLabel>
-        <ul className="flex flex-col gap-1 text-[16px] font-medium leading-6" data-testid="stored-list">
-          <li>— your product and start date</li>
-          <li>— what you said ({(counts?.doubts ?? 0) + (counts?.journeys ?? 0)} time{(counts?.doubts ?? 0) + (counts?.journeys ?? 0) === 1 ? '' : 's'})</li>
-          <li>— photos and voice notes ({counts?.blobs ?? 0})</li>
-          <li>— answers ({counts?.answers ?? 0}) and hair counts ({counts?.shed ?? 0})</li>
+      <section aria-label="Your treatments" className="rounded-[28px] border-2 border-line bg-card px-5 md:px-7" data-testid="privacy-treatments">
+        <h2 className="pt-5 font-display text-[20px] font-extrabold">Your treatments</h2>
+        <p className="text-small text-ink-soft">Got the start date wrong? Fix it here. Weeks and answers follow it.</p>
+        {(mine ?? []).length === 0 && <p className="py-4 text-ink-soft">None yet.</p>}
+        {(mine ?? []).map((j) => (
+          <label key={j.id} className="flex min-h-[64px] flex-wrap items-center justify-between gap-3 border-b-2 border-line py-3 last:border-b-0">
+            <span className="min-w-0"><span className="block truncate text-[16px] font-bold">{treatmentShort(j)}</span><span className="text-small text-ink-soft">Started on</span></span>
+            <input type="date" value={j.startDate} max={toISODate(appNow())} aria-label={`Start date for ${treatmentShort(j)}`} onChange={async (e) => { const v = e.target.value; if (!v || v > toISODate(appNow())) return; await db().journeys.update(j.id, { startDate: v }); setDateSaved(j.id); }} className="min-h-11 rounded-full border-2 border-line-strong bg-card px-4 font-semibold focus:border-ink focus:outline-none" data-testid={`start-${j.id}`} />
+            {dateSaved === j.id && <span role="status" className="w-full text-[14px] font-semibold text-teal-ink">Saved.</span>}
+          </label>
+        ))}
+      </section>
+
+      <section aria-label={signedIn ? 'In your account' : 'On this device'} className="rounded-[28px] border-2 border-ink bg-mint p-5 text-on-color md:p-7" data-testid="stored-list">
+        <MonoLabel as="h2" className="mb-3 !text-on-color">{signedIn ? 'Your data, in your account' : 'On this device'}</MonoLabel>
+        <ul className="flex flex-col gap-2">
+          {[
+            { Icon: Camera, label: 'Photos', n: counts?.photos ?? 0, href: '/photos' },
+            { Icon: Mic, label: 'Voice notes', n: counts?.voice ?? 0 },
+            { Icon: MessageCircle, label: 'Answers', n: counts?.answers ?? 0, href: '/answers' },
+          ].map(({ Icon, label, n, href }) => {
+            const inner = <><Icon size={20} strokeWidth={2.25} aria-hidden="true" /><span className="flex-1 font-bold">{label}</span><span className="font-semibold">{n}</span>{href && <ChevronRight size={18} aria-hidden="true" />}</>;
+            return <li key={label}>{href ? <Link href={href} className="flex min-h-12 items-center gap-3 rounded-[16px] bg-card/70 px-4 hover:bg-card">{inner}</Link> : <span className="flex min-h-12 items-center gap-3 rounded-[16px] bg-card/70 px-4">{inner}</span>}</li>;
+          })}
         </ul>
-        <p className="mt-3 text-[15px]">{signedIn ? 'Stored in our database and private file store; photos are only shown to you, after you sign in. ' : ''}When you ask, your words or photo go to our AI providers (Google, Groq, OpenRouter, Sarvam) and straight back; they don’t keep them. No ads, no tracking.</p>
+        <p className="mt-4 text-[15px]">{signedIn ? 'Stored in our database and private file store; photos are only shown to you, after you sign in. ' : ''}When you ask, your words or photo go to our AI providers (Google, Groq, OpenRouter, Sarvam) and straight back; they don’t keep them. No ads, no tracking.</p>
       </section>
 
       <section aria-label="Settings" className="rounded-[28px] border-2 border-line bg-card px-5 md:px-7">

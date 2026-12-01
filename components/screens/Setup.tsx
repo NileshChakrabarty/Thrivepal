@@ -1,8 +1,12 @@
 'use client';
-// First visit: product → when you started → what's bothering you → (hair/beard) one photo → Home.
+// First visit (or "Add a treatment"): product → when you started → what's bothering you → (hair/scalp) one photo → Home.
 // Step 3 quietly becomes the starting point he is compared against later.
 import { useEffect, useState } from 'react';
-import { PRODUCTS, findProduct } from '@/content/products';
+import { useRouter } from 'next/navigation';
+import { skuForGuide, type Sku } from '@/content/catalog';
+import { JUST_ADDED, useMyJourneys } from '@/lib/journey';
+import { ProductPicker } from '@/components/ProductPicker';
+import { findProduct } from '@/content/products';
 import { db, putBlob, uid } from '@/lib/db';
 import { callAI } from '@/lib/ai/client';
 import { BaselineSchema } from '@/lib/ai/schemas';
@@ -16,7 +20,7 @@ import type { Journey, PhotoRef, ProductCard } from '@/lib/types';
 import { GuidedCamera, type CaptureResult } from '@/components/GuidedCamera';
 import { TalkBox, type VoiceResult } from '@/components/primitives/TalkBox';
 import { InkButton, RuledOption, TextChip } from '@/components/primitives/base';
-import { CATEGORY, ProductArt, StepArt } from '@/components/illustrations/brand';
+import { StepArt } from '@/components/illustrations/brand';
 import { SafetyCard } from '@/components/AnswerCard';
 
 type StepId = 'product' | 'scan' | 'start' | 'bother' | 'photo' | 'camera';
@@ -38,9 +42,12 @@ const VIEW_GUIDE: Record<string, string> = {
   chin: 'Chin, straight on.',
 };
 
-export function Setup() {
+export function Setup({ adding = false }: { adding?: boolean }) {
+  const router = useRouter();
+  const mine = useMyJourneys();
   const [step, setStep] = useState<StepId>('product');
   const [productId, setProductId] = useState<string | null>(null);
+  const [sku, setSku] = useState<Sku | undefined>();
   const [batch, setBatch] = useState<string | undefined>();
   const [expiry, setExpiry] = useState<string | undefined>();
   const [scanNote, setScanNote] = useState<string | null>(null);
@@ -67,7 +74,7 @@ export function Setup() {
     const res = await analyzeLabel(r.blob);
     setBatch(res?.batch ?? undefined);
     setExpiry(res?.expiry ?? undefined);
-    if (res?.productIdFromList) { setProductId(res.productIdFromList); setScanNote(null); setStep('start'); }
+    if (res?.productIdFromList) { setProductId(res.productIdFromList); setSku(skuForGuide(res.productIdFromList)); setScanNote(null); setStep('start'); }
     else setScanNote('I couldn’t read the product. Pick it below.');
   };
 
@@ -88,6 +95,7 @@ export function Setup() {
       id,
       isSample: false,
       productId: card.id,
+      skuId: sku?.id,
       batch,
       expiry,
       startDate,
@@ -103,7 +111,9 @@ export function Setup() {
       await d.journeys.put(j);
       if (photos.length) await d.photos.bulkPut(photos);
     });
+    try { sessionStorage.setItem(JUST_ADDED, id); } catch {}
     setSettings({ activeJourneyId: id });
+    if (adding) router.push('/');
     // Sharper markers in the background, if AI is available. Never blocks him.
     if (transcript) {
       callAI('baseline', { text: transcript, productId: card.id, dimensions: card.dimensions }, BaselineSchema).then(async (ai) => {
@@ -132,9 +142,9 @@ export function Setup() {
 
   return (
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid="setup" data-step={step}>
-      <div className="tp-pop flex w-full max-w-[760px] flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card md:min-h-[520px] md:flex-row">
+      <div className={`tp-pop flex w-full flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card md:min-h-[520px] md:flex-row ${visible === 'product' ? 'max-w-[1000px]' : 'max-w-[760px]'}`}>
         {/* Solid colour panel: illustration + step number (DESIGN §6.2) */}
-        <div className={`flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-4 text-on-color md:w-1/3 md:flex-col md:justify-center md:border-b-0 md:border-r-2 md:py-10 ${PANEL[n]}`}>
+        <div className={`${visible === 'product' ? 'hidden' : 'flex'} items-center justify-between gap-4 border-b-2 border-ink px-5 py-4 text-on-color md:w-1/3 md:flex-col md:justify-center md:border-b-0 md:border-r-2 md:py-10 ${PANEL[n]}`}>
           <StepArt step={n} className="size-16 md:size-32" />
           <p className="text-[15px] font-bold" data-testid="step-count">{n} of {total}</p>
         </div>
@@ -146,37 +156,19 @@ export function Setup() {
 
           {visible === 'product' && (
             <>
-              <h1 className="text-h1">Which Man Matters product are you using?</h1>
-              {scanNote ? <p className="mt-2 font-semibold text-tomato" role="status">{scanNote}</p> : <p className="mt-2 text-ink-soft">Tap yours.</p>}
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="product-tiles">
-                {PRODUCTS.map((p) => {
-                  const cat = CATEGORY[p.category];
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => { setProductId(p.id); setStep('start'); }}
-                      data-testid={`pick-${p.id}`}
-                      className="tp-press group flex flex-col overflow-hidden rounded-[22px] border-2 border-ink bg-card text-left transition-transform hover:-translate-y-0.5 hover:shadow-[var(--shadow-sticker)]"
-                    >
-                      <span className={`grid h-[86px] place-items-center border-b-2 border-ink ${cat.softCls}`}>
-                        <ProductArt id={p.id} className="size-[72px]" />
-                      </span>
-                      <span className="flex flex-1 flex-col justify-between gap-1 p-3">
-                        <span className="text-[15px] font-bold leading-[19px] text-ink">{p.shortName}</span>
-                        <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${cat.cls} ${cat.onStrong}`}>{p.category}</span>
-                      </span>
-                    </button>
-                  );
-                })}
+              <p className="text-[13px] font-bold uppercase tracking-wide text-ink-soft">{adding ? 'Add a treatment' : `Step 1 of ${total}`}</p>
+              <h1 className="text-h1 mt-1">{adding ? 'Which other Man Matters product are you using?' : 'Which Man Matters product are you using?'}</h1>
+              {scanNote ? <p className="mt-2 font-semibold text-tomato" role="status">{scanNote}</p> : <p className="mt-2 text-ink-soft">{adding ? 'Each one gets its own timeline, answers and refill reminders.' : 'Tap yours. Using more than one? You can add the others next.'}</p>}
+              <div className="mt-6">
+                <ProductPicker owned={(mine ?? []).map((j) => j.skuId ?? '')} onPick={(p) => { setSku(p); setProductId(p.guide); setStep('start'); }} />
               </div>
               <button type="button" onClick={() => setStep('scan')} className="mt-4 inline-flex min-h-11 items-center self-start font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="scan-pack">
                 Scan your pack instead
               </button>
               <div className="mt-auto pt-6">
-                <InkButton variant="outline" href="/story" testId="see-example">
-                  Just looking? See how it works
-                </InkButton>
+                {adding
+                  ? <InkButton variant="outline" href="/" testId="cancel-add">Cancel</InkButton>
+                  : <InkButton variant="outline" href="/story" testId="see-example">Just looking? See how it works</InkButton>}
               </div>
               {step === 'scan' && (
                 <GuidedCamera kind="pack" title="Show the front of the pack." hint="I’ll read the product, batch and expiry." onCapture={onScan} allowFile onSkip={() => setStep('product')} skipLabel="Pick from the list" skipTestId="choose-instead" />

@@ -110,5 +110,3 @@ export function appNow(): Date {
   return new Date(Date.now() + off * 86_400_000);
 }
 
-/** Inline script for <head>: apply theme + discreet before paint. */
-export const SETTINGS_BOOT_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('${KEY}')||'{}');var e=document.documentElement;e.dataset.theme=s.theme||'day';e.dataset.discreet=s.discreet?'on':'off';}catch(_){}`;

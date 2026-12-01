@@ -279,3 +279,19 @@ html:not([data-discreet='on']) .discreet-only {
     break-inside: avoid;
   }
 }
+
+/* Opening animation (components/Splash.tsx). */
+.tp-splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--cream); pointer-events: none; animation: tp-splash-out 420ms ease-in 1250ms both; }
+[data-splash="off"] .tp-splash { display: none; }
+.tp-splash-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.tp-splash-word { display: inline-flex; align-items: baseline; font-size: clamp(52px, 12vw, 92px); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); line-height: 1; }
+.tp-splash-letter { position: relative; display: inline-block; animation: tp-splash-letter 460ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both; animation-delay: calc(var(--i) * 45ms); }
+.tp-splash-dot { position: absolute; left: 50%; top: 0.02em; width: 0.2em; height: 0.2em; margin-left: -0.1em; border-radius: 9999px; background: var(--marigold); animation: tp-splash-dot 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 480ms both; }
+.tp-splash-line { font-weight: 600; font-size: 17px; color: var(--ink-soft); animation: tp-fade 300ms ease-out 760ms both; }
+@keyframes tp-splash-letter { from { opacity: 0; transform: translateY(0.4em) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes tp-splash-dot { 0% { opacity: 0; transform: translateY(-1.4em) scale(0.6); } 60% { opacity: 1; transform: translateY(0.08em) scale(1.25, 0.8); } 100% { opacity: 1; transform: none; } }
+@keyframes tp-splash-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .tp-splash { animation-delay: 500ms; animation-duration: 200ms; }
+  .tp-splash-letter, .tp-splash-dot, .tp-splash-line { animation: none; }
+}

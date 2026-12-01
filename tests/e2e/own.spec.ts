@@ -4,7 +4,7 @@ import { setupTyped, tapUntil, v } from './helpers';
 test('own setup in 4 screens with typing only, then a typed Hinglish question — AI disabled', async ({ page }) => {
   await setupTyped(page);
   await expect(v(page, 'home-title')).toContainText('Week 0');
-  await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Minoxidil 5%');
+  await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Minoxidil');
   await expect(v(page, 'phase-line')).toContainText('You’re in weeks 0–2.');
   await expect(v(page, 'ai-limited')).toBeVisible();
   await v(page, 'typed-input').fill('bhai hair fall badh gaya hai');
@@ -89,8 +89,10 @@ test('menu, refill, discreet mode, time travel and delete everything', async ({ 
   await v(page, 'menu-button').click();
   for (const id of ['menu-photos', 'menu-answers', 'menu-refill', 'menu-stop', 'menu-privacy', 'menu-about']) await expect(v(page, id)).toBeVisible();
   await v(page, 'menu-refill').click();
+  await page.context().route('https://manmatters.com/**', (r) => r.fulfill({ body: 'Man Matters' })); // no real shop in tests
+  await expect(v(page, 'refill-small')).toHaveAttribute('href', /manmatters\.com\/dp\//);
   await v(page, 'refill-small').click();
-  await expect(v(page, 'reorder-done')).toContainText('Smaller pack');
+  await expect(v(page, 'reorder-done')).toContainText('Man Matters is open in a new tab');
 
   await page.goto('/privacy');
   await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'true');

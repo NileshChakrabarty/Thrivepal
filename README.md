@@ -29,15 +29,17 @@ Thrivepal asks four short questions once (product, when you started, what bother
 
 | Screen | Route |
 |---|---|
-| Setup (first visit): product → when you started → what's bothering you → photo (hair/beard only) | `/` |
-| Home: “Where you are” (week, progress strip, one plain line) beside “How's it going?” (Tap to talk, text box, chips) | `/` |
+| Setup (first visit): your Man Matters product (real catalogue: photos, prices, search, by concern) → when you started → what's bothering you → photo (hair/beard only) | `/` |
+| Add another treatment (same steps; each treatment has its own weeks, answers, photos and refill) | `/add` |
+| Home: hello, **all your treatments** (tap to switch, or add one), today's three tiles (next check-in, refill, last answer), then “Where you are” beside “How's it going?” | `/` |
 | Follow-up, only when it changes the answer: one question, or one photo (camera modal with upload + skip) | `/` |
-| Answer: plain headline + icon, Before / Now, two-sentence Why, one button, Listen | `/answer/:id` |
-| Menu: My photos · Past answers · Refill · I want to stop · Settings & privacy · About | `/photos` `/answers` `/decide` `/privacy` `/about` |
+| Answer: plain headline + icon, Your first day / Today, two-sentence Why, what happens next, Listen | `/answer/:id` |
+| Menu, in three groups: this treatment (Past answers · My photos · Refill · I want to stop) · your treatments (switch · add) · you (account · settings & privacy · about) | `/answers` `/photos` `/decide` `/add` `/account` `/privacy` `/about` |
+| Refill: “Reorder on Man Matters” opens that exact product page on manmatters.com; “I just got a new pack” logs it | `/decide?mode=refill` |
 | Book a free doctor call (notes print to A4) | `/doctor-summary/:id` |
 | For Mosaic (linked only from About) | `/insights` |
 
-Six product cards across four categories live in `content/products/*.json`. **All clinical content is a conservative draft — not yet reviewed by a doctor.** Every card's `sourceStatus` is `to_verify`.
+**Catalogue:** 50 Man Matters treatment products (hair, beard, dandruff, energy), read from manmatters.com's product sitemap on 1 Dec 2026, live in `content/catalog.json` with their own photos in `public/mm/`. Each points to one of eight guidance cards in `content/products/*.json` (what's normal week by week, side effects, when to judge). Skin, fitness and everyday products (body wash, deodorant, creatine) aren't covered. Kits are tracked by their main treatment, and finasteride combinations use the minoxidil card (finasteride's own effects aren't listed yet). **All clinical content is a conservative draft — not yet reviewed by a doctor.** Every card's `sourceStatus` is `to_verify`.
 
 ## How it decides
 
@@ -197,7 +199,9 @@ Every screen: one question or statement as the title (≈ 8 words) plus at most 
 - **Answer in place:** on desktop the answer replaces the right column while “Where you are” stays put, but it is technically a new route (`/answer/:id`) so answers stay linkable; the left column re-renders identically.
 - **Safari / iOS** and real-camera capture were checked by hand only; the e2e suite runs headless Chromium.
 - Rate limiting is in-memory per serverless instance (fine for a demo, not for abuse at scale).
-- No real auth, ordering, payments or Man Matters integration — all simulated and labelled.
+- No ordering, payments or Man Matters integration: “Reorder” opens the real product page, and nothing is bought inside Thrivepal.
+- **Account standing** (“top X% of Thrivepal members for sticking with a treatment”) is computed from Thrivepal's own members only, and shown only once there are 20+; it is never a claim about Man Matters' customers.
+- **Check-ins** (“I'll check in with you at week 10”) wait on Home when that week comes; there are no push notifications yet.
 
 ## Deployment
 

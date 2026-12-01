@@ -10,11 +10,30 @@ import type { Answer, DoubtType, InsightEvent, Journey, PhotoRef, QualityReport 
 
 export function useActiveJourney() {
   const { activeJourneyId, timeOffsetDays } = useSettings();
-  const journey = useLiveQuery(async () => (activeJourneyId ? (await db().journeys.get(activeJourneyId)) ?? null : null), [activeJourneyId]);
+  const journey = useLiveQuery(async () => {
+    const active = activeJourneyId ? await db().journeys.get(activeJourneyId) : undefined;
+    if (active) return active;
+    // No (or a missing) active treatment: fall back to his most recent one, so he never lands on setup by mistake.
+    const own = (await db().journeys.toArray()).filter((j) => !j.isSample).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return own[0] ?? null;
+  }, [activeJourneyId]);
   const card = journey ? findProduct(journey.productId) : undefined;
   // timeOffsetDays participates so "advance time" re-renders
   const week = journey ? weekOf(journey.startDate, appNow()) : 0;
   return { journey, card, week, loading: journey === undefined, timeOffsetDays };
+}
+
+/** Set by setup when a treatment is added, read once by Home ("Added … Using anything else?"). */
+export const JUST_ADDED = 'tp-just-added';
+
+/** All his own treatments (not examples), newest first. */
+export function useMyJourneys() {
+  return useLiveQuery(async () => (await db().journeys.toArray()).filter((j) => !j.isSample).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), []);
+}
+
+/** Make a treatment the one Home, Refill, Photos and Answers are about. */
+export function switchTreatment(id: string) {
+  setSettings({ activeJourneyId: id });
 }
 
 export function useAnswers(journeyId?: string) {

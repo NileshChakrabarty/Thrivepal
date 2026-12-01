@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Mukta, Plus_Jakarta_Sans } from 'next/font/google';
 import { AppFrame } from '@/components/AppFrame';
-import { SETTINGS_BOOT_SCRIPT } from '@/lib/settings';
+import { SETTINGS_BOOT_SCRIPT, SPLASH_BOOT_SCRIPT } from '@/lib/boot';
+import { Splash } from '@/components/Splash';
 import './globals.css';
 
 const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['700', '800'], variable: '--font-bricolage', display: 'swap' });
@@ -25,9 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" data-theme="day" data-discreet="off" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mukta.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SETTINGS_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SETTINGS_BOOT_SCRIPT + SPLASH_BOOT_SCRIPT }} />
       </head>
       <body>
+        <Splash />
         <AppFrame>{children}</AppFrame>
       </body>
     </html>

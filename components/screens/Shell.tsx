@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import type { Journey, ProductCard } from '@/lib/types';
 import { phaseLine, pickQuote } from '@/lib/copy';
+import { treatmentShort } from '@/content/catalog';
 import { phaseFor } from '@/lib/verdict';
 import { CATEGORY } from '@/components/illustrations/brand';
 import { MonoLabel, SerifQuote } from '@/components/primitives/base';
@@ -51,7 +52,7 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
       <section className={`rounded-[28px] border-2 border-ink p-5 text-on-color md:p-7 ${cat.softCls}`}>
         <MonoLabel as="h2" className="!text-on-color/75">Where you are</MonoLabel>
         <p className="mt-1 text-[17px] font-bold">
-          <span className="discreet-hide">{card.shortName}</span>
+          <span className="discreet-hide">{treatmentShort(journey, card)}</span>
           <span className="discreet-only">Your treatment</span>
         </p>
         <p className="font-display text-[44px] font-extrabold leading-[48px] tracking-[-0.02em] md:text-[64px] md:leading-[66px]">Week {week}</p>

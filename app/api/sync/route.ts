@@ -12,20 +12,26 @@ const MAX_BODY = 2_000_000;
 export async function GET(req: Request) {
   const user = await currentUser(req);
   if (!user) return unauthorized();
-  const db = getDb();
-  const records = {} as PullResult['records'];
-  await Promise.all(SYNCED.map(async (name) => {
-    const t = T[name];
-    const rows = await db.select({ data: t.data }).from(t).where(eq(t.userId, user.id));
-    records[name] = rows.map((r) => r.data as Record<string, unknown>);
-  }));
-  const [settings] = await db.select({ data: schema.userSettings.data }).from(schema.userSettings).where(eq(schema.userSettings.userId, user.id));
-  const media = await db.select({ id: schema.media.id }).from(schema.media).where(eq(schema.media.userId, user.id));
+  // One round trip for everything (tables, settings, file ids): the pull gates the first screen after sign-in.
+  const parts = [
+    ...SYNCED.map((name) => sql`select ${name}::text as t, data from ${T[name]} where user_id = ${user.id}`),
+    sql`select 'settings'::text as t, data from ${schema.userSettings} where user_id = ${user.id}`,
+    sql`select 'media'::text as t, to_jsonb(id) as data from ${schema.media} where user_id = ${user.id}`,
+  ];
+  const { rows } = await getDb().execute(sql.join(parts, sql` union all `));
+  const records = Object.fromEntries(SYNCED.map((n) => [n, []])) as unknown as PullResult['records'];
+  let settings: Record<string, unknown> | null = null;
+  const media: string[] = [];
+  for (const r of rows as { t: string; data: unknown }[]) {
+    if (r.t === 'settings') settings = r.data as Record<string, unknown>;
+    else if (r.t === 'media') media.push(r.data as string);
+    else (records[r.t as SyncedTable] as Record<string, unknown>[]).push(r.data as Record<string, unknown>);
+  }
   const body: PullResult = {
     user: { id: user.id, name: user.name, email: user.email, createdAt: new Date(user.createdAt).toISOString() },
-    settings: (settings?.data as Record<string, unknown>) ?? null,
+    settings,
     records,
-    media: media.map((m) => m.id),
+    media,
   };
   return Response.json(body, { headers: { 'cache-control': 'no-store' } });
 }

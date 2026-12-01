@@ -1,14 +1,16 @@
 'use client';
 // The site's navigation. Two shapes, one source:
 //  • Visitors (no treatment yet): a plain website header — how it works, about, sign in.
-//  • His space (a treatment, or an example): everything that exists, always in view. A sidebar on laptops,
-//    the same list in a drawer on phones. He never has to guess where something lives.
+//  • His space (a treatment, or an example): a calm top bar — his week, a bell for what needs him, and one menu
+//    (top right, every screen size) that lists everything, grouped, so he never has to guess where something lives.
 // Loaded lazily because it reads IndexedDB.
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
-import { CalendarRange, Camera, Check, CircleStop, EyeOff, House, Info, Menu, MessageCircle, Package, Plus, Settings2, UserRound, X } from 'lucide-react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { Bell as BellIcon, CalendarCheck, CalendarRange, Camera, Check, CircleStop, EyeOff, House, Info, Menu, MessageCircle, Package, Plus, Settings2, Sprout, UserRound, X } from 'lucide-react';
+import { markSeen, useNotifications } from '@/lib/notifications';
+import { Spot } from './illustrations/Spots';
 import { useSession } from '@/lib/auth-client';
 import { exitSample, startSample, switchTreatment, useActiveJourney, useMyJourneys } from '@/lib/journey';
 import { skuOf, treatmentShort } from '@/content/catalog';
@@ -34,7 +36,6 @@ const YOU: Item[] = [
   { href: '/privacy', label: 'Settings & privacy', testId: 'menu-privacy', Icon: Settings2, match: (p) => p === '/privacy' },
   { href: '/about', label: 'About', testId: 'menu-about', Icon: Info, match: (p) => p === '/about' || p === '/insights' },
 ];
-const PAGE_NAME: Record<string, string> = { '/': 'Home', '/progress': 'Progress', '/answers': 'Past answers', '/photos': 'My photos', '/account': 'Your account', '/privacy': 'Settings & privacy', '/about': 'About', '/add': 'Add a treatment', '/insights': 'For Mosaic' };
 
 /** In his space: he has a treatment (or is looking at an example) and isn't inside the guided story. */
 function useSpace() {
@@ -44,33 +45,7 @@ function useSpace() {
   return { ...a, path, inSpace };
 }
 
-/* ───────── Sidebar (laptops) ───────── */
-
-export function SideNav() {
-  const { journey, card, week, inSpace } = useSpace();
-  const router = useRouter();
-  // Pages load before he taps.
-  useEffect(() => {
-    if (!inSpace) return;
-    const id = setTimeout(() => ['/progress', '/decide', '/answers', '/photos', '/add', '/account', '/privacy'].forEach((r) => router.prefetch(r)), 1500);
-    return () => clearTimeout(id);
-  }, [inSpace, router]);
-  if (!inSpace || !journey || !card) return null;
-  return (
-    <div className="no-print sticky top-0 hidden h-dvh w-[272px] shrink-0 flex-col overflow-y-auto border-r border-line bg-wash lg:flex" data-testid="sidenav">
-      <div className="px-6 pb-2 pt-6">
-        <Link href="/" onClick={() => replaySplash()} className="-ml-1 inline-flex min-h-11 items-center px-1" aria-label="thrivepal, home" data-testid="back-home">
-          <Wordmark />
-        </Link>
-      </div>
-      <Suspense fallback={null}>
-        <NavBody journey={journey} card={card} week={week} />
-      </Suspense>
-    </div>
-  );
-}
-
-/** The list itself — shared by the sidebar and the phone drawer. */
+/** The menu's contents. */
 function NavBody({ journey, card, week, onNavigate }: { journey: Journey; card: ProductCard; week: number; onNavigate?: () => void }) {
   const path = usePathname();
   const mode = useSearchParams().get('mode');
@@ -151,7 +126,14 @@ export function TopBar() {
   const { journey, card, week, inSpace, path, loading } = useSpace();
   const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   useEffect(() => setOpen(false), [path]);
+  // Pages load before he taps.
+  useEffect(() => {
+    if (!inSpace) return;
+    const id = setTimeout(() => ['/progress', '/decide', '/answers', '/photos', '/add', '/account', '/privacy'].forEach((r) => router.prefetch(r)), 1500);
+    return () => clearTimeout(id);
+  }, [inSpace, router]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
@@ -183,37 +165,30 @@ export function TopBar() {
     );
   }
 
-  // His space. Laptops: where he is + today's date (the sidebar has the rest). Phones: logo, treatment, menu.
-  const page = path.startsWith('/answer/') ? 'Answer' : path === '/decide' ? 'Refill or stop' : path.startsWith('/doctor-summary') ? 'Notes for your doctor' : PAGE_NAME[path] ?? '';
+  // His space: logo, his week, the bell, the menu.
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-[64px] w-full max-w-[1200px] items-center justify-between gap-3 px-5 md:px-8 lg:h-[68px] lg:px-10">
-        <Link href="/" onClick={() => replaySplash()} className="-ml-1 flex min-h-11 items-center px-1 lg:hidden" aria-label="thrivepal, home" data-testid="back-home">
-          <Wordmark className="!text-[23px]" />
+      <div className="mx-auto flex h-[64px] w-full max-w-[1200px] items-center justify-between gap-3 px-5 md:h-[72px] md:px-8">
+        <Link href="/" onClick={() => replaySplash()} className="-ml-1 flex min-h-11 items-center px-1" aria-label="thrivepal, home" data-testid="back-home">
+          <Wordmark className="max-sm:!text-[23px]" />
         </Link>
-        <p className="hidden min-w-0 items-center gap-2 text-[14px] font-semibold text-ink-soft lg:flex">
-          <span className="discreet-hide truncate">{treatmentShort(journey, card)}</span>
-          <span className="discreet-only">Your treatment</span>
-          <span aria-hidden="true">›</span>
-          <span className="text-ink">{page}</span>
-        </p>
         <div className="flex min-w-0 items-center gap-2">
-          <span className="hidden text-[12px] font-bold uppercase tracking-[0.08em] text-ink-soft lg:inline">{appNow().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-          <Link href="/" className="tp-press inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-[14px] font-bold lg:hidden" data-testid="home-title">
+          <Link href="/progress" className="tp-press inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-[14px] font-bold hover:border-ink/30" data-testid="home-title">
             <span className="discreet-hide hidden max-w-[220px] truncate sm:inline">{treatmentShort(journey, card)}</span>
             <span className="discreet-only hidden sm:inline">Your treatment</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="shrink-0" data-testid="week-label">Week {week}</span>
           </Link>
-          <button type="button" onClick={() => setOpen((o) => !o)} className="tp-press grid size-11 place-items-center rounded-full border border-line bg-card text-ink lg:hidden" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} data-testid="menu-button">
+          <Bell journey={journey} />
+          <button type="button" onClick={() => setOpen((o) => !o)} className="tp-press grid size-11 place-items-center rounded-full border border-line bg-card text-ink hover:border-ink/30" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} data-testid="menu-button">
             {open ? <X size={22} strokeWidth={2} /> : <Menu size={22} strokeWidth={2} />}
           </button>
         </div>
       </div>
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" className="tp-fade absolute inset-0 bg-ink/30" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} />
-          <div className="tp-slide absolute inset-y-0 right-0 flex w-[min(320px,88vw)] flex-col overflow-y-auto bg-wash pt-3 shadow-[var(--shadow-sticker)]" data-testid="menu">
+          <div className="tp-slide absolute inset-y-0 right-0 flex w-[min(340px,88vw)] flex-col overflow-y-auto bg-wash pt-3 shadow-[var(--shadow-sticker)]" data-testid="menu">
             <div className="flex items-center justify-between pb-1 pl-7 pr-4">
               <span className="eyebrow">Menu</span>
               <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full text-ink hover:bg-card" aria-label="Close menu"><X size={22} strokeWidth={2} /></button>
@@ -225,6 +200,62 @@ export function TopBar() {
         </div>
       )}
     </header>
+  );
+}
+
+/** The bell: what needs him, worked out from his own data. A dot only for something new. */
+function Bell({ journey }: { journey: Journey }) {
+  const { notes, unread } = useNotifications(journey);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    markSeen(notes.map((n) => n.id));
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onClick = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onClick);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('mousedown', onClick); };
+  }, [open, notes]);
+  const ICON = { checkin: CalendarCheck, refill: Package, judge: Sprout } as const;
+  return (
+    <div ref={box} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="tp-press relative grid size-11 place-items-center rounded-full border border-line bg-card text-ink hover:border-ink/30" aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} aria-expanded={open} data-testid="bell">
+        <BellIcon size={20} strokeWidth={2} aria-hidden="true" />
+        {unread > 0 && <span className="absolute right-2 top-2 grid min-w-[18px] place-items-center rounded-full bg-tomato px-1 text-[11px] font-bold leading-[18px] text-white ring-2 ring-cream" data-testid="bell-count">{unread}</span>}
+      </button>
+      {open && (
+        <div className="tp-pop absolute right-0 top-14 z-40 w-[min(360px,calc(100vw-40px))] overflow-hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-sticker)] max-sm:-right-14" role="dialog" aria-label="Notifications" data-testid="notifications">
+          <p className="eyebrow border-b border-line px-5 py-3">For you</p>
+          {notes.length === 0 ? (
+            <div className="flex flex-col items-center px-6 pb-6 pt-4 text-center">
+              <Spot kind="bell" className="size-24" />
+              <p className="mt-2 font-display text-[18px] font-bold">You’re all caught up.</p>
+              <p className="mt-1 text-[14px] text-ink-soft">I’ll let you know when a check-in is due or a pack runs low.</p>
+            </div>
+          ) : (
+            <ul className="max-h-[60dvh] divide-y divide-line overflow-y-auto">
+              {notes.map((n) => {
+                const I = ICON[n.kind];
+                return (
+                  <li key={n.id}>
+                    <Link href={n.href} onClick={() => { if (n.journeyId !== journey.id && !journey.isSample) switchTreatment(n.journeyId); setOpen(false); }} className="flex gap-3 px-5 py-4 hover:bg-wash" data-testid={`note-${n.kind}`}>
+                      <span className={cx('grid size-9 shrink-0 place-items-center rounded-[10px] text-on-color', n.urgent ? 'bg-marigold' : n.kind === 'judge' ? 'bg-mint' : 'bg-sky')} aria-hidden="true"><I size={17} strokeWidth={2.25} /></span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-bold leading-5">{n.title}</span>
+                        <span className="mt-0.5 block text-[13px] leading-5 text-ink-soft"><span className="discreet-hide">{n.body}</span><span className="discreet-only">Open to see.</span></span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

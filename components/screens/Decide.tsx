@@ -13,6 +13,7 @@ import { toISODate } from '@/lib/time';
 import type { Journey, ProductCard, QuitReason } from '@/lib/types';
 import { InkButton, PageHeader, RuledOption, Sheet, TextChip, cx } from '@/components/primitives/base';
 import { TalkBox } from '@/components/primitives/TalkBox';
+import { Spot } from '@/components/illustrations/Spots';
 import { StepArt } from '@/components/illustrations/brand';
 
 const REASONS: { key: QuitReason; label: string }[] = [
@@ -230,7 +231,7 @@ function Screen({ title, line, children, testId, top }: { title: string; line?: 
   const stop = useSearchParams().get('mode') === 'stop';
   return (
     <div className="flex w-full flex-1 flex-col" data-testid={testId}>
-      <PageHeader eyebrow={stop ? 'Before you stop' : 'Refill'} title={title} sub={line} />
+      <PageHeader eyebrow={stop ? 'Before you stop' : 'Refill'} title={title} sub={line} art={<Spot kind={stop ? 'stop' : 'refill'} className="size-28" />} />
       {top && <div className="mb-5">{top}</div>}
       <Sheet sticker className="tp-pop w-full max-w-[720px] p-5 md:p-8">
         <div className="flex flex-col gap-2">{children}</div>

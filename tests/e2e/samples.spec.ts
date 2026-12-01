@@ -90,13 +90,33 @@ test('desktop is a full-width website: setup card, no phone frame, no margin not
   await expect(page.getByText('Step 1 of 4')).toBeVisible();
   await expect(page.getByText('Sample journeys')).toHaveCount(0);
   await expect(page.locator('aside')).toHaveCount(0);
-  // Home is a website page: the navigation is always in view (sidebar), and "How's it going?" leads with
-  // "Where you are" beside it.
+  // Home opens with where he stands (opens Progress), then "How's it going?" with "Where you are" beside it.
+  // Everything else lives in one menu, top right, with the bell beside it.
   await exampleHome(page);
-  await expect(v(page, 'sidenav')).toBeVisible();
+  await expect(v(page, 'journey-card')).toHaveAttribute('href', '/progress');
+  await expect(v(page, 'bell')).toBeVisible();
+  await v(page, 'menu-button').click();
   await expect(v(page, 'menu-progress')).toBeVisible();
-  await expect(page.getByTestId('menu-button')).toBeHidden();
+  await page.keyboard.press('Escape');
   const [left, right] = await Promise.all([v(page, 'home').boundingBox(), v(page, 'where-you-are').boundingBox()]);
   expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);
   await page.close();
+});
+
+test('Progress: the Home card opens it; it shows the stage he is in, the stages ahead, and why he started', async ({ page }) => {
+  await openExample(page, 'kabir');
+  await v(page, 'journey-card').click();
+  await expect(v(page, 'progress-hero')).toContainText('Stage 2 of 5');
+  await expect(v(page, 'stages').locator('[data-state="here"]')).toHaveCount(1);
+  await expect(v(page, 'stages').locator('[data-state="done"]')).toHaveCount(1);
+  await expect(v(page, 'why-started')).toBeVisible();
+  await expect(v(page, 'timeline')).toContainText('A fair time to judge');
+  // "Where you are" beside the ask opens it too
+  await page.goto('/');
+  await v(page, 'open-progress').click();
+  await expect(page).toHaveURL(/\/progress$/);
+  // The bell opens a list (or says he's caught up) and never shows Hindi script
+  await v(page, 'bell').click();
+  await expect(v(page, 'notifications')).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/[ऀ-ॿ]/);
 });

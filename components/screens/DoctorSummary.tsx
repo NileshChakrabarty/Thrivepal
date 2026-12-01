@@ -12,6 +12,8 @@ import { answerHeadline } from '@/lib/copy';
 import type { Answer, Doubt, Journey, PhotoRef, ShedCount } from '@/lib/types';
 import { InkButton, MonoLabel, Wordmark } from '@/components/primitives/base';
 import { Frame, photoCaption } from '@/components/primitives/media';
+import { romanize } from '@/lib/voice/romanize';
+import { Spot } from '@/components/illustrations/Spots';
 
 interface Data { journey: Journey; answers: Answer[]; photos: PhotoRef[]; shed: ShedCount[]; doubts: Doubt[] }
 
@@ -72,7 +74,9 @@ export function DoctorSummary({ id }: { id: string }) {
 
   return (
     <div className="mx-auto w-full max-w-[820px] pt-2 md:pt-8" data-testid="doctor-summary">
-      <div className="no-print mb-6 pt-2">
+      <div className="no-print mb-6 flex items-start justify-between gap-6 pt-2">
+        <div className="min-w-0 flex-1">
+        <p className="eyebrow mb-2">A free call</p>
         <h1 className="text-h1">Talk to a doctor, free.</h1>
         <p className="mt-2 text-ink-soft">The doctor reads these notes before your call.</p>
         <div className="mt-6">
@@ -82,6 +86,8 @@ export function DoctorSummary({ id }: { id: string }) {
             <div className="max-w-[420px]"><InkButton tone="doctor" onClick={() => setBooked(true)} testId="book-consult">Book a free doctor call</InkButton></div>
           )}
         </div>
+        </div>
+        <Spot kind="doctor" className="hidden size-28 shrink-0 md:block" />
       </div>
 
       <article className="print-plain overflow-hidden rounded-[20px] border border-line bg-white text-[15px] leading-[22px] text-[#1c1a26]">
@@ -107,7 +113,7 @@ export function DoctorSummary({ id }: { id: string }) {
 
         <section className="print-avoid-break mt-5">
           <MonoLabel as="h2" className="mb-1.5 text-ink">When he started</MonoLabel>
-          <p className="text-[17px] font-medium italic leading-6">{journey.baseline.transcript ? `“${journey.baseline.transcript}”` : '—'}</p>
+          <p className="text-[17px] font-medium italic leading-6">{journey.baseline.transcript ? `“${romanize(journey.baseline.transcript)}”` : '—'}</p>
           {journey.baseline.markers.length > 0 && <p className="text-small mt-1.5 text-ink-soft">Main concerns: {journey.baseline.markers.map((m) => m.label).join(' · ')}</p>}
         </section>
 
@@ -145,7 +151,7 @@ export function DoctorSummary({ id }: { id: string }) {
             <MonoLabel as="h2" className="mb-1.5 text-ink">Symptoms reported</MonoLabel>
             <ul className="flex flex-col gap-1">
               {symptoms.map((a) => (
-                <li key={a.id}><span className="data-mono text-ink-soft">{formatDate(a.createdAt)} · wk {a.week}</span> — “{a.now.quote}”</li>
+                <li key={a.id}><span className="data-mono text-ink-soft">{formatDate(a.createdAt)} · wk {a.week}</span> — “{romanize(a.now.quote ?? '')}”</li>
               ))}
             </ul>
           </section>
@@ -166,7 +172,7 @@ export function DoctorSummary({ id }: { id: string }) {
         {latest && (
           <section className="print-avoid-break mt-5">
             <MonoLabel as="h2" className="mb-1.5 text-ink">In his words, today</MonoLabel>
-            <p className="text-[17px] font-medium italic leading-6">“{latest.now.quote}”</p>
+            <p className="text-[17px] font-medium italic leading-6">“{romanize(latest.now.quote ?? '')}”</p>
           </section>
         )}
 

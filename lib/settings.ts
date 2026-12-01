@@ -39,6 +39,7 @@ function read(): Settings {
   if (typeof window === 'undefined') return DEFAULT_SETTINGS;
   try {
     cache = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    if (cache!.language === 'hi') cache!.language = 'hinglish'; // nothing is shown in Hindi script any more
   } catch {
     cache = { ...DEFAULT_SETTINGS };
   }
@@ -55,7 +56,7 @@ export const SETTINGS_PENDING = 'tp-settings-pending';
 
 export function setSettings(patch: Partial<Settings>, opts: { fromServer?: boolean } = {}) {
   const before = read();
-  cache = { ...before, ...patch };
+  cache = { ...before, ...patch, ...(patch.language === 'hi' ? { language: 'hinglish' as const } : {}) };
   if (!opts.fromServer && ACCOUNT_SETTINGS.some((k) => k in patch && patch[k] !== before[k])) {
     try { localStorage.setItem(SETTINGS_PENDING, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`); } catch {}
   }
@@ -76,7 +77,7 @@ export function applyDocumentSettings(s: Settings) {
   const el = document.documentElement;
   el.dataset.theme = s.theme;
   el.dataset.discreet = s.discreet ? 'on' : 'off';
-  el.lang = s.language === 'hi' ? 'hi' : 'en-IN';
+  el.lang = 'en-IN';
 }
 
 function subscribe(cb: () => void) {

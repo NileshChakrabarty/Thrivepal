@@ -10,7 +10,7 @@ describe('whisperParams', () => {
     expect(p.prompt).toMatch(/chest pain/i);
   });
   it('English = en', () => expect(whisperParams('en').language).toBe('en'));
-  it('Hindi = hi without a Roman prompt', () => expect(whisperParams('hi')).toEqual({ language: 'hi' }));
+  it('Hindi speakers also get the Roman prompt (answers are read in English letters)', () => expect(whisperParams('hi')).toEqual(whisperParams('hinglish')));
   it('unknown or missing setting falls back to Hinglish', () => {
     expect(toSpeechLanguage(null)).toBe('hinglish');
     expect(toSpeechLanguage('xx')).toBe('hinglish');

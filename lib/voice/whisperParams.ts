@@ -11,7 +11,7 @@ const ENGLISH_PROMPT = 'Minoxidil, dandruff, beard, energy. Chest pain, heart ra
 
 export function whisperParams(lang: SpeechLanguage): { language: 'en' | 'hi'; prompt?: string } {
   if (lang === 'en') return { language: 'en', prompt: ENGLISH_PROMPT };
-  if (lang === 'hi') return { language: 'hi' };
+  // Hindi and Hinglish speakers both get the romanised prompt: answers are read in English letters.
   return { language: 'hi', prompt: HINGLISH_PROMPT };
 }
 

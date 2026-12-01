@@ -8,7 +8,6 @@ import { applyDocumentSettings, getSettings } from '@/lib/settings';
 import { useAIStatus } from '@/lib/ai/status';
 
 const TopBar = dynamic(() => import('./ChromeLive').then((m) => m.TopBar), { ssr: false, loading: () => <div className="h-[72px]" /> });
-const SideNav = dynamic(() => import('./ChromeLive').then((m) => m.SideNav), { ssr: false });
 const ExampleBanner = dynamic(() => import('./ChromeLive').then((m) => m.ExampleBanner), { ssr: false });
 const SyncBoot = dynamic(() => import('./SyncBoot').then((m) => m.SyncBoot), { ssr: false });
 
@@ -19,13 +18,12 @@ export function AppFrame({ children }: { children: ReactNode }) {
       <SyncBoot />
       <ExampleBanner />
       <div className="flex flex-1">
-        <SideNav />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar />
-          <main id="main" className="print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8 lg:px-10">
+          <main id="main" className="tp-page print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8 ">
             {children}
           </main>
-          <footer className="no-print mx-auto w-full max-w-[1200px] px-5 pb-8 md:px-8 lg:px-10">
+          <footer className="no-print mx-auto w-full max-w-[1200px] px-5 pb-8 md:px-8 ">
             <div className="flex flex-col gap-1 border-t border-line pt-5 text-[13px] text-ink-soft sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
               <span>Not medical advice</span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>

@@ -1,6 +1,7 @@
 // Template copy per rule — the fallback whenever AI copy is unavailable (PRD §10.8).
 // Rules: second person, plain, specific, no promises, no fear, no guilt, no upsell.
 import type { Answer, Confidence, ProductCard } from './types';
+import { romanize } from '@/lib/voice/romanize';
 import { phaseFor, type VerdictResult } from './verdict';
 
 export interface CopyContext {
@@ -37,7 +38,7 @@ export const VERDICT_WORDS = {
 
 /** First ≤ maxWords-word sentence of the transcript, verbatim (trailing words trimmed with an ellipsis). */
 export function pickQuote(text: string, maxWords = 15): string | undefined {
-  const clean = text.trim();
+  const clean = romanize(text.trim()); // older notes may hold Hindi script; he reads English letters
   if (!clean) return undefined;
   const sentences = clean.split(/(?<=[.!?।])\s+/).filter(Boolean);
   const s = sentences.find((x) => x.split(/\s+/).length <= maxWords) ?? sentences[0];

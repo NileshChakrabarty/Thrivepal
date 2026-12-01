@@ -14,6 +14,7 @@ import { authClient, useSession } from '@/lib/auth-client';
 import { db } from '@/lib/db';
 import { flush, onSession } from '@/lib/sync/client';
 import { InkButton, MonoLabel, PageHeader } from '@/components/primitives/base';
+import { Spot } from '@/components/illustrations/Spots';
 
 const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none';
 
@@ -84,7 +85,7 @@ export function Account() {
 
   return (
     <div className="flex w-full max-w-[860px] flex-col gap-6" data-testid="account">
-      <PageHeader className="!pb-0" eyebrow="You" title="Your account" sub={<>Signed in as <span className="font-semibold text-ink" data-testid="account-email">{user.email}</span></>} />
+      <PageHeader className="!pb-0" art={<Spot kind="calendar" className="size-28" />} eyebrow="You" title="Your account" sub={<>Signed in as <span className="font-semibold text-ink" data-testid="account-email">{user.email}</span></>} />
 
       <MemberCard since={new Date(user.createdAt)} standing={standing} journeys={mine ?? []} />
 

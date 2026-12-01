@@ -18,7 +18,9 @@ import { daysOfSupplyLeft, shouldRefillEarly } from '@/lib/supply';
 import { nextCheckWeek } from '@/lib/verdict';
 import { weekOf } from '@/lib/time';
 import type { Journey, ProductCard } from '@/lib/types';
-import { ArrowLink, PageHeader, Panel, cx } from '@/components/primitives/base';
+import { ArrowLink, Panel, cx } from '@/components/primitives/base';
+import { Growth, growthStage } from '@/components/illustrations/Spots';
+import { phaseFor } from '@/lib/verdict';
 
 function greeting(d: Date) {
   const h = d.getHours();
@@ -43,11 +45,7 @@ export function HomeTop({ journey, card, week }: { journey: Journey; card: Produ
 
   return (
     <div className="flex flex-col" data-testid="home-top">
-      <PageHeader
-        eyebrow={`${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} · Week ${week} of ${card.courseWeeks}`}
-        title={`${greeting(now)}${first ? `, ${first}` : ''}.`}
-        sub="Worried about something? Ask. I’ll check it against your first day and tell you straight."
-      />
+      <JourneyCard journey={journey} card={card} week={week} hello={`${greeting(now)}${first ? `, ${first}` : ''}.`} />
       {addedJourney && (
         <div className="tp-drop mb-5 flex items-start gap-3 rounded-[16px] bg-mint p-4 text-on-color" role="status" data-testid="just-added">
           <p className="flex-1 text-[16px] font-semibold leading-6">
@@ -117,5 +115,54 @@ export function Today({ journey, card, week }: { journey: Journey; card: Product
         </Panel>
       </div>
     </section>
+  );
+}
+
+/** The first thing on Home: where he stands in the weeks this treatment needs. The whole card opens Progress. */
+export function JourneyCard({ journey, card, week, hello }: { journey: Journey; card: ProductCard; week: number; hello: string }) {
+  const end = card.courseWeeks;
+  const pct = Math.min(100, (week / end) * 100);
+  const stage = Math.max(0, card.phases.indexOf(phaseFor(card, week)));
+  const judgeIn = card.judgeAtWeek - week;
+  const marks = [
+    { w: card.judgeAtWeek, label: 'Fair time to judge' },
+  ].filter((m) => m.w > 0 && m.w < end);
+  return (
+    <Link href="/progress" className="tp-rise group relative mb-6 mt-2 block overflow-hidden rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)] md:mt-4 md:p-7" data-testid="journey-card" aria-label={`${hello} Week ${week} of ${end}. See your progress.`}>
+      <div className="flex items-start gap-5">
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow">{appNow().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="mt-1 font-display text-[26px] font-extrabold leading-8 md:text-[34px] md:leading-10">{hello}</h1>
+          <p className="mt-1 text-[15px] leading-6 text-ink-soft md:text-[16px]">
+            Week <span className="font-bold text-ink">{week}</span> of the {end} weeks recommended for <span className="discreet-hide font-semibold text-ink">{treatmentShort(journey, card)}</span><span className="discreet-only">your treatment</span>.
+          </p>
+        </div>
+        <Growth stage={growthStage(stage, card.phases.length)} className="hidden size-[104px] shrink-0 sm:block md:size-[120px]" label={`Stage ${stage + 1} of ${card.phases.length}: ${card.phases[stage]?.name}`} />
+      </div>
+      {/* The line: how far, and the week it can be judged */}
+      <div className="mt-5">
+        <div className="relative h-3 rounded-full bg-wash" role="progressbar" aria-valuemin={0} aria-valuemax={end} aria-valuenow={Math.min(week, end)} aria-label={`Week ${week} of ${end}`}>
+          <div className="tp-fill absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-marigold to-[#ff8a3c]" style={{ width: `${Math.max(pct, 3)}%` }} />
+          {marks.map((m) => (
+            <span key={m.w} className={cx('absolute top-1/2 h-5 w-1 -translate-y-1/2 rounded-full', week >= m.w ? 'bg-normal' : 'bg-ink/25')} style={{ left: `${(m.w / end) * 100}%` }} aria-hidden="true" />
+          ))}
+          <span className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-ink shadow-[0_1px_4px_rgb(0_0_0/0.3)]" style={{ left: `clamp(10px, ${pct}%, calc(100% - 10px))` }} aria-hidden="true" />
+        </div>
+        <div className="mt-2 flex justify-between gap-3 text-[12px] font-semibold text-ink-soft">
+          <span>Started</span>
+          {marks.map((m) => <span key={m.w} className="hidden sm:inline">Week {m.w} · {m.label}</span>)}
+          <span>Week {end}</span>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <p className="text-[14px] font-semibold">
+          {judgeIn > 0 ? <>Now: {(card.phases[stage]?.name ?? '').replace(/^./, (c) => c.toUpperCase())} · {judgeIn} week{judgeIn === 1 ? '' : 's'} until it can be fairly judged</> : week < end ? <>You’ve given it a fair try · {end - week} weeks left in the course</> : <>You’ve finished the recommended course</>}
+        </p>
+        <span className="inline-flex items-center gap-1.5 text-[14px] font-bold">
+          <span className="underline decoration-marigold decoration-2 underline-offset-[6px]">See your progress</span>
+          <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+        </span>
+      </div>
+    </Link>
   );
 }

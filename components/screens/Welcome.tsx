@@ -5,12 +5,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowRight, EyeOff, Languages, Mic, Package, Trash2 } from 'lucide-react';
+import { ArrowRight, EyeOff, Languages, Trash2 } from 'lucide-react';
 import { PERSONAS } from '@/content/personas';
 import { startSample } from '@/lib/journey';
 import { InkButton, cx } from '@/components/primitives/base';
-
-const CheckIcon = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg>;
+import { Growth, Spot, type SpotKind } from '@/components/illustrations/Spots';
 
 const QUIT = [
   { n: '11 pm', title: 'You judge from memory.', body: 'At the mirror, late at night, with nothing to compare against.' },
@@ -18,10 +17,10 @@ const QUIT = [
   { n: '“Just switch”', title: 'A friend’s advice resets the clock.', body: 'Another brand, the same drug — and the hard weeks start again.' },
 ];
 
-const STEPS = [
-  { icon: <Package size={20} strokeWidth={2.25} />, title: 'Pick your product', body: 'Choose it from the Man Matters catalogue and say when you started. One photo, if it’s hair or beard.' },
-  { icon: <Mic size={20} strokeWidth={2.25} />, title: 'Say what’s worrying you', body: 'Speak it, type it, or tap a common worry. Hinglish is fine. At most one follow-up question.' },
-  { icon: <CheckIcon />, title: 'Get one straight answer', body: 'Your first day beside today, why in two sentences, and the one thing to do next.' },
+const STEPS: { spot: SpotKind; title: string; body: string }[] = [
+  { spot: 'calendar', title: 'Pick your product', body: 'Choose it from the Man Matters catalogue and say when you started. One photo, if it’s hair or beard.' },
+  { spot: 'voice', title: 'Say what’s worrying you', body: 'Speak it, type it, or tap a common worry. Hindi, English or both. At most one follow-up question.' },
+  { spot: 'answers', title: 'Get one straight answer', body: 'Your first day beside today, why in two sentences, and the one thing to do next.' },
 ];
 
 const ANSWERS = [
@@ -63,7 +62,12 @@ export function Welcome() {
       {/* Why people quit */}
       <section className="border-t border-line py-14 md:py-20" aria-labelledby="quit-h">
         <p className="eyebrow">The problem</p>
-        <h2 id="quit-h" className="text-display mt-2 max-w-[720px] text-balance">These treatments take 3–6 months. Most people quit in the first three.</h2>
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <h2 id="quit-h" className="text-display mt-2 max-w-[640px] text-balance">These treatments take 3–6 months. Most people quit in the first three.</h2>
+          <div className="flex items-end gap-1" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((st) => <Growth key={st} stage={st} className={cx('size-16 md:size-20', st < 2 ? '' : 'opacity-40 grayscale')} />)}
+          </div>
+        </div>
         <ul className="mt-8 grid gap-4 md:grid-cols-3">
           {QUIT.map((q) => (
             <li key={q.title} className="rounded-[20px] border border-line bg-card p-6 shadow-[var(--shadow-card)]">
@@ -82,9 +86,9 @@ export function Welcome() {
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.title} className="relative rounded-[20px] bg-wash p-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between">
                 <span className="grid size-10 place-items-center rounded-full bg-ink font-display text-[17px] font-extrabold text-cream" aria-hidden="true">{i + 1}</span>
-                <span className="text-ink-soft" aria-hidden="true">{s.icon}</span>
+                <Spot kind={s.spot} className="size-24" />
               </div>
               <h3 className="mt-4 font-display text-[20px] font-bold leading-6">{s.title}</h3>
               <p className="mt-1 text-[15px] leading-6 text-ink-soft">{s.body}</p>
@@ -157,7 +161,7 @@ export function Welcome() {
             {[
               { icon: <EyeOff size={20} strokeWidth={2.25} />, t: 'Discreet mode', b: 'One tap hides product names and covers photos.' },
               { icon: <Trash2 size={20} strokeWidth={2.25} />, t: 'Delete anything', b: 'Photos, voice notes, answers — or everything at once.' },
-              { icon: <Languages size={20} strokeWidth={2.25} />, t: 'Your language', b: 'Answers in English, Hinglish or Hindi.' },
+              { icon: <Languages size={20} strokeWidth={2.25} />, t: 'Your language', b: 'Speak Hindi, English or both. Everything is written in English letters.' },
             ].map((x) => (
               <li key={x.t}>
                 <span className="grid size-10 place-items-center rounded-[12px] bg-cream/10 text-marigold" aria-hidden="true">{x.icon}</span>

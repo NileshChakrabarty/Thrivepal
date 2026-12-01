@@ -1,20 +1,36 @@
 'use client';
-// Progress: his treatment as one line — the first day, every answer since, where he is now, and what's ahead
-// (the check-in I promised, the week it can be fairly judged, the end of the course). Past, now, next.
+// Progress: the reason to keep going, told honestly. Not streaks or badges for opening the app — the real shape
+// of his treatment: how far he's come, the stage he's in and what's normal there, the stages ahead and when it can
+// be fairly judged, his own words from the first day, and every answer since. Past, now, next.
 import Link from 'next/link';
-import { Camera, MessageCircle } from 'lucide-react';
+import { Camera, Check, MessageCircle } from 'lucide-react';
 import { useActiveJourney, useAnswers, usePhotos } from '@/lib/journey';
-import { answerHeadline, phaseLine, pickQuote } from '@/lib/copy';
-import { nextCheckWeek } from '@/lib/verdict';
+import { answerHeadline, pickQuote } from '@/lib/copy';
+import { nextCheckWeek, phaseFor } from '@/lib/verdict';
 import { addDays, formatDate, toISODate } from '@/lib/time';
 import { treatmentShort } from '@/content/catalog';
+import { romanize } from '@/lib/voice/romanize';
 import type { Verdict } from '@/lib/types';
 import { ArrowLink, PageHeader, Panel, cx } from '@/components/primitives/base';
-import { ProgressStrip } from './Shell';
+import { Growth, growthStage } from '@/components/illustrations/Spots';
 
+const COLS: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' };
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const DOT: Record<Verdict, string> = { on_track: 'bg-normal', too_early: 'bg-early', talk_to_doctor: 'bg-doctor' };
 
 type Row = { key: string; week: number; when: string; title: string; body?: string; href?: string; kind: 'start' | 'answer' | 'now' | 'ahead'; dot?: string; tag?: string };
+
+function Ring({ value, max }: { value: number; max: number }) {
+  const r = 52, c = 2 * Math.PI * r;
+  const pct = Math.min(1, value / max);
+  return (
+    <svg viewBox="0 0 128 128" className="size-[128px] shrink-0 -rotate-90" aria-hidden="true">
+      <circle cx="64" cy="64" r={r} fill="none" stroke="var(--wash)" strokeWidth="12" />
+      <circle cx="64" cy="64" r={r} fill="none" stroke="var(--marigold)" strokeWidth="12" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} className="tp-ring" style={{ ['--ring-full' as string]: c }} />
+    </svg>
+  );
+}
 
 export function Progress() {
   const { journey, card, week } = useActiveJourney();
@@ -22,51 +38,89 @@ export function Progress() {
   const photos = usePhotos(journey?.id);
   if (!journey || !card || !answers || !photos) return <div className="flex-1" />;
 
+  const name = treatmentShort(journey, card);
+  const end = card.courseWeeks;
   const dateFor = (w: number) => formatDate(toISODate(addDays(journey.startDate, w * 7)));
   const list = answers.filter((a) => !a.safety);
   const last = list[list.length - 1];
   const checkAt = last?.nextStep.checkAtWeek && last.nextStep.checkAtWeek > week ? last.nextStep.checkAtWeek : nextCheckWeek(card, week + 1);
-  const first = pickQuote(journey.baseline.transcript, 24);
+  const first = pickQuote(journey.baseline.transcript, 30);
+  const current = phaseFor(card, week);
+  const stage = Math.max(0, card.phases.indexOf(current));
+  const phases = card.phases.filter((p) => p.fromWeek < Math.max(end, week + 1) || p === current);
+  const days = Math.max(0, week * 7);
+  const judgeIn = card.judgeAtWeek - week;
 
   const rows: Row[] = [
-    {
-      key: 'start', week: 0, when: `Week 0 · ${formatDate(journey.startDate)}`, kind: 'start', tag: 'Your first day',
-      title: 'You started.',
-      body: first ? `You said: “${first}”` : journey.baseline.photos.length ? 'You took a photo to compare against later.' : undefined,
-    },
-    ...list.map<Row>((a) => ({
-      key: a.id, week: a.week, when: `Week ${a.week} · ${formatDate(a.createdAt)}`, kind: 'answer', dot: DOT[a.verdict], href: `/answer/${a.id}`,
-      title: answerHeadline(a), body: a.now.quote ? `You asked: “${a.now.quote}”` : undefined,
-    })),
-    { key: 'now', week, when: `Now · Week ${week}`, kind: 'now', tag: 'You’re here', title: phaseLine(card, week) },
+    { key: 'start', week: 0, when: `Week 0 · ${formatDate(journey.startDate)}`, kind: 'start', tag: 'Your first day', title: 'You started.', body: first ? `You said: “${first}”` : journey.baseline.photos.length ? 'You took a photo to compare against later.' : undefined },
+    ...list.map<Row>((a) => ({ key: a.id, week: a.week, when: `Week ${a.week} · ${formatDate(a.createdAt)}`, kind: 'answer', dot: DOT[a.verdict], href: `/answer/${a.id}`, title: answerHeadline(a), body: a.now.quote ? `You asked: “${romanize(a.now.quote)}”` : undefined })),
+    { key: 'now', week, when: `Now · Week ${week}`, kind: 'now', tag: 'You’re here', title: current.whatsNormal },
   ];
   const ahead: Row[] = [];
-  if (checkAt > week) ahead.push({ key: 'check', week: checkAt, when: `Week ${checkAt} · ${dateFor(checkAt)}`, kind: 'ahead', title: 'Check-in', body: 'I’ll ask how it’s going, and compare it with your first day.' });
+  if (checkAt > week) ahead.push({ key: 'check', week: checkAt, when: `Week ${checkAt} · ${dateFor(checkAt)}`, kind: 'ahead', title: 'Check-in', body: checkAt === card.judgeAtWeek ? 'A fair time to judge. I’ll ask how it’s going, and compare it with your first day.' : 'I’ll ask how it’s going, and compare it with your first day.' });
   if (card.judgeAtWeek > week && card.judgeAtWeek !== checkAt) ahead.push({ key: 'judge', week: card.judgeAtWeek, when: `Week ${card.judgeAtWeek} · ${dateFor(card.judgeAtWeek)}`, kind: 'ahead', title: 'A fair time to judge', body: 'Before this, most changes are too early to read.' });
-  else if (card.judgeAtWeek === checkAt && checkAt > week) ahead[0].body = 'A fair time to judge. I’ll ask how it’s going, and compare it with your first day.';
-  if (card.courseWeeks > week && card.courseWeeks !== checkAt && card.courseWeeks !== card.judgeAtWeek) ahead.push({ key: 'end', week: card.courseWeeks, when: `Week ${card.courseWeeks} · ${dateFor(card.courseWeeks)}`, kind: 'ahead', title: 'End of the course', body: 'Time to decide with everything in front of you.' });
+  if (end > week && end !== checkAt && end !== card.judgeAtWeek) ahead.push({ key: 'end', week: end, when: `Week ${end} · ${dateFor(end)}`, kind: 'ahead', title: 'End of the course', body: 'Time to decide with everything in front of you.' });
   ahead.sort((a, b) => a.week - b.week);
+  const snaps = journey.baseline.photos.length + photos.filter((p) => p.week > 0).length;
 
-  const snaps = photos.filter((p) => p.week > 0).length;
   return (
     <div className="flex flex-1 flex-col" data-testid="progress">
       <PageHeader
-        eyebrow={<><span className="discreet-hide">{treatmentShort(journey, card)}</span><span className="discreet-only">Your treatment</span> · The long view</>}
-        title="Your progress, in one line."
-        sub="From your first day to the week it can be fairly judged. Every answer you’ve had, in order."
+        eyebrow={<><span className="discreet-hide">{name}</span><span className="discreet-only">Your treatment</span> · The long view</>}
+        title={`Week ${week} of ${end}.`}
+        sub="Showing up is most of it. Here’s how far you’ve come, what’s normal right now, and what’s ahead."
         action={<ArrowLink href="/">Ask something</ArrowLink>}
       />
 
-      <section className="rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" aria-label="Where you are">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <p className="font-display text-[56px] font-extrabold leading-[56px] tracking-[-0.02em] md:text-[72px] md:leading-[72px]">Week {week}<span className="text-[0.4em] font-bold tracking-normal text-ink-soft"> of {card.courseWeeks}</span></p>
-          <p className="max-w-[360px] text-[15px] text-ink-soft">Started {formatDate(journey.startDate)}. {week < card.judgeAtWeek ? `Week ${card.judgeAtWeek} is the first fair time to judge.` : 'You’re past the point where it can be fairly judged.'}</p>
+      {/* How far he's come */}
+      <section className="tp-rise grid items-center gap-6 overflow-hidden rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:grid-cols-[auto_minmax(0,1fr)_auto] md:p-7" aria-label="How far you’ve come" data-testid="progress-hero">
+        <Growth stage={growthStage(stage, card.phases.length)} className="size-[132px] shrink-0 md:size-[156px]" label={`Stage ${stage + 1} of ${card.phases.length}: ${current.name}`} />
+        <div className="min-w-0">
+          <p className="eyebrow">Stage {stage + 1} of {card.phases.length}</p>
+          <p className="mt-1 font-display text-[28px] font-extrabold leading-8 md:text-[34px] md:leading-10">{cap(current.name)}</p>
+          <p className="mt-1 text-[16px] leading-6 text-ink-soft">{current.whatsNormal}</p>
+          <ul className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">
+            <li className="rounded-full bg-wash px-3 py-1.5">{days} days in</li>
+            {checkAt > week && <li className="rounded-full bg-wash px-3 py-1.5">Check-in at week {checkAt}</li>}
+            <li className={cx('rounded-full px-3 py-1.5 text-on-color', judgeIn > 0 ? 'bg-[#ffefcc]' : 'bg-normal-soft')}>{judgeIn > 0 ? `${judgeIn} week${judgeIn === 1 ? '' : 's'} until a fair judgement` : 'Given a fair try'}</li>
+          </ul>
         </div>
-        <div className="mt-5 [&_.text-on-color\/70]:text-ink-soft"><ProgressStrip card={card} week={week} /></div>
+        <div className="relative grid place-items-center justify-self-start md:justify-self-end">
+          <Ring value={week} max={end} />
+          <div className="absolute text-center">
+            <p className="font-display text-[34px] font-extrabold leading-9">{Math.min(100, Math.round((week / end) * 100))}%</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-soft">of the course</p>
+          </div>
+        </div>
       </section>
 
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-        <section className="rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" aria-labelledby="tl-h">
+      {/* The stages: done, here, ahead */}
+      <section className="mt-8" aria-labelledby="stages-h">
+        <p className="eyebrow">The road</p>
+        <h2 id="stages-h" className="mt-1 font-display text-[22px] font-bold">Every stage, and where you are</h2>
+        <ol className={cx('mt-4 grid gap-3 sm:grid-cols-2', COLS[phases.length] ?? 'lg:grid-cols-5')} data-testid="stages">
+          {phases.map((p, i) => {
+            const done = week >= p.toWeek && p !== current;
+            const here = p === current;
+            return (
+              <li key={p.fromWeek} className={cx('tp-rise relative flex flex-col rounded-[18px] border p-4', here ? 'border-marigold bg-[#fff6e2] text-on-color shadow-[var(--shadow-card)]' : done ? 'border-line bg-card' : 'border-dashed border-line-strong')} style={{ ['--d' as string]: `${i * 70}ms` }} data-state={here ? 'here' : done ? 'done' : 'ahead'}>
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-bold uppercase tracking-[0.06em] opacity-70">Weeks {p.fromWeek}–{p.toWeek}</span>
+                  {done ? <span className="grid size-6 place-items-center rounded-full bg-normal text-white" role="img" aria-label="Done"><Check size={14} strokeWidth={3} /></span>
+                    : here ? <span className="rounded-full bg-marigold px-2 py-0.5 text-[11px] font-bold text-on-color">You’re here</span>
+                    : <span className="text-[11px] font-bold text-ink-soft">Ahead</span>}
+                </div>
+                <Growth stage={growthStage(i, card.phases.length)} className={cx('mx-auto my-2 size-24', !done && !here && 'opacity-50 grayscale')} label={p.name} />
+                <p className="font-display text-[17px] font-bold leading-6">{cap(p.name)}</p>
+                <p className="mt-1 text-[14px] leading-5 opacity-75">{p.whatsNormal}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        <section className="rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" aria-labelledby="tl-h">
           <p className="eyebrow">Your timeline</p>
           <h2 id="tl-h" className="mt-1 font-display text-[22px] font-bold">What’s happened, and what’s next</h2>
           <ol className="relative mt-6" data-testid="timeline">
@@ -75,7 +129,7 @@ export function Progress() {
                 {i < all.length - 1 && <span className={cx('absolute left-[11px] top-7 h-[calc(100%-22px)] w-0.5', r.kind === 'ahead' || all[i + 1].kind === 'ahead' ? 'border-l-2 border-dashed border-line-strong' : 'bg-line-strong')} aria-hidden="true" />}
                 <span className="relative mt-0.5 grid size-6 shrink-0 place-items-center" aria-hidden="true">
                   {r.kind === 'now' ? <span className="grid size-6 place-items-center rounded-full bg-marigold/30"><span className="size-3 rounded-full bg-marigold" /></span>
-                    : r.kind === 'ahead' ? <span className="size-4 rounded-full border border-line-strong bg-card" />
+                    : r.kind === 'ahead' ? <span className="size-4 rounded-full border-2 border-line-strong bg-card" />
                     : r.kind === 'start' ? <span className="size-4 rounded-full bg-ink" />
                     : <span className={cx('size-4 rounded-full', r.dot)} />}
                 </span>
@@ -94,10 +148,17 @@ export function Progress() {
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          {first && (
+            <section className="rounded-[20px] bg-[#ffefcc] p-5 text-on-color sm:col-span-2 md:p-6 xl:col-span-1" aria-label="Why you started" data-testid="why-started">
+              <p className="eyebrow !text-on-color/70">Why you started</p>
+              <p className="mt-2 font-display text-[20px] font-bold leading-7">“{first}”</p>
+              <p className="mt-2 text-[14px] text-on-color/75">You, on {formatDate(journey.startDate)}. Worth remembering on a bad day.</p>
+            </section>
+          )}
           <Panel icon={<MessageCircle size={19} strokeWidth={2.25} />} tone="bg-mint" eyebrow="Past answers" title={list.length ? `${list.length} answer${list.length === 1 ? '' : 's'}` : 'None yet'} action={<ArrowLink href="/answers">See them all</ArrowLink>}>
             Each one keeps what you asked and what I compared it with.
           </Panel>
-          <Panel icon={<Camera size={19} strokeWidth={2.25} />} tone="bg-sky" eyebrow="My photos" title={journey.baseline.photos.length ? `${journey.baseline.photos.length + snaps} photo${journey.baseline.photos.length + snaps === 1 ? '' : 's'}` : 'No photos'} action={<ArrowLink href="/photos">Compare</ArrowLink>}>
+          <Panel icon={<Camera size={19} strokeWidth={2.25} />} tone="bg-sky" eyebrow="My photos" title={snaps ? `${snaps} photo${snaps === 1 ? '' : 's'}` : 'No photos'} action={<ArrowLink href="/photos">Compare</ArrowLink>}>
             {journey.baseline.photos.length ? 'Same spot, same angle as your first day.' : 'I’ll only ask for one when it can change the answer.'}
           </Panel>
         </div>

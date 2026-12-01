@@ -26,7 +26,7 @@ export const POST = aiRoute(Input, async (body) =>
       'NEVER change or contradict the verdict. Never promise results. Never diagnose. Never mention other customers. No fear, no guilt, no exclamation marks, no emoji, no upsell, no "don\'t give up". ' +
       'whereYouAre ≤ 12 words. whatItMeans: at most 2 sentences, ≤ 35 words, specific to him. nextStepLabel ≤ 6 words and must keep the same action and week number as the draft. ' +
       'thenQuote ≤ 15 words copied VERBATIM from baselineTranscript. nowQuote ≤ 15 words copied VERBATIM from todayTranscript. ' +
-      'Language: en = simple English; hinglish = simple English with at most one light Hinglish touch (e.g. "Bhai,"); hi = simple Hindi in Devanagari (quotes stay verbatim).',
+      'Language: en = simple English; hinglish or hi = simple English with at most one light Hinglish touch (e.g. "Bhai,"). Always write in English (Latin) letters, never Devanagari.',
     parts: [{ text: `Facts (JSON):\n${JSON.stringify(body)}\n\nThe templateDraft is a correct, safe draft — improve its specificity and warmth without changing its meaning.` }],
   }),
 );

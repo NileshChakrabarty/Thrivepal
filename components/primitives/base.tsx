@@ -2,6 +2,7 @@
 // Base primitives — DESIGN.md §5: big rounded shapes, flat solid colour, ink "sticker" shadow on key cards only.
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
+import { romanize } from '@/lib/voice/romanize';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -27,7 +28,7 @@ export function SerifQuote({ children, className, size = 'md' }: { children: Rea
   return (
     <blockquote className={cx('font-medium text-ink', s, className)}>
       <span aria-hidden="true" className="font-display font-extrabold text-marigold">“</span>
-      {children}
+      {typeof children === 'string' ? romanize(children) : children}
       <span aria-hidden="true" className="font-display font-extrabold text-marigold">”</span>
     </blockquote>
   );
@@ -143,7 +144,7 @@ export function RuledOption({ children, onClick, selected, testId, hint }: { chi
 }
 
 /** Every page opens the same way: a small label, one plain sentence, one line under it, and at most one action. */
-export function PageHeader({ eyebrow, title, sub, action, className, testId }: { eyebrow?: ReactNode; title: ReactNode; sub?: ReactNode; action?: ReactNode; className?: string; testId?: string }) {
+export function PageHeader({ eyebrow, title, sub, action, art, className, testId }: { eyebrow?: ReactNode; title: ReactNode; sub?: ReactNode; action?: ReactNode; art?: ReactNode; className?: string; testId?: string }) {
   return (
     <header className={cx('flex flex-col gap-4 pb-6 pt-2 md:flex-row md:items-end md:justify-between md:pb-8 md:pt-4', className)} data-testid={testId}>
       <div className="min-w-0 max-w-[720px]">
@@ -151,7 +152,12 @@ export function PageHeader({ eyebrow, title, sub, action, className, testId }: {
         <h1 className="text-h1 text-balance">{title}</h1>
         {sub && <p className="mt-2 text-[16px] leading-6 text-ink-soft md:text-[17px] md:leading-7">{sub}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {(action || art) && (
+        <div className="flex shrink-0 items-end gap-5">
+          {action}
+          {art && <div className="tp-pop hidden md:block" style={{ ['--d' as string]: '120ms' }}>{art}</div>}
+        </div>
+      )}
     </header>
   );
 }

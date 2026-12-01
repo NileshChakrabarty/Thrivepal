@@ -13,6 +13,7 @@ import { useSession } from '@/lib/auth-client';
 import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/settings';
 import { useActiveJourney, useMyJourneys } from '@/lib/journey';
 import { InkButton, MonoLabel, PageHeader, TextChip, Toggle } from '@/components/primitives/base';
+import { Spot } from '@/components/illustrations/Spots';
 
 export function Privacy() {
   const s = useSettings();
@@ -40,7 +41,7 @@ export function Privacy() {
 
   return (
     <div className="flex w-full max-w-[860px] flex-col gap-6" data-testid="privacy">
-      <PageHeader className="!pb-0" eyebrow="Yours, and only yours" title="Settings & privacy" sub={signedIn ? 'What you add is saved to your account, privately. You can change or delete any of it here.' : 'Examples stay on this device.'} />
+      <PageHeader className="!pb-0" art={<Spot kind="privacy" className="size-28" />} eyebrow="Yours, and only yours" title="Settings & privacy" sub={signedIn ? 'What you add is saved to your account, privately. You can change or delete any of it here.' : 'Examples stay on this device.'} />
 
       <section aria-label="Your treatments" className="rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] px-5 md:px-7" data-testid="privacy-treatments">
         <h2 className="pt-5 font-display text-[20px] font-extrabold">Your treatments</h2>
@@ -76,7 +77,7 @@ export function Privacy() {
         <div className="border-b-2 border-line py-4">
           <span className="block text-[17px] font-bold">Answer language</span>
           <div className="mt-2 flex gap-2">
-            {([['en', 'English'], ['hinglish', 'Hinglish'], ['hi', 'हिंदी']] as [Settings['language'], string][]).map(([k, l]) => (
+            {([['en', 'English'], ['hinglish', 'Hinglish']] as [Settings['language'], string][]).map(([k, l]) => (
               <TextChip key={k} selected={s.language === k} onClick={() => setSettings({ language: k })}>{l}</TextChip>
             ))}
           </div>

@@ -18,9 +18,10 @@ for (const [name, opts] of [['desktop', { viewport: { width: 1440, height: 900 }
   await v('add-another').click(); await v('product-tiles').waitFor(); await v('concern-energy').click(); await shot('03-add');
   await v('pick-t-booster').click(); await v('start-1-3m').click(); await v('skip-bother').click();
   await v('home-top').waitFor(); await shot('04-home-two');
-  if (name === 'mobile') { await v('menu-button').click(); await v('menu').waitFor(); }
-  await shot('05-menu');
-  await v('menu-refill').click(); await v('refill-flow').waitFor(); await shot('06-refill');
+  await v('menu-button').click(); await v('menu').waitFor();
+  await shot("05-menu");
+  await p.keyboard.press('Escape'); await v('bell').click(); await shot('05b-bell'); await p.keyboard.press('Escape');
+  await p.goto(url + '/decide?mode=refill'); await v('refill-flow').waitFor(); await shot('06-refill');
   await p.goto(url + '/decide?mode=stop'); await v('stop-flow').waitFor(); await shot('07-stop');
   await p.goto(url + '/account'); await v('member-card').waitFor(); await p.waitForTimeout(800); await shot('08-account');
   await p.goto(url + '/privacy'); await v('privacy').waitFor(); await shot('09-privacy');

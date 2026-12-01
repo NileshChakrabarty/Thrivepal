@@ -2,6 +2,7 @@
 // The two-column body of Home and the answer: the thing he acts on (ask, or the answer) leads; "Where you are"
 // sits beside it on laptops and under it on phones. The page header above already says the week.
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import type { Journey, ProductCard } from '@/lib/types';
 import { phaseLine, pickQuote } from '@/lib/copy';
 import { treatmentShort } from '@/content/catalog';
@@ -49,7 +50,7 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
   const quote = pickQuote(journey.baseline.transcript, 20);
   return (
     <aside aria-label="Where you are" className="flex flex-col gap-4" data-testid="where-you-are">
-      <section className={`rounded-[20px] p-5 text-on-color md:p-6 ${cat.softCls}`}>
+      <Link href="/progress" className={`group block rounded-[20px] p-5 text-on-color transition-shadow hover:shadow-[var(--shadow-sticker)] md:p-6 ${cat.softCls}`} data-testid="open-progress">
         <MonoLabel as="h2" className="!text-on-color/75">Where you are</MonoLabel>
         <p className="mt-1 text-[16px] font-bold">
           <span className="discreet-hide">{treatmentShort(journey, card)}</span>
@@ -60,7 +61,11 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
           <ProgressStrip card={card} week={week} />
         </div>
         <p className="mt-4 text-[16px] font-medium leading-6" data-testid="phase-line">{phaseLine(card, week)}</p>
-      </section>
+        <p className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold">
+          <span className="underline decoration-on-color/40 decoration-2 underline-offset-[6px] group-hover:decoration-on-color">See your progress</span>
+          <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+        </p>
+      </Link>
       {showBefore && <section className="hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:block md:p-6" aria-label="When you started">
         <MonoLabel as="h2">Before</MonoLabel>
         <p className="mb-2 font-display text-[19px] font-bold">When you started</p>

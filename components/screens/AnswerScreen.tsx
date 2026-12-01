@@ -16,7 +16,7 @@ import type { Answer, Journey, PhotoRef } from '@/lib/types';
 interface Loaded { answer: Answer; journey: Journey; photos: PhotoRef[] }
 
 /** `onHome` is set when the answer is shown inline (offline): links back to Home become buttons. */
-export function AnswerScreen({ id, onHome }: { id: string; onHome?: () => void }) {
+export function AnswerScreen({ id, onHome, onNextStep }: { id: string; onHome?: () => void; onNextStep?: () => void }) {
   const fromDb = useLiveQuery(async () => {
     const answer = await db().answers.get(id);
     if (!answer) return null;
@@ -62,6 +62,7 @@ export function AnswerScreen({ id, onHome }: { id: string; onHome?: () => void }
     <AnswerCard
       answer={answer}
       onHome={onHome}
+      onNextStep={onNextStep}
       then={{
         quote: answer.then.quote,
         markers: answer.then.markers,

@@ -24,7 +24,8 @@ test.describe('Phase 1 smoke @xb', () => {
     await page.goto('/');
     let clicks = 0;
     await tap(v(page, 'see-example')); clicks++;
-    await tap(v(page, 'story-skip-answer')); clicks++;
+    await tap(v(page, 'story-explore')); clicks++;
+    await tap(v(page, 'submit-text')); clicks++;
     await expect(v(page, 'answer-card')).toBeVisible({ timeout: 15_000 });
     expect(clicks).toBeLessThanOrEqual(3);
     expect(log.ai).toEqual([]);

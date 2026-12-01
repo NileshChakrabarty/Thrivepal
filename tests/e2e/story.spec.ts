@@ -1,117 +1,119 @@
-// The guided story behind "Just looking? See how it works" (STORY_PROMPT.md §8).
+// "See how it works": three stories, one person each (STORY_V3_PLAN.md).
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { CHAPTERS } from '../../content/story';
+import { STORYLINES } from '../../content/story';
 import { v } from './helpers';
 
 const chapter = (page: Page) => v(page, 'story').getAttribute('data-chapter');
-const sampleCount = (page: Page) => page.evaluate(() => new Promise<number>((res) => {
+const sampleIds = (page: Page) => page.evaluate(() => new Promise<string[]>((res) => {
   const rq = indexedDB.open('thrivepal');
   rq.onsuccess = () => {
     const db = rq.result;
-    if (!db.objectStoreNames.contains('journeys')) return res(0);
+    if (!db.objectStoreNames.contains('journeys')) return res([]);
     const g = db.transaction('journeys').objectStore('journeys').getAll();
-    g.onsuccess = () => res((g.result as { id: string }[]).filter((j) => j.id.startsWith('sample-')).length);
+    g.onsuccess = () => res((g.result as { id: string }[]).map((j) => j.id).filter((id) => id.startsWith('sample-')));
   };
 }));
 
-test('Welcome → story → "Your turn" with Next taps only; the real app in the middle; no network AI or server data', async ({ page }) => {
-  const calls: string[] = [];
-  page.on('request', (r) => { if (/\/api\/(ai|voice|sync|media)\b/.test(r.url())) calls.push(r.url()); });
+test('Welcome → pick a story', async ({ page }) => {
   await page.goto('/');
   await v(page, 'see-example').click();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'hook');
-  let taps = 0;
-  for (let i = 0; i < 20 && (await chapter(page)) !== 'your-turn'; i++) {
-    const id = await chapter(page);
-    await expect(v(page, 'story-caption')).toHaveText(CHAPTERS.find((c) => c.id === id)!.narration);
-    if (id === 'asks') {
-      await expect(v(page, 'spotlight')).toBeAttached();
-      await v(page, 'submit-text').click(); // the real "See answer"
-      await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'answer', { timeout: 10_000 });
-    } else {
-      await v(page, 'story-next').click();
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'picker');
+  for (const l of STORYLINES) await expect(v(page, `story-pick-${l.id}`)).toContainText(l.worry);
+});
+
+for (const line of STORYLINES) {
+  test(`${line.name}'s story: start to end, tapping the real app; one person; no AI or server calls`, async ({ page }) => {
+    const calls: string[] = [];
+    page.on('request', (r) => { if (/\/api\/(ai|voice|sync|media)\b/.test(r.url())) calls.push(r.url()); });
+    await page.goto('/story');
+    await v(page, `story-pick-${line.id}`).click();
+    for (let i = 0; i < line.beats.length; i++) {
+      const beat = line.beats[i];
+      await expect(v(page, 'story')).toHaveAttribute('data-chapter', `${line.id}:${beat.id}`, { timeout: 10_000 });
+      await expect(page.locator('#story-title')).toHaveText(beat.title);
+      // One person per story: no other name on story steps.
+      if (!beat.live) for (const other of STORYLINES.filter((o) => o.id !== line.id)) await expect(v(page, 'story')).not.toContainText(other.name);
+      if (i === line.beats.length - 1) break;
+      if (beat.live?.tap) {
+        await expect(page.locator('[data-testid="spotlight"]')).toBeAttached();
+        await v(page, beat.live.target).click(); // the real "See answer" / next step
+      } else {
+        await v(page, 'story-next').click();
+      }
     }
-    taps++;
-  }
-  expect(await chapter(page)).toBe('your-turn');
-  expect(taps).toBeLessThanOrEqual(8);
-  expect(calls).toEqual([]);
-});
+    if (line.id === 'rohan') {
+      await page.goto('/story#rohan/7');
+      await expect(v(page, 'headline')).toHaveText('This doesn’t seem to be working. Talk to a doctor.');
+    }
+    expect(calls).toEqual([]);
+  });
+}
 
-test('the answer chapter is the real answer card, with numbered callouts', async ({ page }) => {
-  await page.goto('/story#4');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'answer');
+test('the answer steps show the real answer, one highlight at a time', async ({ page }) => {
+  await page.goto('/story#kabir/7');
   await expect(v(page, 'headline')).toHaveText('This is normal for week 5.');
-  for (const n of [1, 2, 3, 4]) await expect(v(page, `callout-${n}`)).toBeAttached();
-  await v(page, 'next-step').click(); // the answer's own "Check again at week 10" continues the story
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'honest-no');
+  await expect(page.locator('[data-testid="spotlight"]')).toHaveCount(1);
+  await v(page, 'story-next').click();
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'kabir:proof');
+  await expect(page.locator('[data-testid="spotlight"]')).toHaveCount(1);
 });
 
-test('"Skip to the answer" keeps the two-tap path', async ({ page }) => {
-  await page.goto('/');
-  await v(page, 'see-example').click();
-  await v(page, 'story-skip-answer').click();
-  await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R3_/);
-});
-
-test('keyboard only: →/← move, focus lands on each title, Esc leaves and clears the example', async ({ page }) => {
+test('keyboard: →/← move, focus on each title, ← from step 1 returns to the picker, Esc leaves and clears the example', async ({ page }) => {
   await page.goto('/story');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'hook');
-  await expect.poll(() => sampleCount(page)).toBeGreaterThan(0);
+  await v(page, 'story-pick-arjun').click();
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'arjun:night');
+  await expect.poll(() => sampleIds(page)).toContain('sample-arjun');
   await page.keyboard.press('ArrowRight');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'stakes');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'arjun:promise');
   await expect(page.locator('#story-title')).toBeFocused();
-  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowLeft');
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'stakes');
+  await page.keyboard.press('ArrowLeft');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'picker');
   await page.keyboard.press('Escape');
   await expect(v(page, 'welcome')).toBeVisible();
-  await expect.poll(() => sampleCount(page)).toBe(0); // QA-11: Exit clears the example's records
+  await expect.poll(() => sampleIds(page)).toEqual([]); // Exit clears the example
 });
 
-test('reload resumes the chapter; browser Back moves between chapters', async ({ page }) => {
-  await page.goto('/story');
+test('reload resumes the step; browser Back moves between steps; "All stories" returns to the picker', async ({ page }) => {
+  await page.goto('/story#rohan/2');
   await v(page, 'story-next').click();
-  await v(page, 'story-next').click();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'noise');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:advice');
   await page.reload();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'noise');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:advice');
   await page.goBack();
-  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'stakes');
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'rohan:promise');
+  await v(page, 'story-all').click();
+  await expect(v(page, 'story')).toHaveAttribute('data-chapter', 'picker');
 });
 
-test('no robotic voices: the guide appears only when every chapter has a natural recording; captions match it', async ({ page }) => {
+test('no robotic voices: no audio button until every step is recorded naturally; the device voice is never used', async ({ page }) => {
   const manifest = JSON.parse(readFileSync('public/story/audio/manifest.json', 'utf8')) as Record<string, { text: string; engine: string }>;
-  for (const [id, m] of Object.entries(manifest)) {
-    expect(m.text, `recording for ${id} says the current words`).toBe(CHAPTERS.find((c) => c.id === id)!.narration);
+  for (const [key, m] of Object.entries(manifest)) {
+    const [lineId, beatId] = [key.split('-')[0], key.split('-').slice(1).join('-')];
+    expect(m.text, key).toBe(STORYLINES.find((l) => l.id === lineId)!.beats.find((b) => b.id === beatId)!.narration);
     expect(['groq', 'gemini', 'sarvam']).toContain(m.engine);
   }
-  const ready = CHAPTERS.every((c) => manifest[c.id]);
-  const spoken: string[] = [];
   await page.addInitScript(() => { window.speechSynthesis.speak = () => { (window as unknown as { __tts: number }).__tts = 1; }; });
-  page.on('request', (r) => { if (r.url().includes('/story/audio/')) spoken.push(r.url()); });
-  await page.goto('/story');
-  await v(page, 'story').waitFor();
-  if (!ready) {
-    await expect(page.locator('[data-testid="story-guide"]')).toHaveCount(0);
-  } else {
-    await expect(v(page, 'story-guide')).toHaveAttribute('aria-pressed', 'false');
-    await v(page, 'story-guide').click();
-    await expect.poll(() => spoken.length).toBeGreaterThan(0);
+  for (const l of STORYLINES) {
+    await page.goto(`/story#${l.id}/1`);
+    await v(page, 'story').waitFor();
+    const ready = l.beats.every((b) => manifest[`${l.id}-${b.id}`]);
+    await expect(page.locator('[data-testid="story-guide"]')).toHaveCount(ready ? 1 : 0);
   }
-  for (let i = 0; i < 3; i++) await v(page, 'story-next').click();
-  expect(await page.evaluate(() => (window as unknown as { __tts?: number }).__tts ?? 0)).toBe(0); // device voice never used
+  expect(await page.evaluate(() => (window as unknown as { __tts?: number }).__tts ?? 0)).toBe(0);
+  const people = JSON.parse(readFileSync('public/audio/manifest.json', 'utf8')) as Record<string, { engine: string }>;
+  for (const m of Object.values(people)) expect(['groq', 'gemini', 'sarvam']).toContain(m.engine);
 });
 
-test('photo credits are listed; every story image has alt text and is self-hosted', async ({ page }) => {
-  await page.goto(`/story#${CHAPTERS.length - 1}`);
+test('credits list the Pexels photo and the Man Matters screenshot; images are self-hosted with alt text', async ({ page }) => {
+  await page.goto('/story#kabir/12');
   await v(page, 'story-credits').locator('summary').click();
   await expect(v(page, 'story-credits')).toContainText('Pexels');
   await expect(v(page, 'story-credits')).toContainText('screenshot of manmatters.com');
-  for (const id of [0, 1]) {
-    await page.goto(`/story#${id}`);
+  for (const s of [1, 2]) {
+    await page.goto(`/story#kabir/${s}`);
     await page.reload();
     const img = page.locator('[data-testid="story"] img').first();
     await expect(img).toHaveAttribute('alt', /\w{4,}/);
@@ -119,16 +121,17 @@ test('photo credits are listed; every story image has alt text and is self-hoste
   }
 });
 
-test('every chapter passes axe (WCAG 2.2 AA)', async ({ page }) => {
-  test.setTimeout(90_000);
+test('axe (WCAG 2.2 AA): the picker and steps from every story', async ({ page }) => {
+  test.setTimeout(120_000);
   const found: string[] = [];
-  for (let i = 0; i < CHAPTERS.length; i++) {
-    await page.goto(`/story#${i}`);
+  const stops = ['/story', ...STORYLINES.flatMap((l) => [1, 3, 5, 6, 7, 9, 12].map((s) => `/story#${l.id}/${s}`))];
+  for (const url of stops) {
+    await page.goto(url);
     await page.reload();
-    await expect(v(page, 'story')).toHaveAttribute('data-chapter', CHAPTERS[i].id);
-    await page.waitForTimeout(500); // measuring at rest: entry animations finish before contrast is read
+    await v(page, 'story').waitFor();
+    await page.waitForTimeout(600); // measuring at rest: entry animations finish before contrast is read
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-    for (const x of r.violations) found.push(`${CHAPTERS[i].id}: ${x.id} — ${x.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
+    for (const x of r.violations) found.push(`${url}: ${x.id} — ${x.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
   }
   expect(found).toEqual([]);
 });

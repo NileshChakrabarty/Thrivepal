@@ -21,6 +21,8 @@ export interface AnswerCardProps {
   onHome?: () => void;
   /** Examples without a natural recording: no Listen (no robotic voices). */
   hideListen?: boolean;
+  /** The guided story: the main button continues the story instead of navigating. */
+  onNextStep?: () => void;
 }
 
 const LOOK: Record<Verdict, { soft: string; strong: string; tone: Tone; Icon: typeof Check; iconText: string }> = {
@@ -49,7 +51,7 @@ export function AnswerBanner({ answer, onListen, speaking }: { answer: Answer; o
   );
 }
 
-export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, onHome, hideListen }: AnswerCardProps) {
+export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, onHome, hideListen, onNextStep }: AnswerCardProps) {
   const settings = useSettings();
   const [tipsOpen, setTipsOpen] = useState(false);
   const [reported, setReported] = useState<{ similar: number } | null>(null);
@@ -78,6 +80,10 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
 
   const check = answer.nextStep.checkAtWeek;
   const primary = (() => {
+    if (onNextStep) {
+      const label = answer.nextStep.action === 'doctor_summary' ? 'Book a free doctor call' : answer.nextStep.action === 'refill' ? 'Check my refill' : check ? `Check again at week ${check}` : 'Done';
+      return <InkButton tone={tone} onClick={onNextStep} testId="next-step">{label}</InkButton>;
+    }
     switch (answer.nextStep.action) {
       case 'doctor_summary':
         return <InkButton tone={tone} href={`/doctor-summary/${answer.journeyId}`} testId="next-step">Book a free doctor call</InkButton>;

@@ -35,10 +35,11 @@ for (const p of EXAMPLES) {
   });
 }
 
-test('Kabir is two taps from first open: See an example → See answer', async ({ page }) => {
+test('Kabir is three taps from first open: See how it works → look around → See answer', async ({ page }) => {
   await page.goto('/');
   await v(page, 'see-example').click();
-  await v(page, 'story-skip-answer').click();
+  await v(page, 'story-explore').click();
+  await v(page, 'submit-text').click();
   await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R3_/);
 });
 

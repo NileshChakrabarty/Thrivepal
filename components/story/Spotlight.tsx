@@ -54,26 +54,3 @@ export function Spotlight({ target, label }: { target: string; label: string }) 
     </div>
   );
 }
-
-/** Numbered badges on the parts of the live answer, appearing one after another. */
-export function Callouts({ targets }: { targets: string[] }) {
-  return (
-    <div className="pointer-events-none fixed inset-0 z-30" aria-hidden="true">
-      {targets.map((t, i) => <Badge key={t} target={t} n={i + 1} />)}
-    </div>
-  );
-}
-
-function Badge({ target, n }: { target: string; n: number }) {
-  const r = useRect(target);
-  if (!r) return null;
-  return (
-    <span
-      className="tp-pop absolute grid size-9 place-items-center rounded-full border-2 border-ink bg-cobalt text-[16px] font-extrabold text-white shadow-[3px_3px_0_var(--ink)]"
-      style={{ left: Math.max(2, r.x - 40), top: Math.max(4, r.y - 6), ['--d' as string]: `${300 + (n - 1) * 80}ms` }}
-      data-testid={`callout-${n}`}
-    >
-      {n}
-    </span>
-  );
-}

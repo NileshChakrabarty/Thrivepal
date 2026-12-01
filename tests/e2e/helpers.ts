@@ -52,8 +52,7 @@ export async function tapUntil(l: Locator, attr: string, value: string) {
 /** "See how it works" → the story → skip to the end → "Explore Kabir's app": Kabir's Home with the example bar. */
 export async function exampleHome(page: Page) {
   await v(page, 'see-example').click();
-  await v(page, 'story').waitFor();
-  await v(page, 'story-skip').click();
-  await v(page, 'story-explore').click();
+  await v(page, 'story-picker').waitFor();
+  await v(page, 'story-explore').click(); // "Skip the story and look around" → Kabir's app
   await v(page, 'home').waitFor();
 }

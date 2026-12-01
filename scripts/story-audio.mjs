@@ -4,11 +4,11 @@
 //   groq   — Orpheus `canopylabs/orpheus-v1-english` (most expressive; the Groq org must accept the model's terms once)
 //   gemini — `gemini-3.8-flash-tts` (free tier: 10 requests/day)
 //   sarvam — Bulbul v3, Indian English (needs Sarvam credits)
-// Writes public/story/audio/<chapter>.m4a + manifest.json, and public/audio/<persona>-day1.m4a,
+// Writes public/story/audio/<story>-<step>.m4a + manifest.json, and public/audio/<persona>-day1.m4a,
 // <persona>-answer.m4a + manifest.json. Lines already recorded with the same words and engine are skipped.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { CHAPTERS } from '../content/story.ts';
+import { STORYLINES } from '../content/story.ts';
 import { PERSONAS, buildPersona } from '../content/personas/index.ts';
 import { answerHeadline, twoSentences } from '../lib/copy.ts';
 
@@ -68,7 +68,7 @@ function job(dir, key, text, voice) {
 }
 
 const jobs = [
-  ...CHAPTERS.map((c) => job('public/story/audio', c.id, c.narration, VOICES.narrator)),
+  ...STORYLINES.flatMap((l) => l.beats.map((b) => job('public/story/audio', `${l.id}-${b.id}`, b.narration, VOICES.narrator))),
   ...PERSONAS.flatMap((p) => {
     const b = buildPersona(p.id, new Date());
     const a = b.preparedAnswer;

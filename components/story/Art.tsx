@@ -2,47 +2,7 @@
 const INK = 'var(--ink)';
 const sw = 2.5;
 
-/** Kabir: a simple friendly figure holding a bottle. */
-export function KabirArt({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
-      <circle cx="120" cy="120" r="104" fill="var(--card)" stroke={INK} strokeWidth={sw} />
-      {/* body */}
-      <path d="M62 222c4-44 26-66 58-66s54 22 58 66" fill="var(--cobalt)" stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
-      <path d="M104 158l16 18 16-18" fill="none" stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
-      {/* head */}
-      <circle cx="120" cy="100" r="38" fill="#c98b62" stroke={INK} strokeWidth={sw} />
-      <path d="M84 96c0-26 16-40 36-40s36 12 36 34c-8-10-20-14-30-14-14 0-28 6-42 20z" fill={INK} />
-      <circle cx="107" cy="104" r="3.2" fill={INK} />
-      <circle cx="133" cy="104" r="3.2" fill={INK} />
-      <path d="M110 120c6 5 14 5 20 0" fill="none" stroke={INK} strokeWidth={sw} strokeLinecap="round" />
-      {/* bottle in hand */}
-      <rect x="160" y="150" width="30" height="50" rx="8" fill="var(--marigold)" stroke={INK} strokeWidth={sw} />
-      <rect x="168" y="138" width="14" height="14" rx="3" fill="var(--card)" stroke={INK} strokeWidth={sw} />
-      <rect x="166" y="166" width="18" height="14" rx="3" fill="var(--card)" stroke={INK} strokeWidth={2} />
-      <path d="M150 196c6-6 12-6 16-4" fill="none" stroke={INK} strokeWidth={sw} strokeLinecap="round" />
-    </svg>
-  );
-}
 
-/** Three small answer cards stacked — the other examples. */
-export function OthersArt({ className }: { className?: string }) {
-  const card = (x: number, y: number, fill: string, r: number) => (
-    <g transform={`rotate(${r} ${x + 60} ${y + 40})`}>
-      <rect x={x} y={y} width="120" height="80" rx="16" fill="var(--card)" stroke={INK} strokeWidth={sw} />
-      <rect x={x} y={y} width="120" height="26" rx="16" fill={fill} stroke={INK} strokeWidth={sw} />
-      <rect x={x + 14} y={y + 40} width="80" height="8" rx="4" fill="var(--line-strong)" />
-      <rect x={x + 14} y={y + 56} width="56" height="8" rx="4" fill="var(--line-strong)" />
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
-      {card(30, 30, 'var(--normal)', -6)}
-      {card(90, 80, 'var(--doctor)', 5)}
-      {card(40, 140, 'var(--marigold)', -3)}
-    </svg>
-  );
-}
 
 /** Three plain marks for "why this matters": keep going, see a doctor, see the pattern. */
 export function WhyArt({ className }: { className?: string }) {
@@ -79,16 +39,6 @@ export function YoursArt({ className }: { className?: string }) {
   );
 }
 
-/** A calm night: moon, closed phone — "the app stays quiet". */
-export function QuietArt({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
-      <path d="M150 40a56 56 0 1 0 50 82 46 46 0 1 1-50-82z" fill="var(--marigold)" stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
-      <rect x="40" y="150" width="160" height="50" rx="14" fill="var(--card)" stroke={INK} strokeWidth={sw} />
-      <rect x="64" y="164" width="72" height="22" rx="8" fill={INK} />
-    </svg>
-  );
-}
 
 /** A phone at night: a friend's message and a worried search (beat "noise"). */
 export function PhoneArt({ className }: { className?: string }) {
@@ -126,9 +76,98 @@ export function DoctorArt({ className }: { className?: string }) {
   );
 }
 
-export function StoryArt({ art, className }: { art: 'phone' | 'doctor' | 'why' | 'yours'; className?: string }) {
-  if (art === 'phone') return <PhoneArt className={className} />;
-  if (art === 'doctor') return <DoctorArt className={className} />;
-  if (art === 'why') return <WhyArt className={className} />;
-  return <YoursArt className={className} />;
+/** Thrivepal on a phone: the week, a question box, one big button (step "opens"). */
+export function AppArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="62" y="14" width="116" height="212" rx="24" fill="var(--ink)" stroke={INK} strokeWidth={sw} />
+      <rect x="72" y="30" width="96" height="184" rx="14" fill="var(--cream)" />
+      <rect x="80" y="42" width="80" height="44" rx="12" fill="var(--marigold)" stroke={INK} strokeWidth="2" />
+      <text x="90" y="72" fontSize="18" fontWeight="800" fill={INK}>Week 5</text>
+      <rect x="80" y="96" width="80" height="40" rx="10" fill="var(--card)" stroke={INK} strokeWidth="2" />
+      <rect x="88" y="106" width="56" height="6" rx="3" fill="var(--line-strong)" />
+      <rect x="88" y="118" width="40" height="6" rx="3" fill="var(--line-strong)" />
+      <rect x="80" y="146" width="80" height="24" rx="12" fill="var(--marigold)" stroke={INK} strokeWidth="2" />
+      <circle cx="120" cy="194" r="12" fill="var(--marigold)" stroke={INK} strokeWidth="2" />
+    </svg>
+  );
+}
+
+/** A bathroom mirror and a bottle on the shelf (Rohan's every morning). */
+export function MirrorArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="50" y="26" width="140" height="150" rx="70" fill="var(--card)" stroke={INK} strokeWidth={sw} />
+      <path d="M92 70l24-24M104 96l40-40" stroke="var(--sky)" strokeWidth="8" strokeLinecap="round" />
+      <rect x="40" y="186" width="160" height="14" rx="7" fill="var(--line-strong)" stroke={INK} strokeWidth={sw} />
+      <rect x="140" y="146" width="24" height="40" rx="7" fill="var(--marigold)" stroke={INK} strokeWidth={sw} />
+      <rect x="146" y="136" width="12" height="12" rx="3" fill="var(--card)" stroke={INK} strokeWidth="2" />
+    </svg>
+  );
+}
+
+/** A wallet with a bill (Arjun's refill day). */
+export function WalletArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="60" y="50" width="110" height="64" rx="8" fill="var(--normal-soft)" stroke={INK} strokeWidth={sw} transform="rotate(-8 115 82)" />
+      <text x="88" y="92" fontSize="26" fontWeight="800" fill={INK} transform="rotate(-8 115 82)">₹1,000</text>
+      <rect x="38" y="98" width="164" height="104" rx="18" fill="#8a5a3c" stroke={INK} strokeWidth={sw} />
+      <rect x="148" y="132" width="62" height="36" rx="12" fill="#6e452c" stroke={INK} strokeWidth={sw} />
+      <circle cx="170" cy="150" r="6" fill="var(--marigold)" stroke={INK} strokeWidth="2" />
+    </svg>
+  );
+}
+
+/** A month grid with week 10 circled (check again when it's fair to judge). */
+export function CalendarArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="36" y="40" width="168" height="160" rx="18" fill="var(--card)" stroke={INK} strokeWidth={sw} />
+      <rect x="36" y="40" width="168" height="38" rx="18" fill="var(--tomato)" stroke={INK} strokeWidth={sw} />
+      <text x="120" y="66" textAnchor="middle" fontSize="17" fontWeight="800" fill="white">WEEK 10</text>
+      {[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((c) => <rect key={`${r}-${c}`} x={52 + c * 30} y={92 + r * 26} width="18" height="14" rx="4" fill="var(--line)" />))}
+      <circle cx="151" cy="125" r="17" fill="none" stroke="var(--normal)" strokeWidth="5" />
+    </svg>
+  );
+}
+
+/** A nearly empty battery (how tired he used to be). */
+export function BatteryArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="40" y="80" width="150" height="80" rx="16" fill="var(--card)" stroke={INK} strokeWidth={sw} />
+      <rect x="190" y="104" width="14" height="32" rx="5" fill={INK} />
+      <rect x="52" y="92" width="30" height="56" rx="8" fill="var(--tomato)" stroke={INK} strokeWidth="2" />
+      <text x="120" y="200" textAnchor="middle" fontSize="20" fontWeight="800" fill={INK}>4:00 pm</text>
+    </svg>
+  );
+}
+
+/** A bottle with a tick (he refills, knowingly). */
+export function BottleArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 240" className={className} aria-hidden="true">
+      <rect x="78" y="70" width="70" height="130" rx="18" fill="var(--marigold)" stroke={INK} strokeWidth={sw} />
+      <rect x="94" y="44" width="38" height="28" rx="6" fill="var(--card)" stroke={INK} strokeWidth={sw} />
+      <rect x="90" y="110" width="46" height="40" rx="8" fill="var(--card)" stroke={INK} strokeWidth="2" />
+      <circle cx="168" cy="80" r="30" fill="var(--normal)" stroke={INK} strokeWidth={sw} />
+      <path d="M154 80l10 10 18-20" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function StoryArt({ art, className }: { art: import('@/content/story').ArtId; className?: string }) {
+  switch (art) {
+    case 'phone': return <PhoneArt className={className} />;
+    case 'app': return <AppArt className={className} />;
+    case 'doctor': return <DoctorArt className={className} />;
+    case 'why': return <WhyArt className={className} />;
+    case 'mirror': return <MirrorArt className={className} />;
+    case 'wallet': return <WalletArt className={className} />;
+    case 'calendar': return <CalendarArt className={className} />;
+    case 'battery': return <BatteryArt className={className} />;
+    case 'bottle': return <BottleArt className={className} />;
+    default: return <YoursArt className={className} />;
+  }
 }

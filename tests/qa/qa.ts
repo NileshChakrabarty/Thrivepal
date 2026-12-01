@@ -167,8 +167,7 @@ export const primaryCount = (page: Page) =>
 /** "See how it works" → story → skip → "Explore Kabir's app" (the story sits in front of the example now). */
 export async function openExampleHome(page: Page) {
   await tap(v(page, 'see-example'));
-  await v(page, 'story').waitFor();
-  await tap(v(page, 'story-skip'));
+  await v(page, 'story-picker').waitFor();
   await tap(v(page, 'story-explore'));
   await v(page, 'home').waitFor();
 }

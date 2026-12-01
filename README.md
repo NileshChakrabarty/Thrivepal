@@ -70,22 +70,33 @@ flowchart LR
 - **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
 - **Photos are asked for only when they can change the answer** (e.g. no hair-fall photo in weeks 2–8, where more hair fall is normal whatever the count).
 
-## The guided story (`/story`)
+## The guided stories (`/story`)
 
-"Just looking? See how it works" opens an 8-beat story (about 90 seconds; see [STORY_V2_PROMPT.md](STORY_V2_PROMPT.md)):
+"Just looking? See how it works" opens a picker with three stories, one person and one worry each ([STORY_V3_PLAN.md](STORY_V3_PLAN.md)):
 
-1. **Hook:** 11:40 pm, Kabir is about to quit at week 5.
-2. **Stakes:** the real Man Matters product page he bought from (screenshot: ₹998, "Visible results in 6 months"), next to what the page doesn't say.
-3. **Pressure:** a friend says switch, and the internet says ten things (made up, no real people).
-4. **He asks:** the **real app**, with a spotlight on "See answer".
-5. **The honest answer:** his real answer, with numbered callouts.
-6. **The honest "no":** Rohan, week 20, sent to a doctor, not to another brand.
-7. **What's at stake:** labelled as expectations, not results.
-8. **Your turn.**
+| Story | Worry | What Thrivepal says |
+|---|---|---|
+| Kabir, 21 · minoxidil · week 5 | "More hair is falling. Is it making it worse?" | This is normal for week 5. Check again at week 10 |
+| Rohan, 24 · minoxidil · week 20 | "Five months. Nothing has changed." | This doesn't seem to be working. Talk to a doctor |
+| Arjun, 22 · energy capsules · week 8 | "Is this even worth ₹1,000?" | You've improved since you started. A smaller pack is fine |
 
-- **Captions** are always on screen. **No robotic voices:** narration and the examples' voice notes come only from natural-voice engines (`npx tsx scripts/story-audio.mjs --engine groq|gemini|sarvam`). Until every line is recorded, there is no audio button, just captions. Device speech is never used in the story or the examples.
-- Next/Back, ←/→, swipe, Esc to leave; the chapter is in the URL and resumes after a reload; "Skip to the answer" keeps the two-tap path.
-- No AI or server calls; examples never leave the device. Each chapter view is counted locally for the For Mosaic page.
+Each story has 12 small steps, one idea per step:
+1. The moment he's about to give up.
+2. What's at stake. Kabir and Rohan see the real Man Matters product page (screenshot, credited).
+3. A friend's advice (made up).
+4. He opens Thrivepal.
+5. What he types, in his own words.
+6. In the **real app**, you tap See answer.
+7. The answer, highlighted on its own.
+8. His own words from when he started, next to today.
+9. One next step (you tap it).
+10. What he does: honest, not a fairy tale.
+11. Why it matters.
+12. Your turn.
+
+- **Navigation:** the place is in the URL (`/story#rohan/7`), so Back, Forward and reload work. Use ←/→ or swipe to move and Esc to leave; "All stories" returns to the picker.
+- **No robotic voices:** narration comes only from natural-voice recordings (`npx tsx scripts/story-audio.mjs --engine groq|gemini|sarvam`). Until a story is fully recorded there's no audio button, and the device voice is never used.
+- **Local only:** no AI or server calls, and examples never leave the device. The For Mosaic page shows how many people start and finish each story.
 
 ## Accounts and data
 

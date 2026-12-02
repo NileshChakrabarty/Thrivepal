@@ -54,7 +54,8 @@ export function AnswerBanner({ answer, onListen, speaking }: { answer: Answer; o
 
 export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, onHome, hideListen, onNextStep }: AnswerCardProps) {
   const settings = useSettings();
-  const [tipsOpen, setTipsOpen] = useState(false);
+  // The tips are the answer to "what do I do about it?": shown straight away, not behind a button.
+  const tipsOpen = answer.nextStep.action === 'tips';
   const [reported, setReported] = useState<{ similar: number } | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const spoke = useRef(false);
@@ -120,7 +121,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
       case 'refill':
         return <InkButton tone={tone} href="/decide?mode=refill" testId="next-step">Check my refill</InkButton>;
       case 'tips':
-        return <InkButton tone={tone} onClick={() => setTipsOpen((o) => !o)} testId="next-step">{tipsOpen ? 'Hide tips' : 'Show what helps'}</InkButton>;
+        return <InkButton tone={tone} href={onHome ? undefined : '/'} onClick={onHome} testId="next-step">Got it</InkButton>;
       case 'report_batch':
         return reported ? null : (
           <InkButton tone={tone} testId="next-step" onClick={async () => setReported((await onReportBatch?.()) ?? { similar: 0 })}>Report this batch</InkButton>
@@ -139,9 +140,9 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
       <Why text={why} />
 
       <div className="flex flex-col gap-3">
-        {primary}
         {tipsOpen && answer.tips && (
           <Sheet className="tp-pop p-5" data-testid="tips">
+            <MonoLabel as="h2" className="mb-3">What helps</MonoLabel>
             <ul className="flex flex-col gap-2.5">
               {answer.tips.map((t) => (
                 <li key={t} className="flex gap-3 text-[16px] leading-[24px]">
@@ -152,6 +153,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
             </ul>
           </Sheet>
         )}
+        {primary}
         {reported && (
           <Sheet className="tp-pop bg-mint p-5 text-on-color" data-testid="batch-reported">
             <p className="text-[18px] font-bold">Reported. We’ll get batch {answer.batch ?? 'on your pack'} checked.</p>

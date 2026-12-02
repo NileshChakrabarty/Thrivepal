@@ -118,8 +118,8 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
       nextStepLabel = 'Keep going';
       break;
     case 'R9_side_effect_known':
-      whatItMeans = `${v.effect?.label ?? 'This'} is a common, usually manageable effect. A few small changes in how you use it often help.`;
-      nextStepLabel = 'Show what helps';
+      whatItMeans = `${v.effect?.label ?? 'This'} is a common, usually manageable effect. Here’s what usually helps.`;
+      nextStepLabel = 'Got it';
       tips = v.effect?.tips;
       break;
     case 'R9_side_effect_doctor':

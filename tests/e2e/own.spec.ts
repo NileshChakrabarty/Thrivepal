@@ -31,8 +31,7 @@ test('a photo is asked for only when it helps; every follow-up ends at an answer
   await v(page, 'effect-sticky').click();
   await v(page, 'triggers-continue').click();
   await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R9_side_effect_known/, { timeout: 15_000 });
-  await v(page, 'next-step').click();
-  await expect(v(page, 'tips')).toContainText('Apply at night');
+  await expect(v(page, 'tips')).toContainText('Apply at night'); // tips are part of the answer, not behind a tap
   // Bottle → photo (skippable) → two quick questions → answer
   await v(page, 'ask-again').click();
   await v(page, 'typed-input').fill('my bottle has turned yellow');

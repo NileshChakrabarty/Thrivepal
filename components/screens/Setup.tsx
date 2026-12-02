@@ -1,6 +1,7 @@
 'use client';
 // First visit (or "Add a treatment"): product → when you started → what's bothering you → (hair/scalp) one photo → Home.
 // Step 3 quietly becomes the starting point he is compared against later.
+import { useAllowed } from '@/lib/data/consent';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { skuForGuide, type Sku } from '@/content/catalog';
@@ -53,7 +54,8 @@ export function Setup({ adding = false }: { adding?: boolean }) {
   useEffect(() => setStartDate(toISODate(addDays(appNow(), -3))), []);
 
   const card: ProductCard | undefined = findProduct(productId);
-  const wantsPhoto = wantsPhotoFor(card);
+  const photosOk = useAllowed('photos');
+  const wantsPhoto = wantsPhotoFor(card) && photosOk;
   const joinWeek = startDate ? weekOf(startDate, appNow()) : 0;
   const order: StepId[] = ['product', 'start', 'bother', ...(wantsPhoto ? (['photo'] as StepId[]) : [])];
   const back = () => {

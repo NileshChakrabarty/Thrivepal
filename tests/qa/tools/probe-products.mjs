@@ -14,6 +14,7 @@ for (const prod of PRODUCTS) {
   const v = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
   const seen = async (id, ms = 400) => v(id).isVisible({ timeout: ms }).catch(() => false);
   await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Probe', email: `e2e+probe${Date.now()}${prod}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
+  await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } }); // agreed to everything
   await p.goto(url + '/'); await v(`concern-${CONCERN[prod]}`).click(); await v(`pick-${prod}`).click(); await v(start).click(); await v('skip-bother').click();
   if (await seen('skip-photos', 2000)) await v('skip-photos').click();
   await v('home').waitFor();

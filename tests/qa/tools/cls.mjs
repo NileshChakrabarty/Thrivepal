@@ -10,6 +10,7 @@ const v = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
 const measure = async (name, path) => { await p.goto(url + path); await p.waitForTimeout(3000); const r = await p.evaluate(() => ({ cls: +window.__cls.toFixed(3), shifts: window.__shifts.filter((s) => s.v >= 0.01).slice(0, 4) })); console.log(name.padEnd(16), r.cls, JSON.stringify(r.shifts)); };
 await measure('welcome', '/');
 await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Cls', email: `e2e+cls${Date.now()}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
+await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } }); // agreed to everything
 await p.goto(url + '/'); await v('concern-energy').click(); await v('pick-t-booster').click(); await v('start-week').click(); await v('skip-bother').click(); await v('home').waitFor();
 for (const [n, path] of [['home', '/'], ['progress', '/progress'], ['photos', '/photos'], ['answers', '/answers'], ['refill', '/decide?mode=refill'], ['account', '/account'], ['privacy', '/privacy']]) await measure(n, path);
 await b.close();

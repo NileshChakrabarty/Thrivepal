@@ -1,5 +1,6 @@
 'use client';
 // Guided camera. The shutter enables only when light, steadiness and angle pass.
+import { setConsent } from '@/lib/data/consent';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
@@ -196,7 +197,7 @@ export function GuidedCamera({
               <div className="max-w-[320px] text-center">
                 <p className="font-display text-[22px] font-extrabold leading-7">Allow your camera?</p>
                 <p className="mt-2 text-[15px]">It’s used only here. Photos are saved privately to your account.</p>
-                <button type="button" className="tp-press mt-4 min-h-12 rounded-full border border-ink/10 bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentCamera: true }); setState('starting'); }} data-testid="camera-allow">
+                <button type="button" className="tp-press mt-4 min-h-12 rounded-full border border-ink/10 bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentCamera: true }); setConsent('photos', true); setState('starting'); }} data-testid="camera-allow">
                   Allow camera
                 </button>
               </div>

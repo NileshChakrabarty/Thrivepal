@@ -177,6 +177,7 @@ export async function signUpQA(page: Page) {
   const base = page.context() as unknown as { _options?: { baseURL?: string } };
   const email = `e2e+qa${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
   const r = await page.request.post('/api/auth/sign-up/email', { data: { name: 'QA Person', email, password: 'test-password-123' }, headers: { origin: base._options?.baseURL ?? '' } });
+  await page.request.post('/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: base._options?.baseURL ?? '' } });
   if (!r.ok()) throw new Error(`sign-up failed: ${r.status()}`);
 }
 

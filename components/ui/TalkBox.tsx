@@ -2,6 +2,7 @@
 // Voice or text input — DESIGN §6.3. One primary action at a time: the big round marigold "Tap to talk"
 // while empty, then the caller's action ("See answer") once there are words. Recording turns it tomato
 // with a pulsing ring and live sound bars in brand colours.
+import { setConsent, useAllowed } from '@/lib/data/consent';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Mic, Square } from 'lucide-react';
 import { compressWaveform } from '@/lib/utils/wave';
@@ -46,7 +47,9 @@ export function TalkBox({
   const [elapsed, setElapsed] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [mode, setMode] = useState<'voice' | 'text'>('text');
-  const [micSupported, setMicSupported] = useState(true);
+  const [micWorks, setMicSupported] = useState(true);
+  const voiceOk = useAllowed('voice');
+  const micSupported = micWorks && voiceOk; // voice off: he chose typing only
   const canvas = useRef<HTMLCanvasElement>(null);
   const ownRef = useRef<HTMLTextAreaElement>(null);
   const area = inputRef ?? ownRef;
@@ -162,7 +165,7 @@ export function TalkBox({
         <div className="rounded-[18px] border border-ink/10 bg-sky p-5 text-on-color" role="dialog" aria-label="Microphone permission">
           <p className="text-[16px] font-medium">Your voice is recorded only while you talk, and saved privately to your account.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" className="tp-press min-h-12 rounded-full border border-ink/10 bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentMic: true }); setPhase('idle'); start(true); }} data-testid="mic-allow">
+            <button type="button" className="tp-press min-h-12 rounded-full border border-ink/10 bg-marigold px-6 font-bold" onClick={() => { setSettings({ consentMic: true }); setConsent('voice', true); setPhase('idle'); start(true); }} data-testid="mic-allow">
               Allow microphone
             </button>
             <button type="button" className="min-h-12 px-3 font-semibold underline underline-offset-4" onClick={() => { setPhase('idle'); area.current?.focus(); }}>

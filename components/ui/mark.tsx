@@ -1,7 +1,7 @@
 // The thrivepal wordmark — DESIGN §6.1: heading font, lowercase, a small marigold dot over the "i".
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={['inline-flex items-baseline font-display text-[26px] font-extrabold leading-none tracking-[-0.02em] text-ink', className].filter(Boolean).join(' ')} aria-label="thrivepal">
+    <span className={['inline-flex items-baseline font-display text-[26px] font-extrabold leading-none tracking-[-0.02em] text-ink', className].filter(Boolean).join(' ')} role="img" aria-label="thrivepal">
       <span aria-hidden="true">thr</span>
       <span aria-hidden="true" className="relative">
         ı

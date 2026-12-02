@@ -16,6 +16,7 @@ import { TalkBox } from '@/components/ui/TalkBox';
 import { Spot } from '@/components/illustrations/Spots';
 import { StepArt } from '@/components/illustrations/brand';
 import { AddToCalendar } from '@/components/ui/AddToCalendar';
+import { ServiceInline, ServiceLink } from '@/components/ui/ServiceLink';
 
 const REASONS: { key: QuitReason; label: string }[] = [
   { key: 'too_early', label: 'I’m not seeing results' },
@@ -99,6 +100,7 @@ function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
       <InkButton variant="quiet" onClick={async () => { await order(); setDone('have'); }} testId="refill-have" className="self-center">I just got a new pack</InkButton>
       <InkButton variant="quiet" href="/?ask=worth_it" testId="refill-unsure" className="self-center">Not sure it’s worth it</InkButton>
       <InkButton variant="quiet" onClick={onNo} testId="refill-no" className="self-center">I want to stop</InkButton>
+      <ServiceInline service="help" from="refill" className="self-center">Order, delivery or refund question? Man Matters help</ServiceInline>
     </Screen>
   );
 }
@@ -177,6 +179,13 @@ function Stop({ ctx }: { ctx: Ctx }) {
     return (
       <Screen title="This doesn’t seem to be working." line="That’s not your fault. A doctor can suggest a better plan." testId={id}>
         {doctor}
+        {c.category === 'hair' && (
+          <div className="mt-4 flex flex-col gap-3" data-testid="stop-services">
+            <p className="eyebrow">Before you switch, find out why</p>
+            <ServiceLink service="bloodTest" from="stop_not_working" why="Low iron, thyroid or vitamins can keep hair falling whatever you apply." cta="See the blood test" />
+            <ServiceLink service="hairTest" from="stop_not_working" why="Not sure this was the right treatment for your kind of hair fall?" cta="Take the hair test" />
+          </div>
+        )}
         {done()}
       </Screen>
     );

@@ -28,6 +28,28 @@ export const doctorUrl = (from: string) => {
   return u.toString();
 };
 
+/** Other Man Matters services Thrivepal points to when they are the natural next step — never as an upsell.
+ *  Each was opened and read on 3 Dec 2026; the line says what the page itself offers. */
+export const MM_SERVICES = {
+  doctors: { url: 'https://manmatters.com/pages/experts-landing', name: 'Man Matters doctors', what: 'Verified hair, skin and nutrition doctors you can consult.' },
+  bloodTest: { url: 'https://manmatters.com/pages/blood-test-notify', name: 'Man Matters blood test', what: 'Checks thyroid, stored iron and key vitamins. At-home sample collection, report in about 24 hours.' },
+  hairTest: { url: 'https://manmatters.com/hair-platform', name: 'Man Matters hair test', what: 'A doctor-led hair test that looks at what is behind your hair fall before you pick a treatment.' },
+  contact: { url: 'https://manmatters.com/contactus', name: 'Man Matters support', what: 'Chat with their team on the Man Matters app about an order, a pack or a refund.' },
+  help: { url: 'https://manmatters.com/faq', name: 'Man Matters help', what: 'Orders and returns, shipping and delivery, payments.' },
+  evidence: { url: 'https://manmatters.com/clinical-excellence', name: 'Man Matters clinical evidence', what: 'Their published trials and how their treatments are tested.' },
+  blog: { url: 'https://manmatters.com/blog/', name: 'Man Matters blog', what: 'Doctor-reviewed guides on hair, beard, skin and health.' },
+} as const;
+export type MmService = keyof typeof MM_SERVICES;
+
+/** A Man Matters service page, tagged so Man Matters can see Thrivepal sent him there (no personal data). */
+export const serviceUrl = (service: MmService, from: string) => {
+  const u = new URL(MM_SERVICES[service].url);
+  u.searchParams.set('utm_source', 'thrivepal');
+  u.searchParams.set('utm_medium', service);
+  u.searchParams.set('utm_campaign', from);
+  return u.toString();
+};
+
 export const findSku = (id?: string | null) => (id ? CATALOG.find((s) => s.id === id) : undefined);
 /** The closest catalogue item for a guide (examples and older treatments have no exact product). */
 export const skuForGuide = (guide: string) => CATALOG.find((s) => s.guide === guide);

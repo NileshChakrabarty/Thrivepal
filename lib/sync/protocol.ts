@@ -11,7 +11,7 @@ export const isExampleRecord = (row: { id?: unknown; journeyId?: unknown } | und
 /** Files we upload: photos and voice notes saved by putBlob (b_…). The read-aloud cache (tts:…) stays local. */
 export const isSyncedBlobId = (id: string) => /^b_[a-z0-9]+$/i.test(id);
 
-export const SETTINGS_SYNCED = ['language', 'voiceReplies', 'discreet', 'theme'] as const;
+export const SETTINGS_SYNCED = ['language', 'voiceReplies', 'discreet', 'theme', 'consent'] as const;
 
 const id = z.string().min(1).max(120).regex(/^[\w.:-]+$/);
 export const Change = z.discriminatedUnion('op', [

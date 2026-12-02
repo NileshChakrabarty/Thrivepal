@@ -1,4 +1,4 @@
-// How he compares, from Thrivepal's own members only (never a claim about all Man Matters customers):
+// How he compares, from Thrivepal's own members who agreed to be compared only (never a claim about all Man Matters customers):
 // the share of members who have stuck with a treatment for fewer weeks than he has.
 import { sql } from 'drizzle-orm';
 import { getDb } from '@/lib/server/db';
@@ -14,7 +14,8 @@ let cache: { at: number; rows: { user_id: string; weeks: number }[] } | null = n
  *  malformed row can't break the page for everyone; the aggregate is cached for a minute (it's the same for all). */
 async function memberWeeks() {
   if (cache && Date.now() - cache.at < 60_000) return cache.rows;
-  const res = await getDb().execute(sql`select user_id, start_date from journeys`);
+  // Only members who said yes to being compared (Settings & privacy → "Compare with other members") are counted.
+  const res = await getDb().execute(sql`select j.user_id, j.start_date from journeys j join user_settings s on s.user_id = j.user_id where s.data->'consent'->>'compare' = 'true'`);
   const today = Date.now();
   const best = new Map<string, number>();
   for (const r of res.rows as { user_id: string; start_date: string }[]) {
@@ -32,6 +33,11 @@ async function memberWeeks() {
 export async function GET(req: Request) {
   const user = await currentUser(req);
   if (!user) return unauthorized();
+  // He's shown where he stands only if he's counted too: comparing is a two-way choice.
+  const own = await getDb().execute(sql`select data->'consent'->>'compare' as c from user_settings where user_id = ${user.id}`);
+  if ((own.rows[0] as { c?: string } | undefined)?.c !== 'true') {
+    return Response.json({ members: null, weeks: null, percentile: null, top: null, optedOut: true }, { headers: { 'cache-control': 'no-store' } });
+  }
   const all = await memberWeeks();
   const mine = all.find((r) => r.user_id === user.id)?.weeks ?? 0;
   const members = all.length;

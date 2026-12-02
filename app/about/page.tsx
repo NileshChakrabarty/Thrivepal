@@ -2,8 +2,21 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PRODUCTS } from '@/content/products';
 import { InkButton, PageHeader } from '@/components/ui/base';
+import { ServiceLink } from '@/components/ui/ServiceLink';
+import type { MmService } from '@/content/catalog';
 
 export const metadata: Metadata = { title: 'About' };
+
+/** Where each Man Matters service shows up in Thrivepal. */
+const SERVICE_MAP: { service: MmService; when: string }[] = [
+  { service: 'doctors', when: 'When an answer says “talk to a doctor” — with your notes ready to show' },
+  { service: 'bloodTest', when: 'Hair not changing at the fair-judge week, or a sudden heavy shed' },
+  { service: 'hairTest', when: 'Stopping because it isn’t working — find out why first' },
+  { service: 'contact', when: 'Something wrong with a pack: smell, texture, leaks' },
+  { service: 'help', when: 'Order, delivery or refund questions when you reorder' },
+  { service: 'evidence', when: 'How Man Matters tests its own treatments' },
+  { service: 'blog', when: 'Doctor-reviewed reading, if you want more' },
+];
 
 const PRINCIPLES = [
   { title: 'Your first day is the yardstick', body: 'Every answer compares today with your own words and photos from the day you started — not with memory.' },
@@ -42,6 +55,16 @@ export default function About() {
                 <a key={s.url} href={s.url} className="inline-flex min-h-7 items-center font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" rel="noreferrer noopener" target="_blank">{s.title}{i < p.sources.length - 1 ? ', ' : ''}</a>
               ))}
             </li>
+          ))}
+        </ul>
+      </section>
+
+      <section data-testid="about-mm">
+        <h2 className="text-h2">On top of Man Matters</h2>
+        <p className="mt-2 text-[15px] leading-[23px]">Thrivepal doesn’t sell or treat anything. When the honest answer is “a doctor should look”, “check your blood” or “tell them about this pack”, it takes you to the Man Matters service that does that — and only then.</p>
+        <ul className="mt-3 grid gap-3 md:grid-cols-2">
+          {SERVICE_MAP.map((x) => (
+            <li key={x.service}><ServiceLink service={x.service} from="about" why={x.when} /></li>
           ))}
         </ul>
       </section>

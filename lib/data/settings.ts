@@ -2,6 +2,7 @@
 // UI settings live in localStorage so theme/discreet apply before first paint (no flash).
 // They are cleared together with IndexedDB by "Delete everything".
 import { useSyncExternalStore } from 'react';
+import type { Consent } from './consent';
 
 export type Language = 'en'; // the app is English only
 export interface Settings {
@@ -15,6 +16,8 @@ export interface Settings {
   consentMic: boolean;
   activeJourneyId: string | null;
   dismissedNudges: string[];
+  /** What he agreed Thrivepal may keep and do (lib/data/consent.ts). null until he has chosen. */
+  consent: Consent | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -28,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   consentMic: false,
   activeJourneyId: null,
   dismissedNudges: [],
+  consent: null,
 };
 
 const KEY = 'tp-settings';
@@ -51,7 +55,7 @@ export function getSettings(): Settings {
 }
 
 /** Settings that follow the account; a change is marked pending here so it can't be lost before it's sent. */
-const ACCOUNT_SETTINGS = ['language', 'voiceReplies', 'discreet', 'theme'] as const;
+const ACCOUNT_SETTINGS = ['language', 'voiceReplies', 'discreet', 'theme', 'consent'] as const;
 export const SETTINGS_PENDING = 'tp-settings-pending';
 
 export function setSettings(patch: Partial<Settings>, opts: { fromServer?: boolean } = {}) {

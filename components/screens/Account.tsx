@@ -1,5 +1,6 @@
 'use client';
 // Your account: name, email, what's stored, password, sign out, delete account.
+import { useAllowed } from '@/lib/data/consent';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -42,11 +43,14 @@ export function Account() {
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const mine = useMyJourneys();
-  const [standing, setStanding] = useState<{ members: number; weeks: number; top: number | null } | null>(null);
+  const [standing, setStanding] = useState<{ members: number | null; weeks: number | null; top: number | null; optedOut?: boolean } | null>(null);
+  const compareOk = useAllowed('compare', false);
   useEffect(() => {
     if (!session) return;
-    fetch('/api/account/standing', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(setStanding).catch(() => {});
-  }, [session]);
+    // A moment's wait so a just-changed choice has reached the account before we ask.
+    const t = setTimeout(() => fetch('/api/account/standing', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(setStanding).catch(() => {}), 800);
+    return () => clearTimeout(t);
+  }, [session, compareOk]);
 
   // Account-only page: signed out → straight to sign in, and back here after.
   useEffect(() => { if (!isPending && !session) router.replace('/sign-in?next=/account'); }, [isPending, session, router]);
@@ -182,7 +186,7 @@ export function Account() {
 
 /** Why it's worth staying: how long he's been at it, and — once there are enough members to mean something —
  *  how that compares with other Thrivepal members. Never a claim about Man Matters' customers as a whole. */
-function MemberCard({ since, standing, journeys }: { since: Date; standing: { members: number; weeks: number; top: number | null } | null; journeys: import('@/lib/types').Journey[] }) {
+function MemberCard({ since, standing, journeys }: { since: Date; standing: { members: number | null; weeks: number | null; top: number | null; optedOut?: boolean } | null; journeys: import('@/lib/types').Journey[] }) {
   const days = Math.max(1, Math.round((appNow().getTime() - since.getTime()) / 86_400_000));
   const longest = [...journeys].sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   const card = longest ? findProduct(longest.productId) : undefined;
@@ -201,7 +205,9 @@ function MemberCard({ since, standing, journeys }: { since: Date; standing: { me
         <div className="min-w-0">
           <p className="text-[14px] font-bold uppercase tracking-wide opacity-80">Member since {since.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · {days} day{days === 1 ? '' : 's'}</p>
           <p className="mt-1 font-display text-[19px] font-extrabold leading-6 md:text-[26px] md:leading-8" data-testid="member-line">{line}</p>
-          {standing?.top == null && standing && <p className="mt-2 text-[14px] opacity-80">Once more members join, you’ll see how you compare.</p>}
+          {standing?.optedOut ? (
+            <p className="mt-2 text-[14px] opacity-80" data-testid="compare-off">You chose not to be compared with other members. <Link href="/privacy" className="font-semibold underline underline-offset-4">Change that</Link></p>
+          ) : standing?.top == null && standing && <p className="mt-2 text-[14px] opacity-80">Once more members join, you’ll see how you compare.</p>}
         </div>
       </div>
     </section>

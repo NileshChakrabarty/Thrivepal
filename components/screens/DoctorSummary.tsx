@@ -15,6 +15,7 @@ import { Frame, photoCaption } from '@/components/ui/media';
 import { Spot } from '@/components/illustrations/Spots';
 import { skuOf } from '@/content/catalog';
 import { doctorUrl } from '@/content/catalog';
+import { ServiceLink } from '@/components/ui/ServiceLink';
 import { ExternalLink } from 'lucide-react';
 
 interface Data { journey: Journey; answers: Answer[]; photos: PhotoRef[]; shed: ShedCount[]; doubts: Doubt[] }
@@ -87,6 +88,7 @@ export function DoctorSummary({ id }: { id: string }) {
             Consult a Man Matters doctor <ExternalLink size={17} strokeWidth={2.25} aria-hidden="true" />
           </a>
           <p className="text-[13px] text-ink-soft">Opens manmatters.com. Download these notes below to share with the doctor.</p>
+          {card.category === 'hair' && <ServiceLink className="mt-3" service="bloodTest" from="doctor_summary" why="Doctors often ask for thyroid, iron and vitamin levels with hair fall. Having them ready saves a step." cta="See the blood test" />}
         </div>
         </div>
         <Spot kind="doctor" className="hidden size-28 shrink-0 md:block" />

@@ -25,6 +25,10 @@ export async function signUp(page: Page, name = 'Test Person') {
   const password = 'test-password-123';
   const r = await page.request.post('/api/auth/sign-up/email', { data: { name, email, password }, headers: { origin: base } });
   if (!r.ok()) throw new Error(`sign-up failed: ${r.status()} ${await r.text()}`);
+  // He's agreed to everything (tests of the consent step itself sign up through the page instead).
+  const consent = { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true };
+  const c = await page.request.post('/api/sync', { data: { changes: [], settings: { consent } }, headers: { origin: base } });
+  if (!c.ok()) throw new Error(`consent failed: ${c.status()}`);
   return { email, password };
 }
 
@@ -63,4 +67,13 @@ export async function exampleHome(page: Page) {
 export async function gotoReady(page: Page, path: string) {
   await page.goto(path);
   await page.locator('html[data-ready="1"]').waitFor({ state: 'attached' });
+}
+
+/** The consent step after signing up in the page: turn everything on and agree. */
+export async function acceptConsent(page: Page) {
+  await v(page, 'consent').waitFor({ timeout: 15_000 });
+  await tapUntil(v(page, 'consent-photos'), 'aria-checked', 'true');
+  for (const k of ['voice', 'reminders', 'compare']) await v(page, `consent-${k}`).click();
+  await v(page, 'consent-agree').click();
+  await expect(v(page, 'consent')).toBeHidden();
 }

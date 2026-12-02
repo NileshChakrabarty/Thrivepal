@@ -1,6 +1,6 @@
 // Accounts: sign up, data saved to the server, sign in on another device, sign out, delete account.
 import { expect, test, type Page } from '@playwright/test';
-import { TEST_EMAIL_DOMAIN, TEST_EMAIL_PREFIX, exampleHome, tapUntil, v, gotoReady } from './helpers';
+import { TEST_EMAIL_DOMAIN, TEST_EMAIL_PREFIX, acceptConsent, exampleHome, tapUntil, v, gotoReady } from './helpers';
 
 const newEmail = () => `${TEST_EMAIL_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}${TEST_EMAIL_DOMAIN}`;
 const PASSWORD = 'test-password-123';
@@ -13,6 +13,7 @@ async function signUpInForm(page: Page, email: string) {
   await v(page, 'password').fill(PASSWORD);
   await v(page, 'agree').check();
   await v(page, 'sign-up-submit').click();
+  await acceptConsent(page);
   await expect(v(page, 'product-tiles')).toBeVisible({ timeout: 15_000 });
 }
 
@@ -145,10 +146,57 @@ test('avatar: chosen at sign-up, shown as his picture, and changeable on Your ac
   await v(page, 'password').fill(PASSWORD);
   await v(page, 'agree').check();
   await v(page, 'sign-up-submit').click();
+  await acceptConsent(page);
   await expect(v(page, 'top-account').locator('[data-avatar]')).toHaveAttribute('data-avatar', 'rocket', { timeout: 15_000 });
   await page.goto('/account');
   await v(page, 'avatar-moon').click();
   await expect(v(page, 'avatar-saved')).toContainText('Avatar updated');
   await page.reload();
   await expect(v(page, 'account-avatar').locator('[data-avatar]').first()).toHaveAttribute('data-avatar', 'moon');
+});
+
+test('consent: asked once after sign-up, nothing optional pre-ticked, honoured, and changeable in Settings', async ({ page }) => {
+  test.setTimeout(60_000);
+  const email = newEmail();
+  await page.goto('/sign-up');
+  await v(page, 'name').fill('Consent Person');
+  await v(page, 'email').fill(email);
+  await v(page, 'password').fill(PASSWORD);
+  await v(page, 'agree').check();
+  await v(page, 'sign-up-submit').click();
+  await v(page, 'consent').waitFor({ timeout: 15_000 });
+  for (const k of ['photos', 'voice', 'reminders', 'compare']) await expect(v(page, `consent-${k}`)).toHaveAttribute('aria-checked', 'false');
+  // Agree to the core only: no photos, no voice.
+  await v(page, 'consent-agree').click();
+  await expect(v(page, 'consent')).toBeHidden();
+  // Setup: typing only (no mic), and the photo step is skipped.
+  await v(page, 'pick-minoxidil-5').click();
+  await v(page, 'start-week').click();
+  await expect(v(page, 'typed-input')).toBeVisible();
+  await expect(page.locator('[data-testid="record-seal"]:visible')).toHaveCount(0);
+  await v(page, 'typed-input').fill("Lots of hair in the drain. Temples going back.");
+  await v(page, 'submit-text').click();
+  await v(page, 'home').waitFor();
+  await expect(page.locator('[data-testid="photo-ask"]')).toHaveCount(0);
+  // Not asked again on reload, and the choice can be changed in Settings & privacy.
+  await page.reload();
+  await v(page, 'home').waitFor();
+  await expect(page.locator('[data-testid="consent"]')).toHaveCount(0);
+  await gotoReady(page, '/privacy');
+  await expect(v(page, 'privacy-consent-photos')).toHaveAttribute('aria-checked', 'false');
+  await tapUntil(v(page, 'privacy-consent-photos'), 'aria-checked', 'true');
+  await gotoReady(page, '/');
+  await expect(v(page, 'photo-ask')).toBeVisible({ timeout: 10_000 });
+});
+
+test('consent: "I don’t agree" signs out and keeps nothing', async ({ page }) => {
+  await page.goto('/sign-up');
+  await v(page, 'name').fill('No Thanks');
+  await v(page, 'email').fill(newEmail());
+  await v(page, 'password').fill(PASSWORD);
+  await v(page, 'agree').check();
+  await v(page, 'sign-up-submit').click();
+  await v(page, 'consent').waitFor({ timeout: 15_000 });
+  await v(page, 'consent-decline').click();
+  await expect(v(page, 'welcome')).toBeVisible({ timeout: 15_000 });
 });

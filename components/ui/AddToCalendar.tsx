@@ -2,7 +2,9 @@
 // "Remind me": the reminder lives in his own calendar, under a title that never names the product.
 // With Google set up and him signed in: straight into Google Calendar (Google asks his permission the first time,
 // then he lands back here and it's added). Otherwise, or if he prefers: a calendar file for any calendar app.
-import { CalendarPlus, Check, ExternalLink } from 'lucide-react';
+import { BellOff, CalendarPlus, Check, ExternalLink } from 'lucide-react';
+import Link from 'next/link';
+import { useAllowed } from '@/lib/data/consent';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '@/lib/auth/client';
 import { useAIStatus } from '@/lib/ai/status';
@@ -22,6 +24,7 @@ export function AddToCalendar({ id, date, title, body, path = '/', label, classN
   const day = formatDate(toISODate(date));
   const ev: CalendarEvent = { id, title, description: `${body}\n${typeof window !== 'undefined' ? window.location.origin : ''}${path}`, date: toISODate(date) };
   const resumed = useRef(false);
+  const remindersOk = useAllowed('reminders');
 
   const add = async (e: CalendarEvent = ev) => {
     setState('adding');
@@ -41,6 +44,14 @@ export function AddToCalendar({ id, date, title, body, path = '/', label, classN
   const ics = () => { downloadIcs(`thrivepal-${id}.ics`, icsEvent({ uid: id, date, title, body, url: `${window.location.origin}${path}` })); setState('added'); };
   const btn = 'tp-press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-card px-4 text-[14px] font-bold text-ink hover:border-ink disabled:opacity-60';
 
+  // Reminders off: he chose that. Say where to turn them on instead of quietly adding to his calendar.
+  if (!remindersOk) {
+    return (
+      <Link href="/privacy" className={cx('inline-flex min-h-11 items-center gap-2 text-[14px] font-semibold text-ink-soft underline underline-offset-4 hover:text-ink', className)} data-testid={`${testId}-off`}>
+        <BellOff size={16} strokeWidth={2.25} aria-hidden="true" /> Reminders are off · turn on in Settings
+      </Link>
+    );
+  }
   if (!useGoogle) {
     return (
       <button type="button" onClick={ics} className={cx(btn, className)} data-testid={testId}>

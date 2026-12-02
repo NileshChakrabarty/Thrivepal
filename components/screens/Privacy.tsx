@@ -1,5 +1,6 @@
 'use client';
 // Settings & privacy. Plain rows. Signed in: records sync to your account; examples stay on this device.
+import { CONSENT_ITEMS, setConsent, useConsent } from '@/lib/data/consent';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Camera, ChevronRight, MessageCircle, Mic } from 'lucide-react';
@@ -17,6 +18,7 @@ import { Spot } from '@/components/illustrations/Spots';
 
 export function Privacy() {
   const s = useSettings();
+  const consent = useConsent();
   const { journey, week } = useActiveJourney();
   const mine = useMyJourneys();
   const [dateSaved, setDateSaved] = useState<string | null>(null);
@@ -131,6 +133,7 @@ export function Privacy() {
         )}
       </section>
 
+
       <section aria-label="Demo tools" className="rounded-[20px] border-2 border-dashed border-line-strong bg-card p-5" data-testid="demo-tools">
         <MonoLabel as="h2" className="mb-1 text-ink">For testing</MonoLabel>
         <p className="text-small text-ink-soft">Move time forward to see later weeks.</p>
@@ -146,6 +149,17 @@ export function Privacy() {
         </label>
       </section>
 
+      {/* Near the end: it appears once the session is known, so the controls above it never move under a tap. */}
+      {signedIn && (
+        <section aria-label="What you agreed to" className="rounded-[20px] border border-line bg-card px-5 shadow-[var(--shadow-card)] md:px-7" data-testid="consent-settings">
+          <h2 className="pt-5 font-display text-[20px] font-extrabold">What you agreed to</h2>
+          <p className="text-small text-ink-soft">
+            {consent ? `You chose on ${new Date(consent.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}. Change any of it here; it applies straight away.` : 'You’ll be asked once, plainly, before anything optional is kept.'}
+          </p>
+          {row('Your treatment and answers', 'Needed — it’s what Thrivepal is. Delete it any time below.', <span className="text-[14px] font-bold text-ink-soft">Always on</span>)}
+          {consent && CONSENT_ITEMS.map((it) => <div key={it.id} className="last:[&>div]:border-b-0">{row(it.title, it.body, <Toggle checked={consent[it.id]} onChange={(v) => setConsent(it.id, v)} label={it.title} testId={`privacy-consent-${it.id}`} />, `privacy-row-${it.id}`)}</div>)}
+        </section>
+      )}
       <div className="max-w-[400px]"><InkButton href="/">Done</InkButton></div>
     </div>
   );

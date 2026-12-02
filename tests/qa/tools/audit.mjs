@@ -58,6 +58,7 @@ for (const [size, opts] of [['desktop', { viewport: { width: 1440, height: 900 }
   // His own account
   await step('signup+setup', async () => {
     await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Rahul Mehta', email: `e2e+audit${Date.now()}${size}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
+    await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } }); // agreed to everything
     await p.goto(url + '/'); await v('product-tiles').waitFor(); await shot('setup-product', true);
     await v('pick-minoxidil-5').click(); await p.waitForTimeout(300); await shot('setup-start');
     await v('start-2-4').click(); await p.waitForTimeout(300); await shot('setup-bother');

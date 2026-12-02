@@ -1,5 +1,6 @@
 'use client';
 // Home: "How's it going?" → (one short follow-up, or a photo only when it helps) → answer.
+import { useAllowed } from '@/lib/data/consent';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -64,6 +65,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   const [texture, setTexture] = useState<boolean | undefined>();
   const [safety, setSafety] = useState<'medical' | 'self_harm' | null>(null);
   const [info, setInfo] = useState<InfoAnswer | null>(null);
+  const photosOk = useAllowed('photos');
   const asking = useRef(''); // the latest question text, for routes decided after classification
   // First-time tour: once, right after his first setup (or "Show me around" → /?tour=1). Automated
   // browsers skip it unless asked, like the opening animation.
@@ -136,7 +138,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
     (c: Classified) => {
       if (!journey || !card) return;
       resolving.current = false;
-      const need = captureNeeded(c, card, journey, week);
+      const need = photosOk ? captureNeeded(c, card, journey, week) : 'none'; // photos off: he chose that
       const next = { ...c, needsCapture: need };
       setCls(next);
       if (c.redFlag) {
@@ -165,7 +167,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
       setLine('Checking…');
       setStage('thinking');
     },
-    [card, journey, week],
+    [card, journey, week, photosOk],
   );
 
   const fromChip = useCallback(

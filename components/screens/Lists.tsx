@@ -1,5 +1,6 @@
 'use client';
 // Menu pages: Past answers and My photos.
+import { useAllowed } from '@/lib/data/consent';
 import Link from 'next/link';
 import { useAnswers, useActiveJourney, usePhotos } from '@/lib/data/journey';
 import { answerHeadline } from '@/lib/answers/copy';
@@ -49,9 +50,10 @@ export function MyPhotos() {
   const photos = usePhotos(journey?.id);
   const [taking, setTaking] = useState(false);
   const [just, setJust] = useState<string | null>(null);
+  const photosOk = useAllowed('photos');
   useEffect(() => { if (new URLSearchParams(window.location.search).get('take') === '1') setTaking(true); }, []);
   if (!photos || !journey || !card) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
-  const visual = wantsPhoto(card);
+  const visual = wantsPhoto(card) && photosOk;
   const sorted = [...photos].sort((a, b) => a.week - b.week || a.takenAt.localeCompare(b.takenAt));
   // One comparison per spot: the first photo of that spot against the latest.
   const views = [...new Set(sorted.map((p) => p.view))];
@@ -64,10 +66,10 @@ export function MyPhotos() {
   return (
     <div className="flex w-full flex-1 flex-col" data-testid="my-photos">
       <PageHeader eyebrow="Same spot, same angle" title="My photos"
-        sub={pairs.some((x) => x.now) ? 'Drag across a photo to compare your first one with the latest.' : visual ? 'One photo now, one every few weeks. That’s how you’ll see real change — not memory.' : 'This treatment doesn’t need photos. I’ll ask for one only if it can change an answer.'}
+        sub={!photosOk && wantsPhoto(card) ? <>Photos are off — you chose that. <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4" data-testid="photos-off">Turn them on in Settings &amp; privacy</Link> to compare this week with your first day.</> : pairs.some((x) => x.now) ? 'Drag across a photo to compare your first one with the latest.' : visual ? 'One photo now, one every few weeks. That’s how you’ll see real change — not memory.' : 'This treatment doesn’t need photos. I’ll ask for one only if it can change an answer.'}
         action={takeButton ?? <ArrowLink href="/">Back to home</ArrowLink>} art={<Spot kind="photos" className="size-28" />} />
       {just && <p className="tp-drop mb-5 max-w-[720px] rounded-[14px] bg-normal-soft px-4 py-3 font-semibold text-on-color" role="status" data-testid="photo-saved">{just}</p>}
-      {taking && (
+      {taking && visual && (
         <section className="tp-rise mb-8 max-w-[720px] rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" aria-label="Take a photo">
           <TakePhoto journey={journey} card={card} onCancel={() => setTaking(false)} onDone={(p) => { setTaking(false); setJust(journey.baseline.photos.some((b) => b.view === p.view) ? `Saved. Week ${p.week} is next to your first photo below.` : 'Saved. This is the photo every later one of this spot will be compared with.'); }} />
         </section>

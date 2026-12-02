@@ -11,6 +11,10 @@ import { useSettings } from '@/lib/data/settings';
 import { Diptych, type DiptychNow, type DiptychThen } from '@/components/answer/Diptych';
 import { InkButton, MonoLabel, Sheet, type Tone } from '@/components/ui/base';
 import { AddToCalendar } from '@/components/ui/AddToCalendar';
+import { ServiceLink } from '@/components/ui/ServiceLink';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '@/lib/data/db';
+import { findProduct } from '@/content/products';
 
 export interface AnswerCardProps {
   answer: Answer;
@@ -154,6 +158,7 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
           </Sheet>
         )}
         {primary}
+        <NextService answer={answer} />
         {reported && (
           <Sheet className="tp-pop bg-mint p-5 text-on-color" data-testid="batch-reported">
             <p className="text-[18px] font-bold">Reported batch {answer.batch ?? 'on your pack'}.</p>
@@ -165,6 +170,23 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
       </div>
     </article>
   );
+}
+
+/** The Man Matters service that is the natural next step after this answer, if there is one. Most answers have none. */
+function NextService({ answer }: { answer: Answer }) {
+  const category = useLiveQuery(async () => {
+    const j = await db().journeys.get(answer.journeyId);
+    return j ? findProduct(j.productId)?.category ?? null : null;
+  }, [answer.journeyId]);
+  const from = answer.ruleId;
+  if (answer.ruleId === 'R1_product_unsafe' || answer.ruleId === 'R2_product_ok')
+    return <ServiceLink service="contact" from={from} why="Tell Man Matters about this pack, with the batch number." cta="Contact Man Matters" />;
+  if (category !== 'hair') return null;
+  if (answer.ruleId === 'R4_shedding_spike')
+    return <ServiceLink service="bloodTest" from={from} why="Sudden heavy shedding can come from low iron or thyroid. A blood test checks — worth showing the doctor." cta="See the blood test" />;
+  if (answer.ruleId === 'R7_no_change_honest' || answer.ruleId === 'R7_no_change_reported')
+    return <ServiceLink service="bloodTest" from={from} why="Before you change treatment, rule out what a hair product can’t fix: thyroid, iron and vitamins." cta="See the blood test" />;
+  return null;
 }
 
 function Why({ text }: { text: string }) {

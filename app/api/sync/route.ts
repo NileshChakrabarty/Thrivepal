@@ -79,6 +79,13 @@ export async function POST(req: Request) {
     }
     if (settings) {
       const picked = Object.fromEntries(Object.entries(settings).filter(([k]) => (SETTINGS_SYNCED as readonly string[]).includes(k)));
+      // His consent is kept exactly as booleans plus when he chose; anything else is dropped.
+      if ('consent' in picked) {
+        const c = picked.consent as Record<string, unknown> | null;
+        picked.consent = c && typeof c === 'object' && typeof c.at === 'string' && typeof c.v === 'number'
+          ? { v: c.v, at: c.at.slice(0, 40), photos: c.photos === true, voice: c.voice === true, reminders: c.reminders === true, compare: c.compare === true }
+          : null;
+      }
       await tx.insert(schema.userSettings).values({ userId: user.id, data: picked })
         .onConflictDoUpdate({ target: schema.userSettings.userId, set: { data: picked, updatedAt: sql`now()` } });
     }

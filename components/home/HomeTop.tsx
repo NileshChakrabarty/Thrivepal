@@ -1,6 +1,7 @@
 'use client';
 // Home's frame around the ask card. Above: who and where he is (one header, like every page).
 // Below: the three things worth knowing today for the treatment he's looking at — check-in, refill, last answer.
+import { useAllowed } from '@/lib/data/consent';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -98,7 +99,8 @@ export function Today({ journey, card, week }: { journey: Journey; card: Product
   const noOrder = !journey.lastRefillDate && left <= 0;
   const low = !noOrder && shouldRefillEarly(left);
   const latestPhotoWeek = useLiveQuery(async () => Math.max(-1, ...(await db().photos.where('journeyId').equals(journey.id).toArray()).map((p) => p.week)), [journey.id]);
-  const visual = wantsPhoto(card) && !journey.isSample;
+  const photosOk = useAllowed('photos');
+  const visual = wantsPhoto(card) && !journey.isSample && photosOk;
   const photoAsk = !visual || latestPhotoWeek === undefined ? null
     : !journey.baseline.photos.length ? { title: 'Take your first photo', body: 'Without one, I can only go on how it feels. With one, every later photo of the same spot shows real change.', cta: 'Take it now' }
     : until === 0 && week - latestPhotoWeek >= 3 ? { title: `Week ${week}: time for a photo`, body: 'Same spot, same angle as your first one. I’ll line it up for you.', cta: 'Take this week’s photo' }

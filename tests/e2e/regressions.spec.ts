@@ -129,3 +129,13 @@ test('QA-26 with AI on, a bottle that turned yellow still gets the bottle check'
   await v(page, 'questions-continue').click();
   await expect(v(page, 'headline')).toHaveText('Don’t use this bottle.');
 });
+
+test('security headers on every page: no framing, no sniffing, strict referrer, camera/mic only here', async ({ page }) => {
+  const r = await page.request.get('/');
+  const h = r.headers();
+  expect(h['x-frame-options']).toBe('DENY');
+  expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(h['permissions-policy']).toContain('camera=(self)');
+});

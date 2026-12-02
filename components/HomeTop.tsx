@@ -19,7 +19,8 @@ import { nextCheckWeek } from '@/lib/verdict';
 import { weekOf } from '@/lib/time';
 import type { Journey, ProductCard } from '@/lib/types';
 import { ArrowLink, Panel, cx } from '@/components/primitives/base';
-import { Growth, growthStage } from '@/components/illustrations/Spots';
+import { Growth, growthStage, Spot } from '@/components/illustrations/Spots';
+import { wantsPhoto } from '@/components/TakePhoto';
 import { phaseFor } from '@/lib/verdict';
 
 function greeting(d: Date) {
@@ -95,9 +96,25 @@ export function Today({ journey, card, week }: { journey: Journey; card: Product
   const until = Math.max(0, checkAt - week);
   const noOrder = !journey.lastRefillDate && left <= 0;
   const low = !noOrder && shouldRefillEarly(left);
+  const latestPhotoWeek = useLiveQuery(async () => Math.max(-1, ...(await db().photos.where('journeyId').equals(journey.id).toArray()).map((p) => p.week)), [journey.id]);
+  const visual = wantsPhoto(card) && !journey.isSample;
+  const photoAsk = !visual || latestPhotoWeek === undefined ? null
+    : !journey.baseline.photos.length ? { title: 'Take your first photo', body: 'Without one, I can only go on how it feels. With one, every later photo of the same spot shows real change.', cta: 'Take it now' }
+    : until === 0 && week - latestPhotoWeek >= 3 ? { title: `Week ${week}: time for a photo`, body: 'Same spot, same angle as your first one. I’ll line it up for you.', cta: 'Take this week’s photo' }
+    : null;
   return (
     <section className="mt-8" aria-labelledby="today-h">
       <h2 id="today-h" className="eyebrow mb-3">Today</h2>
+      {photoAsk && (
+        <Link href="/photos?take=1" className="tp-rise group mb-4 flex items-center gap-4 rounded-[20px] bg-[#cdebff] p-4 text-on-color shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)] md:p-5" data-testid="photo-ask">
+          <Spot kind="photos" className="size-16 shrink-0 md:size-20" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[19px] font-bold leading-6">{photoAsk.title}</span>
+            <span className="mt-0.5 block text-[14px] leading-5 text-on-color/80">{photoAsk.body}</span>
+          </span>
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 py-3 text-[15px] font-bold text-cream sm:inline-flex">{photoAsk.cta} <span aria-hidden="true">→</span></span>
+        </Link>
+      )}
       <div className="grid gap-4 sm:grid-cols-3" data-testid="today">
         <Panel icon={<CalendarCheck size={19} strokeWidth={2.25} />} tone="bg-[#ffefcc]" eyebrow="Next check-in" title={until === 0 ? 'This week' : `Week ${checkAt}`} testId="tile-checkin"
           action={<ArrowLink href="/progress">See the plan</ArrowLink>}>

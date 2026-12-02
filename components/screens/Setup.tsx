@@ -22,6 +22,7 @@ import { TalkBox, type VoiceResult } from '@/components/primitives/TalkBox';
 import { InkButton, RuledOption, TextChip } from '@/components/primitives/base';
 import { StepArt } from '@/components/illustrations/brand';
 import { SafetyCard } from '@/components/AnswerCard';
+import { cameraKind, toPhotoRef, VIEW_LABEL, ViewPicker, wantsPhoto as wantsPhotoFor } from '@/components/TakePhoto';
 
 type StepId = 'product' | 'scan' | 'start' | 'bother' | 'photo' | 'camera';
 
@@ -33,14 +34,6 @@ const WHEN: { label: string; daysAgo: number | null; testId: string }[] = [
   { label: 'Pick a date', daysAgo: null, testId: 'start-date' },
 ];
 
-const VIEW_GUIDE: Record<string, string> = {
-  hairline: 'Face the camera, hairline in view.',
-  left_temple: 'Turn a little right so your left temple shows.',
-  crown: 'Top of your head — use a mirror or ask someone.',
-  beard_left: 'Left cheek, facing the camera.',
-  beard_right: 'Right cheek, facing the camera.',
-  chin: 'Chin, straight on.',
-};
 
 export function Setup({ adding = false }: { adding?: boolean }) {
   const router = useRouter();
@@ -56,10 +49,11 @@ export function Setup({ adding = false }: { adding?: boolean }) {
   const [text, setText] = useState('');
   const [voice, setVoice] = useState<VoiceResult | null>(null);
   const [saving, setSaving] = useState(false);
+  const [view, setView] = useState<string | undefined>();
   useEffect(() => setStartDate(toISODate(addDays(appNow(), -3))), []);
 
   const card: ProductCard | undefined = findProduct(productId);
-  const wantsPhoto = !!card && (card.captureType.includes('scalp') || card.captureType.includes('beard'));
+  const wantsPhoto = wantsPhotoFor(card);
   const order: StepId[] = ['product', 'start', 'bother', ...(wantsPhoto ? (['photo'] as StepId[]) : [])];
   const back = () => {
     if (step === 'scan') return setStep('product');
@@ -87,7 +81,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
     const photos: PhotoRef[] = [];
     if (photo) {
       const blobId = await putBlob(photo.blob);
-      photos.push({ id: uid('p_'), journeyId: id, blobId, view: card.photoViews[0], takenAt: new Date().toISOString(), week: 0, capture: { brightness: photo.brightness, sharpness: photo.sharpness, alignmentScore: photo.alignmentScore || 0.9, landmarks: photo.landmarks } });
+      photos.push(toPhotoRef(photo, id, blobId, view ?? card.photoViews[0], 0));
     }
     const markers = transcript ? extractBaselineFallback(transcript, card).markers.slice(0, 5).map((m) => ({ id: uid('m_'), label: m.label, dimension: m.dimension })) : [];
     const standardDose = card.doseOptions?.includes('twice') ? 'twice' : (card.doseOptions?.[0] as Journey['doseFrequency']);
@@ -236,8 +230,9 @@ export function Setup({ adding = false }: { adding?: boolean }) {
 
           {visible === 'photo' && card && (
             <>
-              <h1 className="text-h1">Take a photo now, so you can compare later.</h1>
-              <p className="mt-2 text-ink-soft">It’s saved privately to your account.</p>
+              <h1 className="text-h1">{card.photoViews.length > 1 ? 'Where are you most worried?' : 'One photo, so you can compare later.'}</h1>
+              <p className="mt-2 text-ink-soft">Months from now, this photo is how you’ll see real change — not memory. Same spot, same angle each time. Saved privately to your account.</p>
+              {card.photoViews.length > 1 && <div className="mt-5"><ViewPicker views={card.photoViews} value={view ?? card.photoViews[0]} onChange={setView} /></div>}
               <div className="mt-auto flex flex-col gap-2 pt-8">
                 <InkButton onClick={() => setStep('camera')} testId="take-photo">Take photo</InkButton>
                 <button type="button" onClick={() => finish()} disabled={saving} className="min-h-11 self-center font-semibold text-ink-soft underline underline-offset-[6px] hover:text-ink" data-testid="skip-photos">
@@ -246,9 +241,9 @@ export function Setup({ adding = false }: { adding?: boolean }) {
               </div>
               {step === 'camera' && (
                 <GuidedCamera
-                  kind={card.captureType.includes('beard') ? 'beard' : 'scalp'}
-                  view={card.photoViews[0]}
-                  title={VIEW_GUIDE[card.photoViews[0]] ?? 'Hold still.'}
+                  kind={cameraKind(card)}
+                  view={view ?? card.photoViews[0]}
+                  title={VIEW_LABEL[view ?? card.photoViews[0]]?.guide ?? 'Hold still.'}
                   onCapture={(r) => finish(r)}
                   onSkip={() => finish()}
                   skipLabel="Skip"

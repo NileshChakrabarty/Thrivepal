@@ -50,6 +50,8 @@ function columns(table: SyncedTable, d: Record<string, unknown>) {
   }
 }
 
+const validDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
+
 export async function POST(req: Request) {
   const user = await currentUser(req);
   if (!user) return unauthorized();
@@ -68,6 +70,8 @@ export async function POST(req: Request) {
         continue;
       }
       if (c.data.id !== c.id || isExampleRecord(c.data as { id?: string; journeyId?: string })) continue;
+      // A treatment without a real start date would poison every week calculation: refuse it.
+      if (c.table === 'journeys' && !validDate(c.data.startDate)) continue;
       const values = { id: c.id, userId: user.id, data: c.data, updatedAt: new Date(), ...columns(c.table, c.data) };
       // Same id under another user is a different row: the key is (user_id, id).
       await tx.insert(t).values(values as never).onConflictDoUpdate({ target: [t.userId, t.id], set: { ...values, updatedAt: sql`now()` } as never });

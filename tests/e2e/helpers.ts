@@ -36,7 +36,9 @@ export async function setupTyped(page: Page, product = 'minoxidil-5') {
   await v(page, 'start-week').click();
   await v(page, 'typed-input').fill("There's a lot of hair in the drain. My temples are going back.");
   await v(page, 'submit-text').click();
-  if (product === 'minoxidil-5' || product === 'beard-minoxidil') await v(page, 'skip-photos').click();
+  // Hair, beard and scalp products ask for a starting photo; skip it here (typing-only setup).
+  await expect(v(page, 'skip-photos').or(v(page, 'home'))).toBeVisible();
+  if (await v(page, 'skip-photos').isVisible()) await v(page, 'skip-photos').click();
   await v(page, 'home').waitFor();
 }
 

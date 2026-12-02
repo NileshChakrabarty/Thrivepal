@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { useAnswers, useActiveJourney, usePhotos } from '@/lib/journey';
 import { answerHeadline } from '@/lib/copy';
 import { formatDate } from '@/lib/time';
+import { useEffect, useState } from 'react';
+import { Camera } from 'lucide-react';
 import { ArrowLink, PageHeader } from '@/components/primitives/base';
+import { TakePhoto, VIEW_LABEL, wantsPhoto } from '@/components/TakePhoto';
 import { Spot } from '@/components/illustrations/Spots';
 import { Frame, WipeCompare, photoCaption } from '@/components/primitives/media';
 import type { Verdict } from '@/lib/types';
@@ -42,24 +45,50 @@ export function PastAnswers() {
 }
 
 export function MyPhotos() {
-  const { journey } = useActiveJourney();
+  const { journey, card } = useActiveJourney();
   const photos = usePhotos(journey?.id);
-  if (!photos) return <div className="flex-1" />;
-  const sorted = [...photos].sort((a, b) => a.week - b.week);
-  const first = sorted.filter((p) => p.week === 0);
-  const pair = first.map((t) => ({ then: t, now: sorted.filter((p) => p.view === t.view && p.week > 0).pop() })).find((x) => x.now);
+  const [taking, setTaking] = useState(false);
+  const [just, setJust] = useState<string | null>(null);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('take') === '1') setTaking(true); }, []);
+  if (!photos || !journey || !card) return <div className="flex-1" />;
+  const visual = wantsPhoto(card);
+  const sorted = [...photos].sort((a, b) => a.week - b.week || a.takenAt.localeCompare(b.takenAt));
+  // One comparison per spot: the first photo of that spot against the latest.
+  const views = [...new Set(sorted.map((p) => p.view))];
+  const pairs = views.map((view) => { const of = sorted.filter((p) => p.view === view); return { view, then: of[0], now: of.length > 1 ? of[of.length - 1] : undefined }; });
+  const takeButton = visual && !taking ? (
+    <button type="button" onClick={() => { setTaking(true); setJust(null); }} className="tp-press inline-flex min-h-[48px] items-center gap-2 rounded-full bg-ink px-6 text-[16px] font-bold text-cream" data-testid="add-photo">
+      <Camera size={18} strokeWidth={2.25} aria-hidden="true" /> {sorted.length ? 'Take a new photo' : 'Take your first photo'}
+    </button>
+  ) : undefined;
   return (
     <div className="flex w-full flex-1 flex-col" data-testid="my-photos">
-      <PageHeader eyebrow="Same spot, same angle" title="My photos" sub={pair ? 'Drag across the photo to compare your first day with now.' : 'Photos stay in your account. I only ask for one when it can change the answer.'} action={<ArrowLink href="/">Back to home</ArrowLink>} art={<Spot kind="photos" className="size-28" />} />
+      <PageHeader eyebrow="Same spot, same angle" title="My photos"
+        sub={pairs.some((x) => x.now) ? 'Drag across a photo to compare your first one with the latest.' : visual ? 'One photo now, one every few weeks. That’s how you’ll see real change — not memory.' : 'This treatment doesn’t need photos. I’ll ask for one only if it can change an answer.'}
+        action={takeButton ?? <ArrowLink href="/">Back to home</ArrowLink>} art={<Spot kind="photos" className="size-28" />} />
+      {just && <p className="tp-drop mb-5 max-w-[720px] rounded-[14px] bg-normal-soft px-4 py-3 font-semibold text-on-color" role="status" data-testid="photo-saved">{just}</p>}
+      {taking && (
+        <section className="tp-rise mb-8 max-w-[720px] rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" aria-label="Take a photo">
+          <TakePhoto journey={journey} card={card} onCancel={() => setTaking(false)} onDone={(p) => { setTaking(false); setJust(journey.baseline.photos.some((b) => b.view === p.view) ? `Saved. Week ${p.week} is next to your first photo below.` : 'Saved. This is the photo every later one of this spot will be compared with.'); }} />
+        </section>
+      )}
       {sorted.length === 0 ? (
-        <Empty kind="photos" title="No photos yet." line="I’ll ask for one only when it can change the answer — same spot, same angle as your first day." href="/" cta="Back to home" />
+        !taking && <Empty kind="photos" title="No photos yet." line={visual ? 'Take one now: it’s the photo every later one is compared with — same spot, same angle.' : 'This treatment doesn’t need photos.'} href="/" cta="Back to home" />
       ) : (
         <>
-          {pair && (
-            <section className="max-w-[520px]" aria-label="Before and now">
-              <WipeCompare then={pair.then} now={pair.now!} />
-            </section>
-          )}
+          <div className="grid gap-6 md:grid-cols-2">
+            {pairs.map(({ view, then, now }) => (
+              <section key={view} className="max-w-[520px]" aria-label={`${VIEW_LABEL[view]?.label ?? view}: first and latest`}>
+                <h2 className="eyebrow mb-2">{VIEW_LABEL[view]?.label ?? view}</h2>
+                {now ? <WipeCompare then={then} now={now} /> : (
+                  <div className="flex items-center gap-4">
+                    <Frame photo={then} caption={photoCaption(then)} size="lg" />
+                    <p className="text-[15px] text-ink-soft">Your first photo of this spot. Take another in a few weeks to compare.</p>
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
           <h2 className="eyebrow mt-8">All photos</h2>
           <div className="mt-3 grid grid-cols-3 gap-4 md:grid-cols-5">
             {sorted.map((p) => <Frame key={p.id} photo={p} caption={photoCaption(p)} size="lg" />)}

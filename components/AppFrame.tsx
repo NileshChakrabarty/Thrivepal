@@ -31,6 +31,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
               <span aria-hidden="true" className="hidden sm:inline">·</span>
               <Link href="/about" className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" data-testid="footer-about">About</Link>
               <LimitedNote />
+              <span className="sm:ml-auto" data-testid="made-by">Made with <span className="text-tomato" role="img" aria-label="love">♥</span> by Nilesh</span>
             </div>
           </footer>
         </div>

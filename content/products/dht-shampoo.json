@@ -14,9 +14,13 @@
     }
   ],
   "captureType": [
-    "none"
+    "scalp"
   ],
-  "photoViews": [],
+  "photoViews": [
+    "hairline",
+    "left_temple",
+    "crown"
+  ],
   "dimensions": [
     "shedding",
     "dryness",

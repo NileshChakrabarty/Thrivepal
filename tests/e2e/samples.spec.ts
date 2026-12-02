@@ -115,6 +115,7 @@ test('Progress: the Home card opens it; it shows the stage he is in, the stages 
   await expect(v(page, 'stages').locator('[data-state="here"]')).toHaveCount(1);
   await expect(v(page, 'stages').locator('[data-state="done"]')).toHaveCount(1);
   await expect(v(page, 'why-started')).toBeVisible();
+  await expect(v(page, 'what-working-looks-like')).toContainText('Fine new hairs along the hairline');
   await expect(v(page, 'timeline')).toContainText('A fair time to judge');
   // "Where you are" beside the ask opens it too
   await page.goto('/');

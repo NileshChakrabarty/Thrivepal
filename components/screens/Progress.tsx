@@ -124,6 +124,25 @@ export function Progress() {
         </ol>
       </section>
 
+      {/* What "working" honestly looks like for this product, so he knows what to watch for in the slow weeks */}
+      <section className="mt-8 grid gap-4 rounded-[24px] bg-wash p-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:p-7" aria-labelledby="working-h" data-testid="what-working-looks-like">
+        <div>
+          <p className="eyebrow">What to watch for</p>
+          <h2 id="working-h" className="mt-1 font-display text-[22px] font-bold">What “working” looks like</h2>
+          <p className="mt-2 text-[15px] leading-6 text-ink-soft">{card.expectations.whatWorkingMeans}</p>
+          <p className="mt-2 text-[15px] leading-6 text-ink-soft">{card.expectations.whenChangeShows}</p>
+        </div>
+        <ul className="grid content-start gap-2.5">
+          {card.signalsOfWorking.map((sig) => (
+            <li key={sig} className="flex items-center gap-3 rounded-[14px] bg-card px-4 py-3 text-[15px] font-semibold shadow-[var(--shadow-card)]">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-normal-soft text-normal" aria-hidden="true"><Check size={15} strokeWidth={3} /></span>
+              {sig}
+            </li>
+          ))}
+          <li className="px-1 text-[13px] text-ink-soft">Noticed one of these? Tell me on Home — I’ll compare it with when you started.</li>
+        </ul>
+      </section>
+
       <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
         <section className="rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" aria-labelledby="tl-h">
           <p className="eyebrow">Your timeline</p>

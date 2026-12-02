@@ -5,7 +5,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowRight, EyeOff, Languages, Trash2 } from 'lucide-react';
+import { ArrowRight, EyeOff, Lock, Trash2 } from 'lucide-react';
 import { PERSONAS } from '@/content/personas';
 import { startSample } from '@/lib/journey';
 import { InkButton, cx } from '@/components/primitives/base';
@@ -19,7 +19,7 @@ const QUIT = [
 
 const STEPS: { spot: SpotKind; title: string; body: string }[] = [
   { spot: 'calendar', title: 'Pick your product', body: 'Choose it from the Man Matters catalogue and say when you started. One photo, if it’s hair or beard.' },
-  { spot: 'voice', title: 'Say what’s worrying you', body: 'Speak it, type it, or tap a common worry. Hindi, English or both. At most one follow-up question.' },
+  { spot: 'voice', title: 'Say what’s worrying you', body: 'Speak it, type it, or tap a common worry. At most one follow-up question.' },
   { spot: 'answers', title: 'Get one straight answer', body: 'Your first day beside today, why in two sentences, and the one thing to do next.' },
 ];
 
@@ -161,7 +161,7 @@ export function Welcome() {
             {[
               { icon: <EyeOff size={20} strokeWidth={2.25} />, t: 'Discreet mode', b: 'One tap hides product names and covers photos.' },
               { icon: <Trash2 size={20} strokeWidth={2.25} />, t: 'Delete anything', b: 'Photos, voice notes, answers — or everything at once.' },
-              { icon: <Languages size={20} strokeWidth={2.25} />, t: 'Your language', b: 'Speak Hindi, English or both. Everything is written in English letters.' },
+              { icon: <Lock size={20} strokeWidth={2.25} />, t: 'Nothing at a glance', b: 'Tab titles and screens never name what you’re treating.' },
             ].map((x) => (
               <li key={x.t}>
                 <span className="grid size-10 place-items-center rounded-[12px] bg-cream/10 text-marigold" aria-hidden="true">{x.icon}</span>
@@ -187,7 +187,7 @@ function AnswerPreview() {
           <span className="rounded-full bg-wash px-2.5 py-0.5 text-[12px] font-bold">Example</span>
         </div>
         <p className="mt-4 rounded-[14px] bg-wash px-4 py-3 text-[15px] leading-6">
-          <span className="font-bold">You asked: </span>“Bhai, hair fall has increased. Should I switch?”
+          <span className="font-bold">You asked: </span>“My hair fall has increased a lot. Should I switch?”
         </p>
         <div className="mt-5 flex items-start gap-3">
           <span className="mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-normal text-on-color" aria-hidden="true">✓</span>

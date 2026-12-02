@@ -12,6 +12,7 @@
   --line: #ece5d9;
   --line-strong: #d9ccb6;
   --wash: #f4eee3; /* quiet panels: sidebar, inset rows */
+  --on-color: #1c1a26; /* text on colour blocks; soft blocks flip it in dark mode (below) */
   --marigold: #ffb020;
   --tomato: #ff5a3c;
   --teal: #00a6a6;
@@ -79,7 +80,7 @@
   --color-alert: var(--alert);
   --color-alert-soft: var(--alert-soft);
   --color-white: #ffffff;
-  --color-on-color: #1c1a26; /* ink that stays dark on bright blocks, even in night mode */
+  --color-on-color: var(--on-color); /* dark on bright blocks; light on soft blocks at night */
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -126,11 +127,6 @@ body {
   body { font-size: 17px; line-height: 27px; }
 }
 
-:lang(hi) body,
-.deva {
-  font-family: var(--font-mukta), var(--font-sans);
-}
-
 ::selection {
   background: color-mix(in srgb, var(--marigold) 45%, transparent);
 }
@@ -140,6 +136,8 @@ body {
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* Headings focused by script (so screen readers announce the new page) don't need a keyboard ring. */
+[tabindex='-1']:focus-visible { outline: none; }
 
 /* ───────── Type scale — DESIGN §4 (mobile → desktop) ───────── */
 @utility label-mono {
@@ -320,3 +318,24 @@ html:not([data-discreet='on']) .discreet-only {
 
 /* Pages arrive with a short rise, so moving between them feels continuous. */
 .tp-page > * { animation: tp-fade 220ms ease-out both; }
+
+/* Dark mode: the soft colour blocks (mint, sky, blush, the answer tints) turn dark at night, so text that is
+   "dark on a colour block" turns light inside them. Bright blocks keep dark text, even when nested. */
+[data-theme='night'] .bg-mint,
+[data-theme='night'] .bg-sky,
+[data-theme='night'] .bg-blush,
+[data-theme='night'] .bg-normal-soft,
+[data-theme='night'] .bg-early-soft,
+[data-theme='night'] .bg-doctor-soft,
+[data-theme='night'] .bg-alert-soft {
+  --on-color: var(--ink);
+}
+[data-theme='night'] .bg-marigold,
+[data-theme='night'] .bg-tomato,
+[data-theme='night'] .bg-normal,
+[data-theme='night'] .bg-early,
+[data-theme='night'] .bg-lime,
+[data-theme='night'] .bg-teal,
+[data-theme='night'] .bg-white {
+  --on-color: #1c1a26;
+}

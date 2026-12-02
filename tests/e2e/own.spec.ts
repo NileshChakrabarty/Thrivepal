@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { setupTyped, tapUntil, v } from './helpers';
 
-test('own setup in 4 screens with typing only, then a typed Hinglish question — AI disabled', async ({ page }) => {
+test('own setup in 4 screens with typing only, then a typed question — AI disabled', async ({ page }) => {
   await setupTyped(page);
   await expect(v(page, 'home-title')).toContainText('Week 0');
   await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Minoxidil');
   await expect(v(page, 'phase-line')).toContainText('You’re in weeks 0–2.');
   await expect(v(page, 'ai-limited')).toBeVisible();
-  await v(page, 'typed-input').fill('bhai hair fall badh gaya hai');
+  await v(page, 'typed-input').fill('my hair fall has increased a lot');
   await v(page, 'submit-text').click();
   // No first photo to compare with → straight to the answer (hairs are never counted from a photo)
   await expect(v(page, 'answer-card')).toHaveAttribute('data-rule', /^R5_/, { timeout: 15_000 });

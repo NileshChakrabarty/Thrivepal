@@ -39,7 +39,7 @@ export default function About() {
             <li key={p.id} className="py-2.5 text-[14px] leading-[20px]">
               <span className="block">{p.name}</span>
               {p.sources.map((s, i) => (
-                <a key={s.url} href={s.url} className="font-semibold text-teal-ink underline underline-offset-2" rel="noreferrer noopener" target="_blank">{s.title}{i < p.sources.length - 1 ? ', ' : ''}</a>
+                <a key={s.url} href={s.url} className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" rel="noreferrer noopener" target="_blank">{s.title}{i < p.sources.length - 1 ? ', ' : ''}</a>
               ))}
             </li>
           ))}
@@ -55,7 +55,7 @@ export default function About() {
         <InkButton href="/">Done</InkButton>
         <p className="text-small text-ink-soft">
           A concept for the Mosaic Fellowship. ·{' '}
-          <Link href="/insights" className="font-semibold text-teal-ink underline underline-offset-2" data-testid="for-mosaic">For Mosaic</Link>
+          <Link href="/insights" className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" data-testid="for-mosaic">For Mosaic</Link>
         </p>
       </div>
     </article>

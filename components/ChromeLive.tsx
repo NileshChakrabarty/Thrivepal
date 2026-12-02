@@ -8,6 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Bell as BellIcon, CalendarCheck, CalendarRange, Camera, Check, CircleStop, EyeOff, House, Info, Menu, MessageCircle, Package, Plus, Settings2, Sprout, UserRound, X } from 'lucide-react';
 import { markSeen, useNotifications } from '@/lib/notifications';
 import { Spot } from './illustrations/Spots';
@@ -185,8 +186,10 @@ export function TopBar() {
           </button>
         </div>
       </div>
-      {open && (
-        <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
+      {/* Portalled to <body>: the header's backdrop blur would otherwise make it the drawer's containing block
+          and clip the drawer to the header's height. */}
+      {open && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" className="tp-fade absolute inset-0 bg-ink/30" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} />
           <div className="tp-slide absolute inset-y-0 right-0 flex w-[min(340px,88vw)] flex-col overflow-y-auto bg-wash pt-3 shadow-[var(--shadow-sticker)]" data-testid="menu">
             <div className="flex items-center justify-between pb-1 pl-7 pr-4">
@@ -198,7 +201,7 @@ export function TopBar() {
             </Suspense>
           </div>
         </div>
-      )}
+      , document.body)}
     </header>
   );
 }
@@ -224,7 +227,7 @@ function Bell({ journey }: { journey: Journey }) {
     <div ref={box} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} className="tp-press relative grid size-11 place-items-center rounded-full border border-line bg-card text-ink hover:border-ink/30" aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} aria-expanded={open} data-testid="bell">
         <BellIcon size={20} strokeWidth={2} aria-hidden="true" />
-        {unread > 0 && <span className="absolute right-2 top-2 grid min-w-[18px] place-items-center rounded-full bg-tomato px-1 text-[11px] font-bold leading-[18px] text-white ring-2 ring-cream" data-testid="bell-count">{unread}</span>}
+        {unread > 0 && <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-tomato px-1 text-[11px] font-bold leading-[18px] text-white ring-2 ring-cream" data-testid="bell-count">{unread}</span>}
       </button>
       {open && (
         <div className="tp-pop absolute right-0 top-14 z-40 w-[min(360px,calc(100vw-40px))] overflow-hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-sticker)] max-sm:-right-14" role="dialog" aria-label="Notifications" data-testid="notifications">
@@ -242,7 +245,7 @@ function Bell({ journey }: { journey: Journey }) {
                 return (
                   <li key={n.id}>
                     <Link href={n.href} onClick={() => { if (n.journeyId !== journey.id && !journey.isSample) switchTreatment(n.journeyId); setOpen(false); }} className="flex gap-3 px-5 py-4 hover:bg-wash" data-testid={`note-${n.kind}`}>
-                      <span className={cx('grid size-9 shrink-0 place-items-center rounded-[10px] text-on-color', n.urgent ? 'bg-marigold' : n.kind === 'judge' ? 'bg-mint' : 'bg-sky')} aria-hidden="true"><I size={17} strokeWidth={2.25} /></span>
+                      <span className={cx('grid size-9 shrink-0 place-items-center rounded-[10px] text-on-color', n.urgent ? 'bg-marigold' : n.kind === 'judge' ? 'bg-[#d4f5e4]' : 'bg-[#cdebff]')} aria-hidden="true"><I size={17} strokeWidth={2.25} /></span>
                       <span className="min-w-0">
                         <span className="block text-[15px] font-bold leading-5">{n.title}</span>
                         <span className="mt-0.5 block text-[13px] leading-5 text-ink-soft"><span className="discreet-hide">{n.body}</span><span className="discreet-only">Open to see.</span></span>

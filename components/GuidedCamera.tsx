@@ -243,7 +243,7 @@ export function GuidedCamera({
             <span className="relative">Take photo</span>
           </button>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]">
+            <label className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]">
               Upload a photo instead
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} data-testid="file-input" />
             </label>

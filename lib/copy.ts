@@ -1,7 +1,6 @@
 // Template copy per rule — the fallback whenever AI copy is unavailable (PRD §10.8).
 // Rules: second person, plain, specific, no promises, no fear, no guilt, no upsell.
 import type { Answer, Confidence, ProductCard } from './types';
-import { romanize } from '@/lib/voice/romanize';
 import { phaseFor, type VerdictResult } from './verdict';
 
 export interface CopyContext {
@@ -17,7 +16,6 @@ export interface CopyContext {
   batch?: string;
   expiry?: string;
   similarReports?: number;
-  hinglish?: boolean;
 }
 
 export interface AnswerCopy {
@@ -38,7 +36,7 @@ export const VERDICT_WORDS = {
 
 /** First ≤ maxWords-word sentence of the transcript, verbatim (trailing words trimmed with an ellipsis). */
 export function pickQuote(text: string, maxWords = 15): string | undefined {
-  const clean = romanize(text.trim()); // older notes may hold Hindi script; he reads English letters
+  const clean = text.trim();
   if (!clean) return undefined;
   const sentences = clean.split(/(?<=[.!?।])\s+/).filter(Boolean);
   const s = sentences.find((x) => x.split(/\s+/).length <= maxWords) ?? sentences[0];
@@ -60,8 +58,6 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
   const base = { thenQuote, nowQuote };
   const where = whereLine(card, week);
   const check = v.checkAtWeek;
-  const hi = ctx.hinglish ? 'Bhai, ' : '';
-  const cap = (t: string) => (hi ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 
   // Every "why" is at most two short sentences, about his situation, in plain words.
   let whatItMeans = '';
@@ -93,7 +89,7 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
       tips = card.storage;
       break;
     case 'R3_shedding_in_window':
-      whatItMeans = `${hi}${cap(`More hair fall in week ${week} is common with this treatment and usually passes.`)} Switching brands would likely start this stage again.`;
+      whatItMeans = `More hair fall in week ${week} is common with this treatment and usually passes. Switching brands would likely start this stage again.`;
       nextStepLabel = `Check again at week ${check}`;
       tips = v.effect?.tips;
       break;
@@ -106,7 +102,7 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
       nextStepLabel = `Check again at week ${check}`;
       break;
     case 'R6_no_change_early':
-      whatItMeans = `${hi}${cap(`It’s normal not to see change yet.`)} The earliest fair time to judge is week ${card.judgeAtWeek}.`;
+      whatItMeans = `It’s normal not to see change yet. The earliest fair time to judge is week ${card.judgeAtWeek}.`;
       nextStepLabel = `Check again at week ${check}`;
       break;
     case 'R7_no_change_honest':

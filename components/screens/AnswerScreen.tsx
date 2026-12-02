@@ -58,6 +58,7 @@ export function AnswerScreen({ id, onHome, onNextStep }: { id: string; onHome?: 
   const byId = (pid?: string) => (pid ? photos.find((p) => p.id === pid) : undefined);
   const isPrepared = journey.isSample && answer.id.endsWith('-now');
   return (
+    <div className="pt-4 md:pt-6">
     <TreatmentShell journey={journey} card={card} week={weekOf(journey.startDate, appNow())} showBefore={false}>
     <AnswerCard
       answer={answer}
@@ -78,5 +79,6 @@ export function AnswerScreen({ id, onHome, onNextStep }: { id: string; onHome?: 
       onReportBatch={() => reportBatch(journey)}
     />
     </TreatmentShell>
+    </div>
   );
 }

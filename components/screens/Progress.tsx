@@ -9,7 +9,6 @@ import { answerHeadline, pickQuote } from '@/lib/copy';
 import { nextCheckWeek, phaseFor } from '@/lib/verdict';
 import { addDays, formatDate, toISODate } from '@/lib/time';
 import { treatmentShort } from '@/content/catalog';
-import { romanize } from '@/lib/voice/romanize';
 import type { Verdict } from '@/lib/types';
 import { ArrowLink, PageHeader, Panel, cx } from '@/components/primitives/base';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
@@ -53,7 +52,7 @@ export function Progress() {
 
   const rows: Row[] = [
     { key: 'start', week: 0, when: `Week 0 · ${formatDate(journey.startDate)}`, kind: 'start', tag: 'Your first day', title: 'You started.', body: first ? `You said: “${first}”` : journey.baseline.photos.length ? 'You took a photo to compare against later.' : undefined },
-    ...list.map<Row>((a) => ({ key: a.id, week: a.week, when: `Week ${a.week} · ${formatDate(a.createdAt)}`, kind: 'answer', dot: DOT[a.verdict], href: `/answer/${a.id}`, title: answerHeadline(a), body: a.now.quote ? `You asked: “${romanize(a.now.quote)}”` : undefined })),
+    ...list.map<Row>((a) => ({ key: a.id, week: a.week, when: `Week ${a.week} · ${formatDate(a.createdAt)}`, kind: 'answer', dot: DOT[a.verdict], href: `/answer/${a.id}`, title: answerHeadline(a), body: a.now.quote ? `You asked: “${a.now.quote}”` : undefined })),
     { key: 'now', week, when: `Now · Week ${week}`, kind: 'now', tag: 'You’re here', title: current.whatsNormal },
   ];
   const ahead: Row[] = [];
@@ -155,10 +154,10 @@ export function Progress() {
               <p className="mt-2 text-[14px] text-on-color/75">You, on {formatDate(journey.startDate)}. Worth remembering on a bad day.</p>
             </section>
           )}
-          <Panel icon={<MessageCircle size={19} strokeWidth={2.25} />} tone="bg-mint" eyebrow="Past answers" title={list.length ? `${list.length} answer${list.length === 1 ? '' : 's'}` : 'None yet'} action={<ArrowLink href="/answers">See them all</ArrowLink>}>
+          <Panel icon={<MessageCircle size={19} strokeWidth={2.25} />} tone="bg-[#d4f5e4]" eyebrow="Past answers" title={list.length ? `${list.length} answer${list.length === 1 ? '' : 's'}` : 'None yet'} action={<ArrowLink href="/answers">See them all</ArrowLink>}>
             Each one keeps what you asked and what I compared it with.
           </Panel>
-          <Panel icon={<Camera size={19} strokeWidth={2.25} />} tone="bg-sky" eyebrow="My photos" title={snaps ? `${snaps} photo${snaps === 1 ? '' : 's'}` : 'No photos'} action={<ArrowLink href="/photos">Compare</ArrowLink>}>
+          <Panel icon={<Camera size={19} strokeWidth={2.25} />} tone="bg-[#cdebff]" eyebrow="My photos" title={snaps ? `${snaps} photo${snaps === 1 ? '' : 's'}` : 'No photos'} action={<ArrowLink href="/photos">Compare</ArrowLink>}>
             {journey.baseline.photos.length ? 'Same spot, same angle as your first day.' : 'I’ll only ask for one when it can change the answer.'}
           </Panel>
         </div>

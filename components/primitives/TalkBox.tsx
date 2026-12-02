@@ -216,7 +216,7 @@ export function TalkBox({
           className="w-full resize-none rounded-[20px] border border-line-strong bg-card px-5 py-3.5 text-[17px] leading-[26px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none"
         />
         {hasText && micSupported && !recording && phase === 'idle' && (
-          <button type="button" onClick={() => start()} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="talk-again">
+          <button type="button" onClick={() => start()} className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid="talk-again">
             <Mic size={18} strokeWidth={2} /> Say it instead
           </button>
         )}

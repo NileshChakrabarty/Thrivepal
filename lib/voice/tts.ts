@@ -24,7 +24,7 @@ export async function speak(opts: { text: string; cacheKey: string; staticSrc?: 
     try { await play(opts.staticSrc); return 'static'; } catch {}
   }
   await loadAIStatus();
-  const lang = opts.language === 'hi' ? 'hi-IN' : 'en-IN';
+  const lang = 'en-IN';
   if (ttsUsable()) {
     try {
       const key = `tts:${opts.cacheKey}:${lang}`;

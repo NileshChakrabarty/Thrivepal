@@ -3,7 +3,7 @@
 // They are cleared together with IndexedDB by "Delete everything".
 import { useSyncExternalStore } from 'react';
 
-export type Language = 'en' | 'hinglish' | 'hi';
+export type Language = 'en'; // the app is English only
 export interface Settings {
   theme: 'system' | 'day' | 'night';
   discreet: boolean;
@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'day', // DESIGN §2: light is the default; dark only by choice
   discreet: false,
   voiceReplies: false, // no sound unless he asks: answers have a Listen button; this makes them read themselves
-  language: 'hinglish',
+  language: 'en',
   timeOffsetDays: 0,
   courierDelayDays: 6,
   consentCamera: false,
@@ -39,7 +39,7 @@ function read(): Settings {
   if (typeof window === 'undefined') return DEFAULT_SETTINGS;
   try {
     cache = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
-    if (cache!.language === 'hi') cache!.language = 'hinglish'; // nothing is shown in Hindi script any more
+    cache!.language = 'en'; // English only (older settings may say otherwise)
   } catch {
     cache = { ...DEFAULT_SETTINGS };
   }
@@ -56,7 +56,7 @@ export const SETTINGS_PENDING = 'tp-settings-pending';
 
 export function setSettings(patch: Partial<Settings>, opts: { fromServer?: boolean } = {}) {
   const before = read();
-  cache = { ...before, ...patch, ...(patch.language === 'hi' ? { language: 'hinglish' as const } : {}) };
+  cache = { ...before, ...patch, language: 'en' };
   if (!opts.fromServer && ACCOUNT_SETTINGS.some((k) => k in patch && patch[k] !== before[k])) {
     try { localStorage.setItem(SETTINGS_PENDING, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`); } catch {}
   }

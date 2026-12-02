@@ -85,14 +85,14 @@ export function Account() {
 
   return (
     <div className="flex w-full max-w-[860px] flex-col gap-6" data-testid="account">
-      <PageHeader className="!pb-0" art={<Spot kind="calendar" className="size-28" />} eyebrow="You" title="Your account" sub={<>Signed in as <span className="font-semibold text-ink" data-testid="account-email">{user.email}</span></>} />
+      <PageHeader className="!pb-0" art={<Spot kind="calendar" className="size-28" />} eyebrow="You" title="Your account" sub={<>Signed in as <span className="break-all font-semibold text-ink" data-testid="account-email">{user.email}</span></>} />
 
       <MemberCard since={new Date(user.createdAt)} standing={standing} journeys={mine ?? []} />
 
       <section aria-label="Your treatments" className="flex flex-col gap-3" data-testid="account-treatments">
         <div className="flex items-baseline justify-between">
           <h2 className="font-display text-[22px] font-extrabold">Your treatments</h2>
-          <Link href="/add" className="font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[5px]" data-testid="account-add">+ Add a treatment</Link>
+          <Link href="/add" className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid="account-add">+ Add a treatment</Link>
         </div>
         {(mine ?? []).length === 0 ? <p className="text-ink-soft">None yet. <Link href="/" className="font-semibold underline">Set one up</Link>.</p> : (
           <ul className="flex flex-col gap-2">
@@ -176,7 +176,7 @@ function MemberCard({ since, standing, journeys }: { since: Date; standing: { me
         <span className="grid size-14 shrink-0 place-items-center rounded-full border border-ink/10 bg-card" aria-hidden="true"><Trophy size={26} strokeWidth={2.25} /></span>
         <div className="min-w-0">
           <p className="text-[14px] font-bold uppercase tracking-wide opacity-80">Member since {since.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · {days} day{days === 1 ? '' : 's'}</p>
-          <p className="mt-1 font-display text-[24px] font-extrabold leading-8 md:text-[28px] md:leading-9" data-testid="member-line">{line}</p>
+          <p className="mt-1 font-display text-[19px] font-extrabold leading-6 md:text-[26px] md:leading-8" data-testid="member-line">{line}</p>
           {standing?.top == null && standing && <p className="mt-2 text-[14px] opacity-80">Once more members join, you’ll see how you compare.</p>}
         </div>
       </div>

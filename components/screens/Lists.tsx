@@ -8,7 +8,6 @@ import { ArrowLink, PageHeader } from '@/components/primitives/base';
 import { Spot } from '@/components/illustrations/Spots';
 import { Frame, WipeCompare, photoCaption } from '@/components/primitives/media';
 import type { Verdict } from '@/lib/types';
-import { romanize } from '@/lib/voice/romanize';
 
 const DOT: Record<Verdict, string> = { on_track: 'bg-normal', too_early: 'bg-early', talk_to_doctor: 'bg-doctor' };
 
@@ -31,7 +30,7 @@ export function PastAnswers() {
                 <span className="min-w-0">
                   <span className="block text-[13px] font-semibold text-ink-soft">Week {a.week} · {formatDate(a.createdAt)}</span>
                   <span className="mt-0.5 block font-display text-[20px] font-bold leading-[26px]">{answerHeadline(a)}</span>
-                  {a.now.quote && <span className="mt-1 block text-[15px] text-ink-soft">You asked: “{romanize(a.now.quote)}”</span>}
+                  {a.now.quote && <span className="mt-1 block text-[15px] text-ink-soft">You asked: “{a.now.quote}”</span>}
                 </span>
               </Link>
             </li>

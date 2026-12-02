@@ -144,7 +144,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid="setup" data-step={step}>
       <div className={`tp-pop flex w-full flex-col overflow-hidden rounded-[20px] border border-ink/10 bg-card md:min-h-[520px] md:flex-row ${visible === 'product' ? 'max-w-[1000px]' : 'max-w-[760px]'}`}>
         {/* Solid colour panel: illustration + step number (DESIGN §6.2) */}
-        <div className={`${visible === 'product' ? 'hidden' : 'flex'} items-center justify-between gap-4 border-b-2 border-ink px-5 py-4 text-on-color md:w-1/3 md:flex-col md:justify-center md:border-b-0 md:border-r-2 md:py-10 ${PANEL[n]}`}>
+        <div className={`${visible === 'product' ? 'hidden' : 'flex'} items-center justify-between gap-4 px-5 py-4 text-on-color md:w-1/3 md:flex-col md:justify-center md:py-10 ${PANEL[n]}`}>
           <StepArt step={n} className="size-16 md:size-32" />
           <p className="text-[15px] font-bold" data-testid="step-count">{n} of {total}</p>
         </div>
@@ -162,7 +162,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
               <div className="mt-6">
                 <ProductPicker owned={(mine ?? []).map((j) => j.skuId ?? '')} onPick={(p) => { setSku(p); setProductId(p.guide); setStep('start'); }} />
               </div>
-              <button type="button" onClick={() => setStep('scan')} className="mt-4 inline-flex min-h-11 items-center self-start font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="scan-pack">
+              <button type="button" onClick={() => setStep('scan')} className="mt-4 inline-flex min-h-11 items-center self-start font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid="scan-pack">
                 Scan your pack instead
               </button>
               <div className="mt-auto pt-6">

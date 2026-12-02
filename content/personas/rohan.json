@@ -84,44 +84,19 @@
       }
     }
   ],
-  "shedCounts": [
-    {
-      "week": 4,
-      "count": 55,
-      "range": [
-        48,
-        62
-      ],
-      "confidence": "medium"
-    },
-    {
-      "week": 9,
-      "count": 38,
-      "range": [
-        32,
-        44
-      ],
-      "confidence": "medium"
-    }
-  ],
+  "shedCounts": [],
   "history": [
     {
       "id": "w4",
       "week": 4,
       "text": "So much hair in the shower.",
       "doubtType": "shedding_increase",
-      "inputs": {
-        "shed": {
-          "count": 55,
-          "previousCounts": []
-        }
-      },
+      "inputs": {},
       "copy": {
         "whereYouAre": "Week 4 is inside the usual shedding window (weeks 2–8).",
-        "whatItMeans": "Extra hair fall at week 4 is common with minoxidil. About 55 hairs today — we'll compare against this.",
+        "whatItMeans": "Extra hair fall at week 4 is common with minoxidil, and it usually passes. Your photos will show whether it's working later on.",
         "nextStepLabel": "Keep going — check again at week 10",
         "nowQuote": "So much hair in the shower.",
-        "measurementLine": "About 55 hairs today. Fairly sure.",
         "confidence": "medium"
       }
     },

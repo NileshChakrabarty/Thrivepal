@@ -11,7 +11,7 @@ function Card({ panel, art, children, testId }: { panel: string; art: 1 | 2 | 3 
   return (
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid={testId}>
       <div className="tp-pop flex w-full max-w-[760px] flex-col overflow-hidden rounded-[20px] border border-ink/10 bg-card md:min-h-[500px] md:flex-row">
-        <div className={`flex items-center justify-center gap-4 border-b-2 border-ink px-5 py-4 text-on-color md:w-1/3 md:border-b-0 md:border-r-2 md:py-10 ${panel}`}>
+        <div className={`flex items-center justify-center gap-4 px-5 py-4 text-on-color md:w-1/3 md:py-10 ${panel}`}>
           <StepArt step={art} className="size-16 md:size-32" />
         </div>
         <div className="flex flex-1 flex-col p-5 md:p-9">{children}</div>
@@ -78,7 +78,7 @@ export function SignUpScreen() {
         {error && <p className="font-semibold text-tomato" role="alert" data-testid="auth-error">{error}</p>}
         <InkButton type="submit" disabled={busy || !name.trim() || !email.trim() || !password} testId="sign-up-submit">{busy ? 'Creating…' : 'Create account'}</InkButton>
       </form>
-      <p className="mt-6 text-[15px]">Already have one? <Link href={`/sign-in${q?.get('next') ? `?next=${encodeURIComponent(q.get('next')!)}` : ''}`} className="font-semibold text-teal-ink underline underline-offset-4" data-testid="to-sign-in">Sign in</Link></p>
+      <p className="mt-6 text-[15px]">Already have one? <Link href={`/sign-in${q?.get('next') ? `?next=${encodeURIComponent(q.get('next')!)}` : ''}`} className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" data-testid="to-sign-in">Sign in</Link></p>
     </Card>
   );
 }
@@ -114,7 +114,7 @@ export function SignInScreen() {
         {error && <p className="font-semibold text-tomato" role="alert" data-testid="auth-error">{error}</p>}
         <InkButton type="submit" disabled={busy || !email.trim() || !password} testId="sign-in-submit">{busy ? 'Signing in…' : 'Sign in'}</InkButton>
       </form>
-      <p className="mt-6 text-[15px]">New here? <Link href={`/sign-up${q?.get('next') ? `?next=${encodeURIComponent(q.get('next')!)}` : ''}`} className="font-semibold text-teal-ink underline underline-offset-4" data-testid="to-sign-up">Create an account</Link></p>
+      <p className="mt-6 text-[15px]">New here? <Link href={`/sign-up${q?.get('next') ? `?next=${encodeURIComponent(q.get('next')!)}` : ''}`} className="font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" data-testid="to-sign-up">Create an account</Link></p>
     </Card>
   );
 }

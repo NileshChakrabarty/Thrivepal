@@ -23,6 +23,9 @@ test('two treatments: add from Home, switch, menu lists both, refill links to th
 
   // Menu: this treatment, your treatments (both), add
   await v(page, 'menu-button').click();
+  const vh = page.viewportSize()!.height;
+  const menu = await v(page, 'menu').boundingBox();
+  expect(menu!.height).toBeGreaterThanOrEqual(vh - 2); // full height on a phone too
   await expect(v(page, 'menu').locator('[data-testid^="menu-treatment-"]')).toHaveCount(2);
   await expect(v(page, 'menu-add')).toBeVisible();
   await v(page, 'menu-refill').click();

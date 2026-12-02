@@ -103,12 +103,12 @@ export function Today({ journey, card, week }: { journey: Journey; card: Product
           action={<ArrowLink href="/progress">See the plan</ArrowLink>}>
           {until === 0 ? 'Tell me how it’s going above.' : `In ${until} week${until === 1 ? '' : 's'}. I’ll be here.`}
         </Panel>
-        <Panel icon={<Package size={19} strokeWidth={2.25} />} tone={low ? 'bg-tomato text-white' : 'bg-sky'} eyebrow="Refill" testId="tile-refill"
+        <Panel icon={<Package size={19} strokeWidth={2.25} />} tone={low ? 'bg-tomato text-white' : 'bg-[#cdebff]'} eyebrow="Refill" testId="tile-refill"
           title={noOrder ? 'When did you last order?' : left <= 0 ? 'You may have run out' : `About ${left} days left`}
           action={<ArrowLink href="/decide?mode=refill">{noOrder ? 'Set it' : 'Reorder'}</ArrowLink>}>
           {noOrder ? 'Tell me once, and I’ll remind you before it runs out.' : low ? 'Order soon — delivery takes a few days.' : 'No need to order yet.'}
         </Panel>
-        <Panel icon={<MessageCircle size={19} strokeWidth={2.25} />} tone="bg-mint" eyebrow="Last answer" testId="tile-answer"
+        <Panel icon={<MessageCircle size={19} strokeWidth={2.25} />} tone="bg-[#d4f5e4]" eyebrow="Last answer" testId="tile-answer"
           title={last ? answerHeadline(last) : 'Nothing asked yet'}
           action={last ? <ArrowLink href={`/answer/${last.id}`}>Open</ArrowLink> : undefined}>
           {last ? `Week ${last.week}` : 'Ask anything above.'}

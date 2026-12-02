@@ -3,7 +3,6 @@
 import { loadAIStatus, markDegraded, sttUsable } from '@/lib/ai/status';
 import type { Language } from '@/lib/settings';
 import { toWav16k } from './wav';
-import { tidyHinglish } from './romanize';
 
 type SR = {
   lang: string; continuous: boolean; interimResults: boolean;
@@ -31,7 +30,7 @@ export async function transcribeOnServer(blob: Blob, language: Language): Promis
     clearTimeout(t);
     if (!r.ok) throw new Error(String(r.status));
     const j = (await r.json()) as { transcript?: string };
-    return tidyHinglish((j.transcript ?? '').trim()) || null;
+    return (j.transcript ?? '').trim() || null;
   } catch {
     markDegraded('stt');
     return null;
@@ -43,9 +42,7 @@ export function startBrowserRecognition(language: Language, onPartial: (t: strin
   const Ctor = browserSpeechRecognition();
   if (!Ctor) return null;
   const rec = new Ctor();
-  // Indian English: English words stay English and everything comes back in English letters
-  // (hi-IN writes "hair fall" as "हेयर फॉल", which he can't read).
-  rec.lang = 'en-IN';
+  rec.lang = 'en-IN'; // English only
   rec.continuous = true;
   rec.interimResults = true;
   let finalText = '';
@@ -57,7 +54,7 @@ export function startBrowserRecognition(language: Language, onPartial: (t: strin
       if (r.isFinal) finalText += r[0].transcript + ' ';
       else interim += r[0].transcript;
     }
-    onPartial(tidyHinglish((finalText + interim).trim()));
+    onPartial((finalText + interim).trim());
   };
   let ended: () => void = () => {};
   const done = new Promise<void>((res) => (ended = res));
@@ -68,7 +65,7 @@ export function startBrowserRecognition(language: Language, onPartial: (t: strin
     stop: async () => {
       try { rec.stop(); } catch {}
       await Promise.race([done, new Promise((r) => setTimeout(r, 1500))]);
-      return tidyHinglish((finalText + interim).trim());
+      return (finalText + interim).trim();
     },
   };
 }

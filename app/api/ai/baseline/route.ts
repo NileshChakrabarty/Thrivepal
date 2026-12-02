@@ -9,6 +9,6 @@ export const POST = aiRoute(
     generateJSON({
       schema: BaselineSchema,
       temperature: 0.2,
-      parts: [{ text: `A man describes where he is on day one of treatment (English, Hinglish or Hindi). Extract up to 5 concrete markers he could compare against later. Each label ≤ 4 words, plain English, his situation not advice (e.g. "Thinning at temples", "Avoids group photos"). dimension must be one of: ${dimensions.join(', ')}, or "custom". hopes: his hope in ≤ 12 words. Text:\n"""${text}"""` }],
+      parts: [{ text: `A man describes where he is on day one of treatment. Extract up to 5 concrete markers he could compare against later. Each label ≤ 4 words, plain English, his situation not advice (e.g. "Thinning at temples", "Avoids group photos"). dimension must be one of: ${dimensions.join(', ')}, or "custom". hopes: his hope in ≤ 12 words. Text:\n"""${text}"""` }],
     }),
 );

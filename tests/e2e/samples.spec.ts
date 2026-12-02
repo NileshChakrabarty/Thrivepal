@@ -49,6 +49,7 @@ test('Rohan books a doctor call; Try another cycles all four and back; Exit retu
   await v(page, 'next-step').click();
   await expect(v(page, 'doctor-summary')).toBeVisible();
   await expect(v(page, 'summary-meta')).toContainText('MX2311');
+  await expect(v(page, 'doctor-summary')).not.toContainText(/\bhairs\b|shed count/i); // never a hair count
   await v(page, 'book-consult').click();
   await expect(v(page, 'consult-booked')).toContainText('Call requested');
   await page.goto('/answers');
@@ -97,6 +98,10 @@ test('desktop is a full-width website: setup card, no phone frame, no margin not
   await expect(v(page, 'bell')).toBeVisible();
   await v(page, 'menu-button').click();
   await expect(v(page, 'menu-progress')).toBeVisible();
+  // The menu covers the full height of the window — not clipped to the top bar (regression).
+  const menu = await v(page, 'menu').boundingBox();
+  expect(menu!.y).toBeLessThanOrEqual(1);
+  expect(menu!.height).toBeGreaterThanOrEqual(898);
   await page.keyboard.press('Escape');
   const [left, right] = await Promise.all([v(page, 'home').boundingBox(), v(page, 'where-you-are').boundingBox()]);
   expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x);

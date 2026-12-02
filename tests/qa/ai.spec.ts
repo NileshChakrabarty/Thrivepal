@@ -47,15 +47,6 @@ test.describe('AI with real keys', () => {
       await ctx.close();
     });
   });
-  test('AI2 speech-to-text: Hinglish clip', async () => {
-    await withMic('hinglish.wav', async (b) => {
-      const { transcript, stt, ctx } = await speakOnHome(b, 7);
-      await test.info().attach('transcript-hinglish', { body: JSON.stringify({ transcript, stt }, null, 2), contentType: 'application/json' });
-      expect(stt[0]?.status).toBe(200);
-      expect(transcript.length).toBeGreaterThan(10);
-      await ctx.close();
-    });
-  });
   test('AI3 spoken red flag → safety card only', async () => {
     await withMic('redflag.wav', async (b) => {
       const { page, transcript, ctx } = await speakOnHome(b, 5);

@@ -186,14 +186,14 @@ export function Story() {
     return (
       <div className="flex flex-1 flex-col items-center pt-4 md:pt-8" data-testid="story" data-chapter="picker">
         <div className="w-full max-w-[1080px]">
-          <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-marigold px-3 py-1 text-[13px] font-bold uppercase tracking-wide text-on-color">See how Thrivepal works</p>
+          <p className="inline-flex items-center gap-2 rounded-full bg-marigold px-3 py-1 text-[13px] font-bold uppercase tracking-wide text-on-color">See how Thrivepal works</p>
           <h1 ref={heading} tabIndex={-1} className="text-h1 mt-3 outline-none md:text-[44px] md:leading-[50px]">Pick a story.</h1>
           <p className="mt-2 max-w-[640px] text-[18px] leading-7 text-ink-soft">Three young men, three real worries about their treatment. Each story takes about a minute, and you’ll use the real app on the way.</p>
           <ul className="mt-7 grid gap-5 md:grid-cols-3" data-testid="story-picker">
             {STORYLINES.map((l, i) => (
               <li key={l.id} style={{ ['--d' as string]: `${i * 90}ms` }} className="tp-rise">
-                <button type="button" onClick={() => choose(l)} className="tp-press group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card text-left shadow-[var(--shadow-sticker)] transition-transform hover:-translate-y-1" data-testid={`story-pick-${l.id}`}>
-                  <span className={cx('relative flex h-[150px] items-end justify-between gap-3 border-b-2 border-ink px-5 pb-4 pt-5 md:h-[190px]', PANEL[l.tone])}>
+                <button type="button" onClick={() => choose(l)} className="tp-press group flex h-full w-full flex-col overflow-hidden rounded-[24px] border border-line bg-card text-left shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1" data-testid={`story-pick-${l.id}`}>
+                  <span className={cx('relative flex h-[150px] items-end justify-between gap-3 px-5 pb-4 pt-5 md:h-[190px]', PANEL[l.tone])}>
                     <span className="relative z-10 max-w-[62%] rounded-[18px] rounded-bl-[5px] border-2 border-ink bg-card px-3.5 py-2.5 font-display text-[16px] font-extrabold leading-5 shadow-[3px_3px_0_var(--ink)] md:text-[17px] md:leading-[22px]">“{l.worry}”</span>
                     <StoryArt art={l.art} className="h-[110px] w-auto shrink-0 transition-transform group-hover:-rotate-3 md:h-[150px]" />
                   </span>
@@ -204,7 +204,7 @@ export function Story() {
                     <span className="self-start rounded-full border-2 border-line-strong px-2.5 py-0.5 text-[13px] font-bold text-ink-soft">{l.about}</span>
                     <span className="text-[17px] leading-6">{l.situation}</span>
                     <span className="mt-auto flex items-center justify-between pt-3">
-                      <span className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-ink px-4 font-bold text-cream group-hover:bg-teal-ink">See {l.name}’s story <span aria-hidden="true">→</span></span>
+                      <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 font-bold text-cream group-hover:bg-ink/85">See {l.name}’s story <span aria-hidden="true">→</span></span>
                       <span className="text-[13px] font-semibold text-ink-soft">1 min</span>
                     </span>
                   </span>
@@ -213,7 +213,7 @@ export function Story() {
             ))}
           </ul>
           <div className="mt-7 flex flex-wrap items-center gap-5">
-            <button type="button" onClick={() => void leave('explore')} className="min-h-11 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid="story-explore">Skip the story and look around</button>
+            <button type="button" onClick={() => void leave('explore')} className="min-h-11 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid="story-explore">Skip the story and look around</button>
             <button type="button" onClick={() => void leave('exit')} className="min-h-11 font-semibold text-ink-soft underline underline-offset-4" data-testid="story-exit">Back</button>
           </div>
         </div>
@@ -227,7 +227,7 @@ export function Story() {
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className={cx('hidden shrink-0 items-center gap-2 rounded-full border-2 border-ink px-3 py-1 text-[14px] font-bold text-on-color sm:inline-flex', PANEL[line.tone])}>{line.name}’s story</span>
         <div className="flex min-w-0 flex-1 items-center gap-1" role="progressbar" aria-label={`${line.name}’s story`} aria-valuemin={1} aria-valuemax={last} aria-valuenow={step} aria-valuetext={`Step ${step} of ${last}`} data-testid="story-progress">
-          {line.beats.map((b, i) => <span key={b.id} className={cx('h-2.5 flex-1 rounded-full border-2 border-ink', i < step ? PANEL[line.tone] : 'bg-card')} />)}
+          {line.beats.map((b, i) => <span key={b.id} className={cx('h-2 flex-1 rounded-full', i < step ? PANEL[line.tone] : 'bg-line')} />)}
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 md:justify-end">
@@ -275,14 +275,14 @@ export function Story() {
     return (
       <div className="flex flex-1 flex-col pt-3" data-testid="story" data-chapter={`${line.id}:${beat.id}`}>
         {header}
-        <section ref={guideRef} key={beat.id} className="tp-drop sticky top-2 z-40 rounded-[24px] border-2 border-ink bg-card p-4 shadow-[var(--shadow-sticker)] md:top-4 md:flex md:items-center md:gap-8 md:px-7 md:py-5" aria-labelledby="story-title" data-testid="story-guide-card">
+        <section ref={guideRef} key={beat.id} className="tp-drop sticky top-2 z-40 rounded-[24px] border border-line bg-card p-4 shadow-[var(--shadow-sticker)] md:top-4 md:flex md:items-center md:gap-8 md:px-7 md:py-5" aria-labelledby="story-title" data-testid="story-guide-card">
           <div className="min-w-0 md:flex-1">
             {stepLabel}
             <h1 id="story-title" ref={heading} tabIndex={-1} className="mt-1 font-display text-[21px] font-extrabold leading-7 outline-none md:text-[28px] md:leading-9">{beat.title}</h1>
             {beat.line && (
               <>
                 <p className={cx('mt-1 text-[16px] leading-6 text-ink-soft md:text-[17px]', !expanded && 'hidden md:block')}>{beat.line}</p>
-                <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} className="inline-flex min-h-9 items-center text-[14px] font-semibold text-teal-ink underline underline-offset-4 md:hidden" data-testid="story-guide-toggle">{expanded ? 'Less' : 'More'}</button>
+                <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded} className="inline-flex min-h-9 items-center text-[14px] font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4 md:hidden" data-testid="story-guide-toggle">{expanded ? 'Less' : 'More'}</button>
               </>
             )}
             {caption && <div className="mt-2">{caption}</div>}
@@ -290,7 +290,7 @@ export function Story() {
           {says && <div className="mt-2 md:mt-0 md:w-[38%] md:max-w-[440px] md:shrink-0">{says}</div>}
           <div className="mt-2 flex items-center justify-between gap-2 md:mt-0 md:shrink-0 md:flex-col md:items-end">
             {live.tap
-              ? <button type="button" onClick={next} className="order-2 inline-flex min-h-11 items-center px-1 font-semibold text-teal-ink underline underline-offset-4 md:order-1" data-testid="story-next">Skip this step</button>
+              ? <button type="button" onClick={next} className="order-2 inline-flex min-h-11 items-center px-1 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4 md:order-1" data-testid="story-next">Skip this step</button>
               : <InkButton variant="outline" onClick={next} className="order-2 !w-auto min-w-[130px] md:order-1" testId="story-next">Next <span aria-hidden="true">→</span></InkButton>}
             <span className="order-1 md:order-2">{backLink}</span>
           </div>
@@ -318,7 +318,7 @@ export function Story() {
     return (
       <div className="flex flex-1 flex-col pt-3" data-testid="story" data-chapter={`${line.id}:${beat.id}`} {...swipe}>
         {header}
-        <article key={`${line.id}-${beat.id}`} className="tp-slide flex w-full flex-col gap-5 rounded-[28px] border-2 border-ink bg-card p-5 md:p-9" aria-labelledby="story-title">
+        <article key={`${line.id}-${beat.id}`} className="tp-slide flex w-full flex-col gap-5 rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-9" aria-labelledby="story-title">
           {stepLabel}
           <h1 id="story-title" ref={heading} tabIndex={-1} className="text-h1 -mt-3 outline-none">{beat.title}</h1>
           <div className="grid gap-4 md:grid-cols-2" data-testid="story-compare">
@@ -348,9 +348,9 @@ export function Story() {
   return (
     <div className="flex flex-1 flex-col pt-3" data-testid="story" data-chapter={`${line.id}:${beat.id}`} {...swipe}>
       {header}
-      <article key={`${line.id}-${beat.id}`} className="tp-slide flex w-full flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-card shadow-[var(--shadow-sticker)] md:min-h-[580px] md:flex-row" aria-labelledby="story-title">
+      <article key={`${line.id}-${beat.id}`} className="tp-slide flex w-full flex-col overflow-hidden rounded-[24px] border border-line bg-card shadow-[var(--shadow-card)] md:min-h-[580px] md:flex-row" aria-labelledby="story-title">
         {v && (
-          <div className={cx('tp-dots relative flex items-center justify-center border-b-2 border-ink px-5 py-4 md:w-[46%] md:border-b-0 md:border-r-2 md:p-8', PANEL[v.tone])}>
+          <div className={cx('tp-dots relative flex items-center justify-center px-5 py-4 md:w-[46%] md:p-8', PANEL[v.tone])}>
             {v.kind === 'phone' ? (
               <figure className="w-full">
                 <Phone screen={v.screen} line={line} />
@@ -396,8 +396,8 @@ export function Story() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   {backLink}
                   <div className="flex flex-wrap gap-4">
-                    <button type="button" onClick={() => go(null)} className="min-h-11 font-semibold text-teal-ink underline underline-offset-4" data-testid="story-another">Pick another story</button>
-                    <button type="button" onClick={() => void leave('explore')} className="min-h-11 font-semibold text-teal-ink underline underline-offset-4" data-testid="story-explore">Look around {line.name}’s app</button>
+                    <button type="button" onClick={() => go(null)} className="min-h-11 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" data-testid="story-another">Pick another story</button>
+                    <button type="button" onClick={() => void leave('explore')} className="min-h-11 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-4" data-testid="story-explore">Look around {line.name}’s app</button>
                   </div>
                 </div>
                 <Credits />

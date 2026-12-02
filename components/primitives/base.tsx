@@ -2,7 +2,6 @@
 // Base primitives — DESIGN.md §5: big rounded shapes, flat solid colour, ink "sticker" shadow on key cards only.
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
-import { romanize } from '@/lib/voice/romanize';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -28,7 +27,7 @@ export function SerifQuote({ children, className, size = 'md' }: { children: Rea
   return (
     <blockquote className={cx('font-medium text-ink', s, className)}>
       <span aria-hidden="true" className="font-display font-extrabold text-marigold">“</span>
-      {typeof children === 'string' ? romanize(children) : children}
+      {children}
       <span aria-hidden="true" className="font-display font-extrabold text-marigold">”</span>
     </blockquote>
   );
@@ -61,7 +60,7 @@ type InkButtonProps = {
 export function InkButton({ children, href, onClick, variant = 'primary', tone = 'marigold', className, disabled, type = 'button', ariaLabel, testId }: InkButtonProps) {
   const base =
     variant === 'quiet'
-      ? 'inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px] hover:decoration-teal'
+      ? 'inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]'
       : cx(
           'tp-press flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-7 text-center text-[17px] font-bold leading-6',
           variant === 'primary' ? cx('border border-transparent shadow-[var(--shadow-card)]', TONE_BTN[tone]) : 'border border-line-strong bg-card text-ink hover:border-ink',
@@ -118,8 +117,8 @@ export { Wordmark } from './mark';
 export function Toggle({ checked, onChange, label, testId }: { checked: boolean; onChange: (v: boolean) => void; label: string; testId?: string }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} data-testid={testId} className="relative inline-flex h-11 w-[56px] shrink-0 items-center">
-      <span className={`absolute inset-x-0 h-[30px] rounded-full border border-ink/10 transition-colors ${checked ? 'bg-teal' : 'bg-card'}`} />
-      <span className={`relative size-5 rounded-full border border-ink/10 transition-transform duration-200 ${checked ? 'translate-x-[30px] bg-white' : 'translate-x-[5px] bg-line-strong'}`} />
+      <span className={`absolute inset-x-0 h-[30px] rounded-full transition-colors ${checked ? 'bg-ink' : 'bg-line-strong'}`} />
+      <span className={`relative size-[22px] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.25)] transition-transform duration-200 ${checked ? 'translate-x-[30px]' : 'translate-x-[4px]'}`} />
     </button>
   );
 }

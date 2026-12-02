@@ -99,7 +99,7 @@
   "doubt": {
     "id": "now",
     "week": 5,
-    "text": "Bhai, hair fall has increased. Should I switch?",
+    "text": "My hair fall has increased a lot. Should I switch?",
     "doubtType": "shedding_increase",
     "inputs": {
       "comparison": {
@@ -111,7 +111,7 @@
       "whereYouAre": "Week 5 is inside the usual shedding window (weeks 2–8).",
       "whatItMeans": "More hair fall in weeks 2–8 is common with minoxidil, and it usually passes. Your temple looks the same as on your first day, and switching now would only start this stage again.",
       "nextStepLabel": "Keep going — I’ll check in with you at week 10",
-      "nowQuote": "Bhai, hair fall has increased. Should I switch?",
+      "nowQuote": "My hair fall has increased a lot. Should I switch?",
       "photoId": "kabir-p5",
       "measurementLine": "Left temple: about the same as on your first day. Fairly sure.",
       "confidence": "medium"

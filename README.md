@@ -69,7 +69,7 @@ flowchart LR
 ```
 
 - **The answer is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId` on the answer (`data-rule` in the page, for reviewers). The language model only writes the words, under constraints (no promises, no diagnosis, ≤ 2 sentences, quotes verbatim — checked client-side — template used if anything fails).
-- **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, Hinglish and Devanagari) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
+- **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, and also when typed in Hindi or Hinglish as a safety net) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
 - **Photos are asked for only when they can change the answer** (e.g. no hair-fall photo in weeks 2–8, where more hair fall is normal whatever the count).
 
 ## The guided stories (`/story`)
@@ -144,7 +144,7 @@ With any key missing the app still works end to end, and a small “Some feature
 ### Tests
 
 ```bash
-npm test            # 79 unit tests: answer rules R0–R12, week/supply, fallbacks (EN + Hinglish + Devanagari), quality checks, WAV, examples, seed
+npm test            # 79 unit tests: answer rules R0–R12, week/supply, fallbacks (incl. Hindi/Hinglish red-flag safety net), quality checks, WAV, examples, seed
 npm run test:e2e    # 15 Playwright tests: each example in ≤ 3 clicks with zero AI requests, desktop two-column layout, own setup typed-only,
                     # photo only when it helps, red flags, six stop reasons, refill, discreet mode, time travel, delete everything
 npm run check:copy  # fails if a banned concept word ("journey", "doubt", "day one", "verdict", …) appears in any user-facing string

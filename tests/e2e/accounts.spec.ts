@@ -76,14 +76,14 @@ test('settings follow the account', async ({ page, browser }) => {
   const email = newEmail();
   await signUpInForm(page, email);
   await page.goto('/privacy');
-  await tapUntil(page.getByRole('button', { name: 'English' }), 'aria-pressed', 'true');
+  await tapUntil(page.getByRole('button', { name: 'Dark' }), 'aria-pressed', 'true');
   await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'true');
-  await expect.poll(async () => (await (await page.request.get('/api/sync')).json()).settings, { timeout: 10_000 }).toMatchObject({ language: 'en', discreet: true });
+  await expect.poll(async () => (await (await page.request.get('/api/sync')).json()).settings, { timeout: 10_000 }).toMatchObject({ theme: 'night', discreet: true });
   const other = await browser.newContext();
   const p2 = await other.newPage();
   await signInInForm(p2, email);
   await v(p2, 'product-tiles').waitFor({ timeout: 15_000 });
-  expect(await p2.evaluate(() => JSON.parse(localStorage.getItem('tp-settings') || '{}'))).toMatchObject({ language: 'en', discreet: true });
+  expect(await p2.evaluate(() => JSON.parse(localStorage.getItem('tp-settings') || '{}'))).toMatchObject({ theme: 'night', discreet: true });
   await other.close();
 });
 

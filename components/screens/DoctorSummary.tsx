@@ -12,7 +12,6 @@ import { answerHeadline } from '@/lib/copy';
 import type { Answer, Doubt, Journey, PhotoRef, ShedCount } from '@/lib/types';
 import { InkButton, MonoLabel, Wordmark } from '@/components/primitives/base';
 import { Frame, photoCaption } from '@/components/primitives/media';
-import { romanize } from '@/lib/voice/romanize';
 import { Spot } from '@/components/illustrations/Spots';
 
 interface Data { journey: Journey; answers: Answer[]; photos: PhotoRef[]; shed: ShedCount[]; doubts: Doubt[] }
@@ -58,7 +57,7 @@ export function DoctorSummary({ id }: { id: string }) {
   const data = fromDb ?? fallback;
   if (data === undefined) return <div className="flex-1" aria-busy="true" />;
   if (data === null) return <p className="pt-6 text-ink-soft">These notes aren’t in your account.</p>;
-  const { journey, answers, photos, shed } = data;
+  const { journey, answers, photos } = data;
   const card = findProduct(journey.productId)!;
   const now = appNow();
   const week = weekOf(journey.startDate, now);
@@ -113,7 +112,7 @@ export function DoctorSummary({ id }: { id: string }) {
 
         <section className="print-avoid-break mt-5">
           <MonoLabel as="h2" className="mb-1.5 text-ink">When he started</MonoLabel>
-          <p className="text-[17px] font-medium italic leading-6">{journey.baseline.transcript ? `“${romanize(journey.baseline.transcript)}”` : '—'}</p>
+          <p className="text-[17px] font-medium italic leading-6">{journey.baseline.transcript ? `“${journey.baseline.transcript}”` : '—'}</p>
           {journey.baseline.markers.length > 0 && <p className="text-small mt-1.5 text-ink-soft">Main concerns: {journey.baseline.markers.map((m) => m.label).join(' · ')}</p>}
         </section>
 
@@ -132,26 +131,12 @@ export function DoctorSummary({ id }: { id: string }) {
           </section>
         )}
 
-        {shed.length > 0 && (
-          <section className="print-avoid-break mt-5">
-            <MonoLabel as="h2" className="mb-1.5 text-ink">Shed counts</MonoLabel>
-            <table className="data-mono w-full text-left text-[12.5px]">
-              <thead><tr className="border-b border-rule text-ink-soft"><th className="py-1 font-normal">WEEK</th><th className="font-normal">COUNT</th><th className="font-normal">RANGE</th><th className="font-normal">CONFIDENCE</th></tr></thead>
-              <tbody>
-                {shed.map((s) => (
-                  <tr key={s.id} className="border-b border-rule/60"><td className="py-1">{s.week}</td><td>≈ {s.count}</td><td>{s.range ? `${s.range[0]}–${s.range[1]}` : '—'}</td><td>{s.confidence}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
-
         {symptoms.length > 0 && (
           <section className="print-avoid-break mt-5">
             <MonoLabel as="h2" className="mb-1.5 text-ink">Symptoms reported</MonoLabel>
             <ul className="flex flex-col gap-1">
               {symptoms.map((a) => (
-                <li key={a.id}><span className="data-mono text-ink-soft">{formatDate(a.createdAt)} · wk {a.week}</span> — “{romanize(a.now.quote ?? '')}”</li>
+                <li key={a.id}><span className="data-mono text-ink-soft">{formatDate(a.createdAt)} · wk {a.week}</span> — “{a.now.quote}”</li>
               ))}
             </ul>
           </section>
@@ -172,7 +157,7 @@ export function DoctorSummary({ id }: { id: string }) {
         {latest && (
           <section className="print-avoid-break mt-5">
             <MonoLabel as="h2" className="mb-1.5 text-ink">In his words, today</MonoLabel>
-            <p className="text-[17px] font-medium italic leading-6">“{romanize(latest.now.quote ?? '')}”</p>
+            <p className="text-[17px] font-medium italic leading-6">“{latest.now.quote}”</p>
           </section>
         )}
 
@@ -182,11 +167,12 @@ export function DoctorSummary({ id }: { id: string }) {
             {qs.map((q, i) => (
               <li key={i} className="flex items-baseline gap-2 border-b border-rule">
                 <span className="data-mono text-ink-soft">{i + 1}.</span>
-                <input
+                <textarea
                   value={q}
+                  rows={1}
                   onChange={(e) => saveQs(qs.map((x, j) => (j === i ? e.target.value : x)))}
                   aria-label={`Question ${i + 1}`}
-                  className="min-h-11 w-full bg-transparent text-[15px] focus:outline-none"
+                  className="min-h-11 w-full resize-none bg-transparent py-2.5 text-[15px] leading-6 [field-sizing:content] focus:outline-none"
                 />
               </li>
             ))}

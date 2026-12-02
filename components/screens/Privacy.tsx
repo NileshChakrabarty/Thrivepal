@@ -74,15 +74,6 @@ export function Privacy() {
       <section aria-label="Settings" className="rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] px-5 md:px-7">
         {row('Read answers out loud', 'Off unless you turn it on.', <Toggle checked={s.voiceReplies} onChange={(v) => setSettings({ voiceReplies: v })} label="Read answers out loud" testId="toggle-voice" />)}
         {row('Discreet mode', 'Hides product names and covers photos until tapped.', <Toggle checked={s.discreet} onChange={(v) => setSettings({ discreet: v })} label="Discreet mode" testId="toggle-discreet" />)}
-        <div className="border-b-2 border-line py-4">
-          <span className="block text-[17px] font-bold">Answer language</span>
-          <div className="mt-2 flex gap-2">
-            {([['en', 'English'], ['hinglish', 'Hinglish']] as [Settings['language'], string][]).map(([k, l]) => (
-              <TextChip key={k} selected={s.language === k} onClick={() => setSettings({ language: k })}>{l}</TextChip>
-            ))}
-          </div>
-          <p className="text-small mt-2 text-ink-soft">Speak however you like — English words stay English.</p>
-        </div>
         <div className="py-4">
           <span className="block text-[17px] font-bold">Appearance</span>
           <div className="mt-2 flex gap-2">

@@ -169,7 +169,7 @@ function Why({ text }: { text: string }) {
 }
 
 function AskAgain({ onHome }: { onHome?: () => void }) {
-  const cls = 'inline-flex min-h-11 items-center self-center font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]';
+  const cls = 'inline-flex min-h-11 items-center self-center font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]';
   return onHome
     ? <button type="button" onClick={onHome} className={cls} data-testid="ask-again">Ask something else</button>
     : <Link href="/" className={cls} data-testid="ask-again">Ask something else</Link>;

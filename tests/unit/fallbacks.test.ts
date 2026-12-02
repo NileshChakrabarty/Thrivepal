@@ -28,8 +28,7 @@ describe('red flags', () => {
 
 describe('doubt classification fallback (English + Hinglish + Devanagari)', () => {
   it.each([
-    ['Bhai, hair fall has increased. Should I switch?', 'shedding_increase', 'aligned_photo'],
-    ['bhai hair fall badh gaya hai', 'shedding_increase', 'aligned_photo'],
+    ['My hair fall has increased a lot. Should I switch?', 'shedding_increase', 'aligned_photo'],
     ['baal jhad rahe hain bahut', 'shedding_increase', 'aligned_photo'],
     ['भाई hair fall बढ़ गया है', 'shedding_increase', 'aligned_photo'],
     ["I've used it every day. Nothing is changing.", 'no_change', 'aligned_photo'],

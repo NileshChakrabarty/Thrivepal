@@ -162,7 +162,6 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
     moneyMentioned: c.moneyMentioned,
     batch: m.product?.batch ?? journey.batch,
     expiry: m.product?.expiry ?? journey.expiry,
-    hinglish: s.language === 'hinglish',
   };
   const tpl = templateCopy(v, ctx);
   let copy = tpl;

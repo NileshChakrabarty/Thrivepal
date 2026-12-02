@@ -110,7 +110,7 @@ export const STORYLINES: Storyline[] = [
     art: 'phone',
     answerId: 'sample-kabir-now',
     app: {
-      product: 'Minoxidil 5%', week: 5, question: 'Bhai, hair fall has increased. Should I switch?',
+      product: 'Minoxidil 5%', week: 5, question: 'My hair fall has increased a lot. Should I switch?',
       dayOne: 'There’s a lot of hair in the drain every morning.',
       photo: { view: 'left_temple', label: 'Left temple', density: 0.5, seed: 11 },
     },
@@ -132,7 +132,7 @@ export const STORYLINES: Storyline[] = [
         line: 'Rohit replies in seconds, and he’s sure.',
         narration: 'He texts his college friend Rohit. Rohit replies in seconds. Bro, switch to Triya. My cousin uses it. Just switch.',
         visual: { kind: 'phone', tone: 'marigold', screen: { kind: 'chat', with: 'Rohit (college)', messages: [
-          { from: 'him', text: 'bhai hair fall has increased so much 😩', time: '11:41 pm' },
+          { from: 'him', text: 'dude my hair fall has increased so much 😩', time: '11:41 pm' },
           { from: 'him', text: '5 weeks on minoxidil. is it making it worse??' },
           { from: 'them', text: 'bro switch to Triya', time: '11:42 pm' },
           { from: 'them', text: 'my cousin uses it. just switch, it’s good 👍' },
@@ -163,8 +163,8 @@ export const STORYLINES: Storyline[] = [
       },
       {
         id: 'asks', title: 'He types what he texted Rohit.',
-        quote: 'Bhai, hair fall has increased. Should I switch?',
-        narration: 'He types it just like he texted Rohit. Bhai, hair fall has increased. Should I switch?',
+        quote: 'My hair fall has increased a lot. Should I switch?',
+        narration: 'He types it just like he texted Rohit. My hair fall has increased a lot. Should I switch?',
         visual: { kind: 'phone', tone: 'sky', screen: { kind: 'app', view: 'typing' } },
       },
       {
@@ -254,7 +254,7 @@ export const STORYLINES: Storyline[] = [
           { from: 'him', text: '5 months of minoxidil. NOTHING has changed', time: '10:14 pm' },
           { from: 'him', text: 'feel like an idiot paying for this' },
           { from: 'them', text: 'told you these things are a scam 😂', time: '10:15 pm' },
-          { from: 'them', text: 'just stop it yaar' },
+          { from: 'them', text: 'just stop it man' },
         ] } },
       },
       {
@@ -318,7 +318,7 @@ export const STORYLINES: Storyline[] = [
         line: 'A doctor looks at his five months of photos and suggests what to try next. He texts Sameer back.',
         narration: 'Rohan stops guessing. A doctor looks at his five months of photos and suggests what to try next. He texts Sameer back.',
         visual: { kind: 'phone', tone: 'mint', screen: { kind: 'chat', with: 'Sameer', messages: [
-          { from: 'them', text: 'just stop it yaar', time: '10:15 pm' },
+          { from: 'them', text: 'just stop it man', time: '10:15 pm' },
           { from: 'him', text: 'not stopping. changing the plan', time: 'Next day' },
           { from: 'him', text: 'talked to a doctor. trying something different now' },
           { from: 'them', text: 'ok fair. let me know how it goes' },

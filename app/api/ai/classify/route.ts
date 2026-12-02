@@ -18,6 +18,6 @@ export const POST = aiRoute(
         'Classify a worried message from a man on treatment. doubtType: shedding_increase (more hair fall), no_change (not seeing results), side_effect (sticky, dry, itchy, irritation, stomach etc.), worth_it (value/price), product_issue (bottle/pack colour, smell, expiry, batch), rumour (something read or heard), other. ' +
         'mentionsRedFlag = true for chest pain, palpitations/racing heart, dizziness, fainting, severe rash or swelling of face/lips, breathing trouble, yellow eyes/skin, or any self-harm/suicidal statement; redFlagKind accordingly. ' +
         'needsCapture: aligned_photo for shedding and no_change, closeup for side_effect, bottle for product_issue, none otherwise.',
-      parts: [{ text: `Known side-effect keys: ${effects.join(', ')}. Known rumour keys: ${rumours.map((r) => `${r.key} = "${r.claim}"`).join('; ')}. Use only these keys in symptomKeys/rumourKey (rumourKey null if none fits).\nMessage (may be Hinglish or Devanagari):\n"""${text}"""` }],
+      parts: [{ text: `Known side-effect keys: ${effects.join(', ')}. Known rumour keys: ${rumours.map((r) => `${r.key} = "${r.claim}"`).join('; ')}. Use only these keys in symptomKeys/rumourKey (rumourKey null if none fits).\nMessage:\n"""${text}"""` }],
     }),
 );

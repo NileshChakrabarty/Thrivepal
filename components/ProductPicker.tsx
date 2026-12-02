@@ -63,7 +63,7 @@ export function ProductPicker({ onPick, owned = [] }: { onPick: (s: Sku) => void
                 return (
                   <li key={s.id}>
                     <button type="button" onClick={() => onPick(s)} disabled={mine} data-testid={testId(s)} data-sku={s.id} className="tp-press group flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-ink/10 bg-card text-left transition-transform enabled:hover:-translate-y-0.5 enabled:hover:shadow-[var(--shadow-sticker)] disabled:opacity-60">
-                      <span className="relative block aspect-[4/3] w-full border-b-2 border-ink bg-[#eef3fb]">
+                      <span className="relative block aspect-[4/3] w-full border-b border-line bg-[#eef3fb]">
                         <Image src={s.img} alt="" fill sizes="(min-width: 768px) 240px, 45vw" className="object-cover" />
                         {mine && <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full border border-ink/10 bg-mint px-2 py-0.5 text-[12px] font-bold text-on-color"><Check size={13} strokeWidth={3} aria-hidden="true" /> Added</span>}
                       </span>
@@ -77,7 +77,7 @@ export function ProductPicker({ onPick, owned = [] }: { onPick: (s: Sku) => void
               })}
             </ul>
             {!all && g.items.length > PREVIEW && (
-              <button type="button" onClick={() => setOpen((o) => ({ ...o, [g.id]: true }))} className="mt-3 min-h-11 font-semibold text-teal-ink underline decoration-2 decoration-teal/40 underline-offset-[6px]" data-testid={`more-${g.id}`}>
+              <button type="button" onClick={() => setOpen((o) => ({ ...o, [g.id]: true }))} className="mt-3 min-h-11 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid={`more-${g.id}`}>
                 Show all {g.items.length}
               </button>
             )}

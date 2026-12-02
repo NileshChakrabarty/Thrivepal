@@ -15,14 +15,15 @@ const SEGMENT = ['bg-marigold', 'bg-tomato', 'bg-teal', 'bg-cobalt', 'bg-lime'];
 
 /** Colourful strip of the treatment weeks, current week marked with a bold dot. */
 export function ProgressStrip({ card, week }: { card: ProductCard; week: number }) {
-  const end = Math.max(card.courseWeeks, ...card.phases.map((p) => p.toWeek));
+  // The line ends where the recommended course ends (or where he is, if he's gone past it).
+  const end = Math.max(card.courseWeeks, week);
   const pos = Math.min(week, end) / end;
   const current = phaseFor(card, week);
   return (
     <div data-testid="progress-strip">
       <div className="relative">
         <div className="flex h-3 gap-1" aria-hidden="true">
-          {card.phases.map((p, i) => (
+          {card.phases.filter((p) => p.fromWeek < end).map((p, i) => (
             <span
               key={p.fromWeek}
               className={`${SEGMENT[i % SEGMENT.length]} ${p === current ? '' : 'opacity-30'} rounded-full`}

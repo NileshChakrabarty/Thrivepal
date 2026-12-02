@@ -20,7 +20,9 @@ export const auth = betterAuth({
   },
   session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
   // Limits sign-in/sign-up attempts per IP (stored in Postgres so all instances share it). The e2e server turns it off.
-  rateLimit: { enabled: process.env.THRIVEPAL_AUTH_RATE_LIMIT !== 'off', storage: 'database', window: 60, max: 30 },
+  // Sign-in, sign-up and password changes are limited (password guessing). Checking who is signed in isn't: every
+  // page load does it, and blocking it leaves a fast-browsing user with a blank screen.
+  rateLimit: { enabled: process.env.THRIVEPAL_AUTH_RATE_LIMIT !== 'off', storage: 'database', window: 60, max: 30, customRules: { '/get-session': false } },
   plugins: [nextCookies()],
 });
 

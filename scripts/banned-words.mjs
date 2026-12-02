@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BANNED = [/quiet companion/i, /day[ -]?one/i, /\bday 1\b/i, /waits until you need it/i, /90 seconds/i, /\bjourneys?\b/i, /\bmoments?\b/i, /\bdoubts?\b/i, /\bbaselines?\b/i, /\bsignals?\b/i, /\bnudges?\b/i, /\binsights?\b/i, /\bverdicts?\b/i, /\bpersonas?\b/i, /sample journey/i, /\balmanac\b/i, /then\s*(&|&amp;|and)\s*now/i];
+const BANNED = [/quiet companion/i, /day[ -]?one/i, /\bday 1\b/i, /waits until you need it/i, /90 seconds/i, /\bjourneys?\b/i, /\bmoments?\b/i, /\bdoubts?\b/i, /\bbaselines?\b/i, /\bsignals?\b/i, /\bnudges?\b/i, /\binsights?\b/i, /\bverdicts?\b/i, /\bpersonas?\b/i, /sample journey/i, /\balmanac\b/i, /then\s*(&|&amp;|and)\s*now/i, /\bhinglish\b/i, /\bbhai\b/i, /\byaar\b/i, /\bmujhe\b/i, /\bnahi\b/i, /\bkya\b/i, /[\u0900-\u097F]/];
 const ROOTS = ['app', 'components', 'lib', 'content'];
 // Content JSON keys that are never shown to users.
 const HIDDEN_KEYS = new Set(['id', 'productId', 'personaId', 'doubtType', 'key', 'kind', 'view', 'dimension', 'sourceStatus', 'audioSrc', 'url']);

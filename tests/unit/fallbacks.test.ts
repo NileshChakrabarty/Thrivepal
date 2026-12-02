@@ -137,3 +137,32 @@ describe('insights seed', () => {
     expect(a.filter((e) => e.kind === 'batch' && e.batch === 'GX2611').length).toBe(2);
   });
 });
+
+import { matchFaq } from '@/lib/faq';
+describe('how-to questions go to the product guide, worries stay with the rules', () => {
+  const card = getProduct('minoxidil-5');
+  it.each([
+    ['Can I apply it on wet hair?', 'question'],
+    ['I missed 3 days, what should I do?', 'question'],
+    ['Can I go to the gym after applying?', 'question'],
+    ['Can I drink alcohol while using it?', 'question'],
+    ['My hair fall has increased, should I stop?', 'shedding_increase'],
+    ['I read alcohol-based minoxidil is bad', 'rumour'],
+    ['Nothing is changing, is it working?', 'no_change'],
+    ['My scalp is itchy after applying', 'side_effect'],
+  ])('%s → %s', (text, type) => expect(classifyDoubtFallback(text, card).doubtType).toBe(type));
+  it('answers from the guide, and admits when the guide has no answer', () => {
+    expect(matchFaq('can i apply on wet hair', card)?.a).toMatch(/dry or towel-dried scalp/);
+    expect(matchFaq('I forgot to apply for 3 days', card)?.a).toMatch(/Don’t double up/);
+    expect(matchFaq('what is the capital of france', card)).toBeNull();
+  });
+});
+
+describe('guide answers pick the right entry', () => {
+  it('skipping on purpose is not the same as a missed dose', () => {
+    expect(matchFaq('is it fine if I skip it on weekends', getProduct('minoxidil-5'))?.q).toMatch(/on purpose/);
+  });
+  it('"BP tablets" finds the medicines entry for the energy gummies', () => {
+    expect(matchFaq('I take BP tablets, can I take these too?', getProduct('t-booster'))?.q).toMatch(/other medicines/);
+  });
+});

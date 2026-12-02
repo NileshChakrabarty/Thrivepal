@@ -36,7 +36,9 @@ export async function classify(text: string, card: ProductCard): Promise<Classif
   const d = ai.data;
   // A bottle that looks, smells or feels different always gets the bottle check (photo + questions), even if
   // the AI files it as a rumour — the check is what can say "Don't use this bottle" (QA-26).
-  const doubtType = local.doubtType === 'product_issue' ? 'product_issue' : d.doubtType;
+  // A how-to question with no worry in it is information, answered from the guide — the local check is
+  // deliberately strict about that, so it wins over the model (as a bottle problem does).
+  const doubtType = local.doubtType === 'product_issue' || local.doubtType === 'question' ? local.doubtType : d.doubtType;
   const redFlag = d.details.mentionsRedFlag ? (d.details.redFlagKind === 'self_harm' ? 'self_harm' : 'medical') : null;
   const rumourKey = d.details.rumourKey && card.rumours.some((r) => r.key === d.details.rumourKey) ? d.details.rumourKey : matchRumour(text, card);
   return {
@@ -169,7 +171,9 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
   let copySource: Answer['copySource'] = 'template';
   if (!v.safety) {
     const ai = await callAI('answer', buildCopyRequest(v, ctx, card, s.language, skuOf(journey)?.name ?? card.name), AnswerCopySchema);
-    if (ai.data && ai.data.whatItMeans.length > 20) {
+    // Any non-Latin script (a model glitch like "第七") or banned promise → the reviewed template instead.
+    const clean = (t?: string) => !t || !/[\u0370-\u1FFF\u2E80-\uFFFF]/.test(t.replace(/[\u2010-\u206F\u20B9]/g, ''));
+    if (ai.data && ai.data.whatItMeans.length > 20 && clean(ai.data.whatItMeans) && clean(ai.data.whereYouAre) && clean(ai.data.nextStepLabel)) {
       const thenOk = ai.data.thenQuote && journey.baseline.transcript.includes(ai.data.thenQuote.replace(/[“”"]/g, '').replace(/…$/, ''));
       const nowOk = ai.data.nowQuote && input.text.includes(ai.data.nowQuote.replace(/[“”"]/g, '').replace(/…$/, ''));
       copy = {

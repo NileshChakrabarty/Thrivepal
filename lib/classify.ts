@@ -31,7 +31,7 @@ export function detectRedFlag(text: string): 'medical' | 'self_harm' | null {
 }
 
 // ---------- Doubt type ----------
-const DOUBT_KEYWORDS: Record<Exclude<DoubtType, 'other'>, RegExp[]> = {
+const DOUBT_KEYWORDS: Record<Exclude<DoubtType, 'other' | 'question'>, RegExp[]> = {
   product_issue: [/bottle/, /yellow/, /colou?r (changed|is different|looks)/, /turned (dark|brown|yellow)/, /\bsmell/, /expir/, /\bbatch\b/, /texture/, /\brang\b/, /badbu/, /बोतल/, /पीला/, /looks different/, /\bpack(et)? (is|looks)/],
   side_effect: [/stick(y|iness)/, /chip ?chip/, /greasy/, /oily/, /\bitch/, /khujli/, /\bdry/, /flak/, /irritat/, /burn/, /jalan/, /\brash\b/, /redness/, /facial hair/, /hair on (my )?face/, /stomach/, /acidity/, /चिपचिप/, /खुजली/, /side ?effect/],
   worth_it: [/worth/, /paisa/, /paise/, /\bprice/, /money/, /expensive/, /afford/, /mehe?nga/, /₹/, /rupee/, /\brs\.? ?\d/, /\b1,?000\b/, /पैस/, /महंग/, /value for/],
@@ -40,6 +40,11 @@ const DOUBT_KEYWORDS: Record<Exclude<DoubtType, 'other'>, RegExp[]> = {
   rumour: [/\bread\b/, /reddit/, /online/, /instagram/, /youtube/, /\breel/, /heard/, /\bsuna\b/, /someone (said|told)/, /people say/, /alcohol/, /penetrat/, /water.?based/, /forever/, /never stop/, /steroid/, /another brand/, /other brand/],
 };
 const PRIORITY: DoubtType[] = ['product_issue', 'side_effect', 'worth_it', 'shedding_increase', 'no_change', 'rumour'];
+
+const USAGE = /\b(how (do|should|much|often|long|to|many)|when (should|do|can|to)|can i|could i|is it (ok|okay|safe|fine|alright)|should i (apply|use|take|wash|eat|drink|shave|skip)|what (if|happens)|missed|forgot|skip(ped)?|apply|applying|on wet|wet hair|after (shower|gym|wash|bath)|before (bed|sleep|gym)|together|along with|combine|with (whey|protein|alcohol|coffee|minoxidil|shampoo)|alcohol|blood test|shave|trim|wash my|how many)\b/;
+const WORRY = /(hair ?fall|shed|falling|losing|thinning|no change|not working|isn'?t working|is it working|nothing('?s| is)? chang|no result|itch|burn|rash|red(ness)?\b|sticky|stomach|acidity|dizz|chest|worth|money|price|expensive|bottle (looks|turned|is)|smell|yellow|expir|side ?effect|worse)/;
+const HEARD = /\b(read|heard|reddit|online|instagram|youtube|reel|someone (said|told)|people say|my friend said)\b/;
+const looksLikeQuestion = (t: string) => USAGE.test(t) || /\?\s*$/.test(t) && /\b(can|should|how|when|what|is|does|do)\b/.test(t) && !WORRY.test(t);
 
 export interface FallbackClassification {
   doubtType: DoubtType;
@@ -71,9 +76,13 @@ export function classifyDoubtFallback(text: string, card?: ProductCard): Fallbac
       doubtType = type;
     }
   }
+  // A how-to question ("Can I apply it on wet hair?", "I missed 3 days") with no worry about results is
+  // information, not a decision: it's answered from the product's guide, not by the rules.
+  const usage = USAGE.test(t) && !WORRY.test(t) && !HEARD.test(t);
+  if (usage || (doubtType === 'other' && looksLikeQuestion(t) && !HEARD.test(t))) doubtType = 'question';
   // "I read that X" about a known rumour beats a product/side-effect keyword match.
   const rumourKey = card ? matchRumour(t, card) : undefined;
-  if (scores.has('rumour') && rumourKey && doubtType !== 'product_issue') doubtType = 'rumour';
+  if (scores.has('rumour') && rumourKey && doubtType !== 'product_issue' && doubtType !== 'question') doubtType = 'rumour';
   if (doubtType === 'rumour' && card && !rumourKey && !card.rumours.length) {
     // Nothing to pick from → best effort. Otherwise Home asks "What did you read?" (QA-07).
     doubtType = 'other';

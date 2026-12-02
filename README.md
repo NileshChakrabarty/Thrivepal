@@ -68,6 +68,7 @@ flowchart LR
   API --> W[Groq Whisper<br/>speech-to-text]
 ```
 
+- **Two kinds of question, two kinds of answer.** *Decisions* (keep going, stop, switch, see a doctor) are made only by the rules below. *How-to questions* (applying, missed doses, skipping on purpose, washing, combining with other things, blood tests) are answered only from that product's guide (`faq` in `content/products/*.json`) by `/api/ai/ask` — the model may only use the guide and must say "not covered" otherwise — with an on-device keyword match as fallback that needs a specific keyword, never a generic one. Anything the guide doesn't cover: "I won't guess" and a free doctor call. Red flags still come first.
 - **The answer is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId` on the answer (`data-rule` in the page, for reviewers). The language model only writes the words, under constraints (no promises, no diagnosis, ≤ 2 sentences, quotes verbatim — checked client-side — template used if anything fails).
 - **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, and also when typed in Hindi or Hinglish as a safety net) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
 - **Past the fair week, his own word counts** (`R7_no_change_reported`): with no photo to compare (energy, dandruff, a skipped or blurry photo), "no change" after the product's judge week routes to a free doctor call instead of "too early" forever.

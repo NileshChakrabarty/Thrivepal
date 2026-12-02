@@ -182,5 +182,74 @@
     }
   ],
   "sourceStatus": "to_verify",
-  "sideEffectChip": "Hair on face or body, swelling"
+  "sideEffectChip": "Hair on face or body, swelling",
+  "faq": [
+    {
+      "q": "How should I take it?",
+      "a": "Take it exactly as your doctor prescribed — the dose and timing are set for you. Don’t change the dose yourself.",
+      "keywords": [
+        "take",
+        "dose",
+        "how much",
+        "tablet",
+        "when",
+        "morning",
+        "night"
+      ]
+    },
+    {
+      "q": "I missed a dose. What now?",
+      "a": "Take the next dose at the usual time. Don’t take two to make up for it. If you’ve missed several, ask your doctor.",
+      "keywords": [
+        "missed",
+        "forgot",
+        "skip",
+        "skipped",
+        "miss",
+        "days",
+        "few days",
+        "a week",
+        "for 2",
+        "for 3"
+      ]
+    },
+    {
+      "q": "Can I drink alcohol on it?",
+      "a": "This is a blood-pressure medicine at higher doses, so ask your doctor about alcohol, especially if you feel light-headed.",
+      "keywords": [
+        "alcohol",
+        "drink",
+        "beer",
+        "whisky"
+      ]
+    },
+    {
+      "q": "Can I take it with other medicines?",
+      "a": "Tell your doctor about every medicine and supplement you take, especially anything for blood pressure, before combining.",
+      "keywords": [
+        "other medicine",
+        "together",
+        "with",
+        "combine",
+        "along with",
+        "tablet",
+        "pill",
+        "bp",
+        "blood pressure",
+        "medication",
+        "meds",
+        "tablets"
+      ]
+    },
+    {
+      "q": "What happens if I stop?",
+      "a": "Hair it helped tends to shed again over a few months. Stop only after talking to your doctor.",
+      "keywords": [
+        "stop",
+        "quit",
+        "discontinue",
+        "stopping"
+      ]
+    }
+  ]
 }

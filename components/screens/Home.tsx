@@ -21,8 +21,10 @@ import { Thinking } from '@/components/Thinking';
 import { SafetyCard } from '@/components/AnswerCard';
 import { AnswerScreen } from './AnswerScreen';
 import { HomeTop, Today } from '@/components/HomeTop';
+import { askProduct, type InfoAnswer } from '@/lib/ask';
+import { skuOf } from '@/content/catalog';
 
-type Stage = 'input' | 'effect' | 'triggers' | 'rumour' | 'worth' | 'capture' | 'questions' | 'thinking' | 'safety';
+type Stage = 'input' | 'effect' | 'triggers' | 'rumour' | 'worth' | 'capture' | 'questions' | 'thinking' | 'safety' | 'info';
 
 /** Ask for a photo only when it can change the answer. */
 function captureNeeded(c: Classified, card: ProductCard, journey: Journey, week: number): CaptureNeed {
@@ -60,6 +62,8 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   const [smell, setSmell] = useState<boolean | undefined>();
   const [texture, setTexture] = useState<boolean | undefined>();
   const [safety, setSafety] = useState<'medical' | 'self_harm' | null>(null);
+  const [info, setInfo] = useState<InfoAnswer | null>(null);
+  const asking = useRef(''); // the latest question text, for routes decided after classification
   // Offline, the answer page can't be fetched from the server, so the answer opens right here (QA-09).
   const [inlineAnswer, setInlineAnswer] = useState<string | null>(null);
   const capture = useRef<{ photo?: PhotoRef; blob?: Blob; label?: Promise<Awaited<ReturnType<typeof analyzeLabel>>> }>({});
@@ -87,6 +91,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
     setSmell(undefined);
     setTexture(undefined);
     setSafety(null);
+    setInfo(null);
     setInlineAnswer(null);
     setAudio(undefined);
     setText(personaText ?? '');
@@ -114,6 +119,14 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
         setSafety(c.redFlag);
         setStage('safety');
         recordInsight({ kind: 'doubt', week, doubtType: 'other' });
+        return;
+      }
+      // How-to question: answered from the product's guide, never by the decision rules.
+      if (c.doubtType === 'question') {
+        setInfo(null);
+        setStage('info');
+        askProduct(asking.current, card, skuOf(journey)?.name ?? card.name).then(setInfo);
+        recordInsight({ kind: 'doubt', week, doubtType: 'question' });
         return;
       }
       if (c.doubtType === 'side_effect') {
@@ -159,6 +172,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   const submit = async (t: string, m: 'voice' | 'text') => {
     if (!card || !journey) return;
     resolving.current = true; // nothing resolves until classification hands over to go()
+    asking.current = t;
     setText(t);
     setMode(m);
     setLine('Checking…');
@@ -241,6 +255,28 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
     if (stage === 'thinking') return <Thinking line={line} />;
 
     const toThinking = () => { setLine('Checking…'); setStage('thinking'); };
+
+    if (stage === 'info')
+      return (
+        <div className="flex flex-col" data-testid="info-answer">
+          <p className="eyebrow mb-2">From your product’s guide</p>
+          <p className="mb-4 rounded-[14px] bg-wash px-4 py-3 text-[15px]"><span className="font-bold">You asked: </span>“{text}”</p>
+          {!info ? <Thinking line="Checking your product’s guide…" /> : info.covered ? (
+            <>
+              <p className="font-display text-[22px] font-bold leading-8 md:text-[24px]" data-testid="info-text">{info.answer}</p>
+              {info.basedOn && <p className="mt-3 text-[13px] text-ink-soft">Based on: {info.basedOn}</p>}
+              <p className="mt-4 rounded-[12px] border border-line px-3 py-2 text-[13px] text-ink-soft">Follow the directions on your pack. This is general guidance, not medical advice — a doctor can answer anything specific to you.</p>
+            </>
+          ) : (
+            <div data-testid="info-not-covered">
+              <p className="font-display text-[22px] font-bold leading-8">That isn’t in your product’s guide, so I won’t guess.</p>
+              <p className="mt-2 text-ink-soft">A doctor can answer it properly — the call is free, and I’ll write the notes.</p>
+              <div className="mt-5"><InkButton tone="doctor" href={journey.isSample ? '/' : `/doctor-summary/${journey.id}`} testId="info-doctor">Ask a doctor, free</InkButton></div>
+            </div>
+          )}
+          <button type="button" onClick={() => { setStage('input'); setInfo(null); setText(''); }} className="mt-6 min-h-11 self-start font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid="info-ask-again">Ask something else</button>
+        </div>
+      );
 
     if (stage === 'effect')
       return (

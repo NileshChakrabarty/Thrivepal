@@ -121,5 +121,87 @@
     }
   ],
   "sourceStatus": "to_verify",
-  "sideEffectChip": "Stomach or sleep trouble"
+  "sideEffectChip": "Stomach or sleep trouble",
+  "faq": [
+    {
+      "q": "How should I take them?",
+      "a": "Take the amount on your pack each day, ideally with food.",
+      "keywords": [
+        "take",
+        "how many",
+        "dose",
+        "eat",
+        "chew",
+        "when",
+        "morning",
+        "night"
+      ]
+    },
+    {
+      "q": "Can I skip days on purpose, like weekends?",
+      "a": "It works best used every day as directed — regular gaps make results slower and harder to judge. If daily use is hard to fit in, tell me what gets in the way.",
+      "keywords": [
+        "on purpose",
+        "weekends",
+        "weekend",
+        "skip it on",
+        "every other day",
+        "alternate days",
+        "break from",
+        "only on weekdays",
+        "not every day"
+      ]
+    },
+    {
+      "q": "I missed a day. What now?",
+      "a": "Just carry on the next day. Don’t take extra to make up for it.",
+      "keywords": [
+        "missed",
+        "forgot",
+        "skip",
+        "skipped",
+        "miss",
+        "days",
+        "few days",
+        "a week",
+        "for 2",
+        "for 3"
+      ]
+    },
+    {
+      "q": "Can I take them with other medicines or supplements?",
+      "a": "If you take medicines for blood pressure, blood sugar or your thyroid, or other herbal supplements, ask a doctor before combining.",
+      "keywords": [
+        "medicine",
+        "tablet",
+        "supplement",
+        "together",
+        "with",
+        "combine",
+        "along with",
+        "whey",
+        "protein",
+        "bp",
+        "blood pressure",
+        "sugar",
+        "diabetes",
+        "thyroid",
+        "medication",
+        "meds",
+        "tablets"
+      ]
+    },
+    {
+      "q": "Can I drink alcohol or coffee with them?",
+      "a": "An occasional coffee is fine. Alcohol can undo the benefits on sleep and energy you’re looking for; ask a doctor if you take other medicines.",
+      "keywords": [
+        "alcohol",
+        "drink",
+        "beer",
+        "coffee",
+        "tea",
+        "caffeine"
+      ]
+    }
+  ]
 }

@@ -97,5 +97,40 @@
     }
   ],
   "sourceStatus": "to_verify",
-  "sideEffectChip": "Dry hair or scalp"
+  "sideEffectChip": "Dry hair or scalp",
+  "faq": [
+    {
+      "q": "How do I use it?",
+      "a": "Lather it on a wet scalp, leave it for 2–3 minutes, then rinse well. Use it as often as your pack says.",
+      "keywords": [
+        "use",
+        "apply",
+        "how",
+        "lather",
+        "how often"
+      ]
+    },
+    {
+      "q": "Can I use it with minoxidil?",
+      "a": "Yes — wash with the shampoo first, let your scalp dry fully, then apply minoxidil.",
+      "keywords": [
+        "minoxidil",
+        "together",
+        "with",
+        "combine",
+        "along with",
+        "both"
+      ]
+    },
+    {
+      "q": "Can I use it every day?",
+      "a": "Follow the frequency on your pack. If your scalp feels dry, use it less often and a mild shampoo in between.",
+      "keywords": [
+        "every day",
+        "daily",
+        "often",
+        "how many times"
+      ]
+    }
+  ]
 }

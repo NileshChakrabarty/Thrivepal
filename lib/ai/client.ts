@@ -13,7 +13,7 @@ let slowUntil = 0;
 const IMAGE_ENDPOINTS = new Set(['label', 'compare', 'closeup']);
 
 export async function callAI<T>(
-  endpoint: 'label' | 'compare' | 'closeup' | 'baseline' | 'classify' | 'answer',
+  endpoint: 'label' | 'compare' | 'closeup' | 'baseline' | 'classify' | 'answer' | 'ask',
   body: unknown,
   schema: z.ZodType<T>,
   timeoutMs?: number,

@@ -199,5 +199,133 @@
     }
   ],
   "sourceStatus": "to_verify",
-  "sideEffectChip": "Sticky, dry or itchy"
+  "sideEffectChip": "Sticky, dry or itchy",
+  "faq": [
+    {
+      "q": "How do I apply it?",
+      "a": "Use the amount on your pack (usually 1 ml) on a dry scalp, only on the thinning areas, and spread it with your fingertips. Wash your hands afterwards.",
+      "keywords": [
+        "apply",
+        "use",
+        "how much",
+        "ml",
+        "dropper",
+        "put",
+        "spray"
+      ]
+    },
+    {
+      "q": "Can I skip days on purpose, like weekends?",
+      "a": "It works best used every day as directed — regular gaps make results slower and harder to judge. If daily use is hard to fit in, tell me what gets in the way.",
+      "keywords": [
+        "on purpose",
+        "weekends",
+        "weekend",
+        "skip it on",
+        "every other day",
+        "alternate days",
+        "break from",
+        "only on weekdays",
+        "not every day"
+      ]
+    },
+    {
+      "q": "I missed a dose (or a few days). What now?",
+      "a": "Just carry on with your next dose as usual. Don’t double up to make up for it — a few missed days won’t undo your progress.",
+      "keywords": [
+        "missed",
+        "forgot",
+        "skip",
+        "skipped",
+        "didn't apply",
+        "miss",
+        "days",
+        "few days",
+        "a week",
+        "for 2",
+        "for 3"
+      ]
+    },
+    {
+      "q": "Can I apply it on wet hair?",
+      "a": "Apply it on a dry or towel-dried scalp. On wet hair it gets diluted and can drip off.",
+      "keywords": [
+        "wet",
+        "after bath",
+        "after shower",
+        "damp"
+      ]
+    },
+    {
+      "q": "When can I wash my hair or shower after applying?",
+      "a": "Wait about 4 hours after applying before you wash your hair, swim or get caught in the rain, so it has time to absorb.",
+      "keywords": [
+        "wash",
+        "shower",
+        "bath",
+        "swim",
+        "rain",
+        "shampoo after"
+      ]
+    },
+    {
+      "q": "Can I apply it at night before bed?",
+      "a": "Yes — just apply it at least an hour or two before lying down so it’s dry and doesn’t rub off on your pillow.",
+      "keywords": [
+        "night",
+        "bed",
+        "sleep",
+        "pillow",
+        "before sleeping"
+      ]
+    },
+    {
+      "q": "Can I go to the gym or sweat after applying?",
+      "a": "Yes, once it has dried. Heavy sweat right after applying can wash some of it off, so applying after your workout works well.",
+      "keywords": [
+        "gym",
+        "workout",
+        "sweat",
+        "exercise",
+        "run"
+      ]
+    },
+    {
+      "q": "Can I use it with a shampoo, gel or other hair products?",
+      "a": "You can keep using your usual shampoo. Apply minoxidil to a clean, dry scalp and let it dry before any gel or styling product. Ask a doctor before adding another medicine.",
+      "keywords": [
+        "shampoo",
+        "gel",
+        "wax",
+        "serum",
+        "together",
+        "along with",
+        "combine",
+        "other product",
+        "with"
+      ]
+    },
+    {
+      "q": "What happens if I stop?",
+      "a": "Any hair it helped tends to shed again over a few months after stopping. Talk to a doctor before you stop if you’re unsure.",
+      "keywords": [
+        "stop",
+        "quit",
+        "discontinue",
+        "stopping",
+        "for life",
+        "forever"
+      ]
+    },
+    {
+      "q": "Can I drink alcohol while using it?",
+      "a": "Topical minoxidil isn’t known to clash with an occasional drink. If you take other medicines or have a heart condition, ask a doctor.",
+      "keywords": [
+        "alcohol",
+        "drink",
+        "beer",
+        "whisky"
+      ]
+    }
+  ]
 }

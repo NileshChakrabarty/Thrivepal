@@ -36,7 +36,7 @@ export const BaselineSchema = z.object({
 export type BaselineResult = z.infer<typeof BaselineSchema>;
 
 export const ClassifySchema = z.object({
-  doubtType: z.enum(['shedding_increase', 'no_change', 'side_effect', 'worth_it', 'product_issue', 'rumour', 'other']),
+  doubtType: z.enum(['shedding_increase', 'no_change', 'side_effect', 'worth_it', 'product_issue', 'rumour', 'question', 'other']),
   details: z.object({
     symptomKeys: z.array(z.string()).optional(),
     rumourKey: z.string().nullable().optional(),
@@ -57,3 +57,11 @@ export const AnswerCopySchema = z.object({
   nowQuote: z.string().max(140),
 });
 export type AnswerCopyResult = z.infer<typeof AnswerCopySchema>;
+
+/** A grounded answer to a how-to question: only from the product's guide, or "not covered". */
+export const AskSchema = z.object({
+  covered: z.boolean(),
+  answer: z.string().max(450),
+  basedOn: z.string().max(160).optional(),
+});
+export type AskResult = z.infer<typeof AskSchema>;

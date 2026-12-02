@@ -10,7 +10,8 @@ export type DoubtType =
   | 'worth_it'
   | 'product_issue'
   | 'rumour'
-  | 'other';
+  | 'other'
+  | 'question';
 export type CaptureNeed = 'drain' | 'aligned_photo' | 'closeup' | 'bottle' | 'none';
 export type QuitReason =
   | 'too_early'
@@ -212,7 +213,11 @@ export interface Rumour {
   switchingCost?: string;
 }
 
+export interface FaqItem { q: string; a: string; keywords: string[] }
+
 export interface ProductCard {
+  /** How to use it: grounded answers for information questions (never decisions). */
+  faq?: FaqItem[];
   id: string;
   name: string;
   shortName: string;

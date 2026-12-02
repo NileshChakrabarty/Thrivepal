@@ -112,5 +112,59 @@
     }
   ],
   "sourceStatus": "to_verify",
-  "sideEffectChip": "Dry, itchy or burning"
+  "sideEffectChip": "Dry, itchy or burning",
+  "faq": [
+    {
+      "q": "How do I use it?",
+      "a": "Lather it on a wet scalp, leave it on for 3–5 minutes, then rinse well. Use it as often as your pack says — usually twice a week at first.",
+      "keywords": [
+        "use",
+        "apply",
+        "how",
+        "lather",
+        "leave",
+        "how often"
+      ]
+    },
+    {
+      "q": "How often should I use it once the flakes are gone?",
+      "a": "Most people step down to about once a week to keep flakes away. Follow your pack or a doctor’s advice.",
+      "keywords": [
+        "often",
+        "once",
+        "maintenance",
+        "after",
+        "gone",
+        "keep using"
+      ]
+    },
+    {
+      "q": "Can I use my normal shampoo too?",
+      "a": "Yes — use your normal shampoo on the other days.",
+      "keywords": [
+        "normal shampoo",
+        "other shampoo",
+        "regular",
+        "together",
+        "with",
+        "between"
+      ]
+    },
+    {
+      "q": "I missed a wash. What now?",
+      "a": "Just use it at your next wash. No need to use it twice in a row.",
+      "keywords": [
+        "missed",
+        "forgot",
+        "skip",
+        "skipped",
+        "miss",
+        "days",
+        "few days",
+        "a week",
+        "for 2",
+        "for 3"
+      ]
+    }
+  ]
 }

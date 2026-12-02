@@ -9,6 +9,7 @@ export const TYPE_TONES: Record<string, { label: string; color: string }> = {
   worth_it: { label: 'worth it?', color: 'var(--teal)' },
   product_issue: { label: 'product', color: 'var(--lime)' },
   rumour: { label: 'rumour', color: 'var(--sky)' },
+  question: { label: 'how-to question', color: 'var(--ink-soft)' },
   other: { label: 'other', color: 'var(--blush)' },
 };
 

@@ -17,7 +17,7 @@ test.describe('Phase 1 smoke @xb', () => {
     await page.goto('/');
     await v(page, 'welcome').waitFor();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Before you quit or switch, ask.');
-    expect(await primaryCount(page)).toBeLessThanOrEqual(1);
+    expect(await primaryCount(page, true)).toBeLessThanOrEqual(1); // the page repeats its one action at the end
   });
 
   test('S3 "See an example" reaches an answer in ≤ 3 clicks', async ({ page, log }) => {

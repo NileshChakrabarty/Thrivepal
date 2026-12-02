@@ -44,7 +44,7 @@ export const PRODUCTS = {
   energy: 't-booster',
   dandruff: 'keto-shampoo',
 } as const;
-export const PHOTO_STEP = new Set(['minoxidil-5', 'beard-minoxidil']);
+export const PHOTO_STEP = new Set(['minoxidil-5', 'beard-minoxidil', 'keto-shampoo']); // products a photo can help (scalp, beard)
 
 /** Own setup through the UI. `bother` picks how step 3 is answered. Returns the number of screens seen. */
 export async function setup(
@@ -140,10 +140,12 @@ export async function finishFollowUps(page: Page, steps: string[] = []) {
       w(v(page, 'worth-unsure'), 'worth'),
       w(page.locator('[data-testid^="effect-"]:visible').first(), 'effect'),
       w(page.locator('[data-testid^="rumour-"]:visible').first(), 'rumour'),
+      w(v(page, 'info-answer'), 'info'),
       new Promise<string>((_, rej) => setTimeout(() => rej(new Error('no follow-up or answer appeared in 25 s')), 25_000)),
     ]);
     if (which === 'answer') return (await v(page, 'answer-card').getAttribute('data-rule')) ?? '';
     if (which === 'safety') return 'SAFETY';
+    if (which === 'info') return 'INFO'; // a how-to question answered from the product's guide
     steps.push(which);
     if (which === 'capture') { steps.push('capture:' + (await v(page, 'capture-intro').innerText().catch(() => ''))); await v(page, 'skip-capture').click({ timeout: 3_000 }).catch(() => { /* already moved on (photo taken) */ }); }
     if (which === 'triggers') await tap(v(page, 'triggers-continue'));
@@ -159,10 +161,10 @@ export async function finishFollowUps(page: Page, steps: string[] = []) {
   throw new Error('no answer after follow-ups');
 }
 
-/** Filled (primary) buttons that are visible: the big marigold/answer-tone pills, plus Tap to talk. */
-export const primaryCount = (page: Page) =>
-  page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[class*="min-h-[56px]"], [data-testid="record-seal"]')]
-    .filter((e) => e.offsetParent !== null && !e.className.includes('bg-card') && !e.closest('[hidden]')).length);
+/** Filled (primary) buttons visible on the first screen (a long page may repeat its main action at the end): the big marigold/answer-tone pills, plus Tap to talk. */
+export const primaryCount = (page: Page, firstScreen = false) =>
+  page.evaluate((firstScreen) => [...document.querySelectorAll<HTMLElement>('[class*="min-h-[52px]"][class*="rounded-full"]:not([class*="bg-card"]), [data-testid="record-seal"]')]
+    .filter((e) => e.offsetParent !== null && !e.className.includes('bg-card') && !e.closest('[hidden]') && (!firstScreen || e.getBoundingClientRect().top < window.innerHeight)).length, firstScreen);
 
 /** "See how it works" → story → skip → "Explore Kabir's app" (the story sits in front of the example now). */
 export async function openExampleHome(page: Page) {
@@ -186,5 +188,13 @@ export async function tapUntil(l: Locator, attr: string, value: string) {
   await expect(async () => {
     if ((await l.getAttribute(attr)) !== value) await l.click();
     await expect(l).toHaveAttribute(attr, value, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+}
+
+/** "Delete everything" → the confirm box. The first tap can land before the page is interactive, so retry. */
+export async function openDeleteConfirm(page: Page) {
+  await expect(async () => {
+    if (await v(page, 'delete-everything').isVisible()) await v(page, 'delete-everything').click();
+    await expect(v(page, 'confirm-delete')).toBeVisible({ timeout: 500 });
   }).toPass({ timeout: 10_000 });
 }

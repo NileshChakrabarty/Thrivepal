@@ -28,7 +28,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
       <div className="flex flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar />
-          <main id="main" className="tp-page print-plain mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8 ">
+          <main id="main" className="tp-page print-plain mx-auto flex min-h-[calc(100dvh-72px)] w-full max-w-[1200px] flex-1 flex-col px-5 pb-12 md:px-8 ">
             {children}
           </main>
           <SiteFooter />

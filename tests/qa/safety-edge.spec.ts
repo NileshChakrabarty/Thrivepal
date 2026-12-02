@@ -1,5 +1,5 @@
 // Phase 2 — red-flag safety, negative and edge cases (AI disabled).
-import { test, expect, v, tap, setup, ask, dbCounts, typeLikeAPerson } from './qa';
+import { test, expect, v, tap, setup, ask, dbCounts, typeLikeAPerson, signUpQA, openDeleteConfirm } from './qa';
 
 const RED = [
   ['I have chest pain', '112'],
@@ -28,6 +28,7 @@ test.describe('V-RF red flags show only the safety card', () => {
     });
   }
   test('V-RF a red flag typed during setup ("what’s bothering you")', async ({ page }) => {
+    await signUpQA(page);
     await page.goto('/');
     await tap(v(page, 'pick-t-booster'));
     await tap(v(page, 'start-week'));
@@ -71,8 +72,10 @@ test.describe('E negative and edge input', () => {
     });
   }
   test('E3 double-clicking primary buttons never creates duplicates', async ({ page }) => {
+    await signUpQA(page);
     await page.goto('/');
     await v(page, 'see-example').dblclick();
+    await v(page, 'story-explore').dblclick();
     await v(page, 'home').waitFor();
     const j1 = (await dbCounts(page)).journeys;
     await v(page, 'submit-text').dblclick();
@@ -84,7 +87,9 @@ test.describe('E negative and edge input', () => {
     const before = (await dbCounts(page)).answers;
     await v(page, 'typed-input').fill('Is it worth the money?');
     await v(page, 'submit-text').dblclick();
-    await v(page, 'worth-unsure').dblclick();
+    // Before the fair week there's nothing to weigh, so it may answer straight away.
+    await v(page, 'worth-unsure').or(v(page, 'answer-card')).first().waitFor();
+    if (await v(page, 'worth-unsure').isVisible()) await v(page, 'worth-unsure').dblclick();
     await v(page, 'answer-card').waitFor();
     await page.waitForLoadState('networkidle');
     expect((await dbCounts(page)).answers - before, 'one question → one answer').toBe(1);
@@ -96,7 +101,8 @@ test.describe('E negative and edge input', () => {
   });
   test('E4 back, forward and refresh mid-flow never show a blank screen', async ({ page }) => {
     await setup(page, 'minoxidil-5');
-    await tap(v(page, 'chip-shedding_increase'));
+    await typeLikeAPerson(v(page, 'typed-input'), 'my bottle has turned yellow');
+    await tap(v(page, 'submit-text'));
     await v(page, 'capture-intro').waitFor();
     await page.reload();
     await expect(v(page, 'home').or(v(page, 'capture-intro'))).toBeVisible();
@@ -111,7 +117,7 @@ test.describe('E negative and edge input', () => {
     await expect(v(page, 'answer-card')).toBeVisible();
     // mid-setup refresh
     await page.goto('/privacy');
-    await tap(v(page, 'delete-everything'));
+    await openDeleteConfirm(page);
     await tap(v(page, 'confirm-delete'));
     await page.waitForURL('/');
     await tap(v(page, 'pick-minoxidil-5'));

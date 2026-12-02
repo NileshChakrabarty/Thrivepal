@@ -46,12 +46,20 @@ export function PastAnswers() {
 }
 
 export function MyPhotos() {
-  const { journey, card } = useActiveJourney();
+  const { journey, card, loading } = useActiveJourney();
   const photos = usePhotos(journey?.id);
   const [taking, setTaking] = useState(false);
   const [just, setJust] = useState<string | null>(null);
   const photosOk = useAllowed('photos');
   useEffect(() => { if (new URLSearchParams(window.location.search).get('take') === '1') setTaking(true); }, []);
+  if (!loading && journey === null) {
+    return (
+      <div className="flex w-full flex-1 flex-col" data-testid="my-photos">
+        <PageHeader eyebrow="Same spot, same angle" title="My photos" art={<Spot kind="photos" className="size-28" />} />
+        <Empty kind="photos" title="No treatment yet." line="Add the product you’re using first. Photos are kept for each treatment, so you can compare the same spot over time." href="/" cta="Set up" />
+      </div>
+    );
+  }
   if (!photos || !journey || !card) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   const visual = wantsPhoto(card) && photosOk;
   const sorted = [...photos].sort((a, b) => a.week - b.week || a.takenAt.localeCompare(b.takenAt));

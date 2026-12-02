@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { test, expect, v, tap, setup, ask, openExampleHome } from './qa';
+import { test, expect, v, tap, setup, ask, openExampleHome, signUpQA } from './qa';
 import { everyScreen } from './screens';
 
 const OUT = 'qa-results';
@@ -25,6 +25,7 @@ test.describe('Accessibility', () => {
   });
 
   test('A2 keyboard only: setup to an answer, visible focus, no traps', async ({ page }) => {
+    await signUpQA(page);
     await page.goto('/');
     await v(page, 'product-tiles').waitFor();
     const stops: { el: string; outline: boolean }[] = [];
@@ -185,6 +186,7 @@ async function feedbackMs(page: Page, target: ReturnType<typeof v>) {
 test.describe('Perceived performance', () => {
   test('P1 every action responds within 100 ms', async ({ page }) => {
     const r: Record<string, number> = {};
+    await signUpQA(page);
     await page.goto('/');
     r['product tile'] = await feedbackMs(page, v(page, 'pick-t-booster'));
     r['when chip'] = await feedbackMs(page, v(page, 'start-week'));
@@ -211,6 +213,7 @@ test.describe('Perceived performance', () => {
         if (!vis && last && !last.off) last.off = performance.now();
       }).observe(document, { subtree: true, childList: true });
     });
+    await signUpQA(page);
     await page.goto('/');
     await openExampleHome(page);
     await tap(v(page, 'submit-text'));
@@ -253,6 +256,7 @@ test.describe('Perceived performance', () => {
     });
     const read = () => page.evaluate(() => { const w = window as unknown as { __cls: number; __long: number[]; __lcp: number; __inp: number }; const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming; return { cls: +w.__cls.toFixed(3), longTasks: w.__long, lcp: w.__lcp, inp: w.__inp, ttfb: Math.round(nav.responseStart) }; });
     const out: Record<string, unknown> = {};
+    await signUpQA(page);
     await page.goto('/'); await v(page, 'product-tiles').waitFor(); await page.waitForLoadState('networkidle');
     out.setup = await read();
     await openExampleHome(page); await v(page, 'home').waitFor(); await page.waitForLoadState('networkidle');

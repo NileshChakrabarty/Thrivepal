@@ -159,9 +159,11 @@ export async function deleteAllData() {
     if (!r.ok && r.status !== 401) throw new Error(`delete ${r.status}`);
   }
   const keep = owner();
+  const consent = getSettings().consent; // what he agreed to stays with the account
   clearOutbox();
   await wipeDevice();
   if (keep) try { localStorage.setItem(OWNER, keep); } catch {}
+  if (keep && consent) setSettings({ consent }, { fromServer: true });
   } finally {
     deleting = false;
   }

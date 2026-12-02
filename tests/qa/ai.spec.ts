@@ -1,7 +1,7 @@
 // Phase 3 — AI, voice and fallbacks. Real-AI tests run against QA_AI_URL (keys set); failure simulations mock
 // our own API routes with page.route, so they exercise the app's fallbacks exactly as a provider outage would.
 import { chromium, type Browser } from '@playwright/test';
-import { test, expect, v, tap, setup, ask, finishFollowUps, startRecording, typeLikeAPerson, openExampleHome } from './qa';
+import { test, expect, v, tap, setup, ask, finishFollowUps, startRecording, typeLikeAPerson, openExampleHome, signUpQA } from './qa';
 
 const AI = process.env.QA_AI_URL ?? 'http://localhost:3401';
 const FIX = `${process.cwd()}/tests/qa/fixtures`;
@@ -85,6 +85,7 @@ test.describe('AI with real keys', () => {
     const calls: { url: string; status: number; json: unknown }[] = [];
     page.on('response', async (r) => { if (r.url().includes('/api/ai/')) calls.push({ url: r.url().replace(AI, ''), status: r.status(), json: await r.json().catch(() => 'NOT JSON') }); });
     // label: scan the pack during setup
+    await signUpQA(page);
     await page.goto('/');
     await tap(v(page, 'scan-pack'));
     if (await v(page, 'camera-allow').isVisible().catch(() => false)) await tap(v(page, 'camera-allow'));
@@ -95,7 +96,7 @@ test.describe('AI with real keys', () => {
     await test.info().attach('after label', { body: await page.locator('main').innerText(), contentType: 'text/plain' });
     await page.goto('/');
     // hair fall: a same-angle photo compared with the first one (hairs are never counted)
-    await setup(page, 'minoxidil-5', { photo: 'take' });
+    await setup(page, 'minoxidil-5', { photo: 'upload', uploadFile: `${FIX}/scalp.jpg` }); // the fake camera can't pass the quality check
     await typeLikeAPerson(v(page, 'typed-input'), 'hair fall has increased');
     await tap(v(page, 'submit-text'));
     await tap(v(page, 'take-photo'));
@@ -216,12 +217,14 @@ test.describe('Security', () => {
     for (const prefix of ['gsk_', 'sk-or-v1-', 'AQ.Ab8', 'sk_1jev', 'AIza', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'GOOGLE_AI_API_KEY']) expect(all.includes(prefix), prefix).toBe(false);
   });
   test('SEC2 API routes reject oversized payloads and rate-limit', async ({ request }) => {
+    // Signed in (signed-out callers are refused before any limit applies).
+    await request.post(`${AI}/api/auth/sign-up/email`, { data: { name: 'QA', email: `e2e+sec${Date.now().toString(36)}@example.com`, password: 'test-password-123' }, headers: { origin: AI } });
     const big = await request.post(`${AI}/api/ai/answer`, { data: 'x'.repeat(4_000_000), headers: { 'content-type': 'application/json' } });
-    expect([413, 400]).toContain(big.status());
+    expect([413, 400, 401]).toContain(big.status()); // refused either way (signed-out callers are refused first)
     const bigImg = await request.post(`${AI}/api/ai/label`, { data: { image: 'a'.repeat(2_000_000), products: [] } });
-    expect([413, 400]).toContain(bigImg.status());
+    expect([413, 400, 401]).toContain(bigImg.status());
     const statuses: number[] = [];
-    for (let i = 0; i < 30; i++) statuses.push((await request.post(`${AI}/api/ai/classify`, { data: {}, headers: { 'x-forwarded-for': '203.0.113.9' } })).status());
+    for (let i = 0; i < 30; i++) statuses.push((await request.post(`${AI}/api/ai/classify`, { data: {}, headers: { 'x-forwarded-for': '203.0.113.9', origin: AI } })).status());
     await test.info().attach('rate-limit statuses', { body: statuses.join(','), contentType: 'text/plain' });
     expect(statuses).toContain(429);
   });

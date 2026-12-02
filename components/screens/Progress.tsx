@@ -35,9 +35,17 @@ function Ring({ value, max }: { value: number; max: number }) {
 }
 
 export function Progress() {
-  const { journey, card, week } = useActiveJourney();
+  const { journey, card, week, loading } = useActiveJourney();
   const answers = useAnswers(journey?.id);
   const photos = usePhotos(journey?.id);
+  if (!loading && journey === null) {
+    return (
+      <div className="flex w-full flex-1 flex-col" data-testid="progress-empty">
+        <PageHeader eyebrow="Your progress" title="Nothing to show yet." sub="Add the product you’re using, and this page shows where you are, what’s normal now, and what comes next." />
+        <div className="max-w-[360px]"><ArrowLink href="/">Set up your treatment</ArrowLink></div>
+      </div>
+    );
+  }
   if (!journey || !card || !answers || !photos) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
 
   const name = treatmentShort(journey, card);

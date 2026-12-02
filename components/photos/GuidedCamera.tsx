@@ -31,6 +31,7 @@ export function GuidedCamera({
   ghost,
   onCapture,
   onSkip,
+  onClose,
   skipLabel = 'Skip',
   skipTestId = 'skip-capture',
 }: {
@@ -42,6 +43,8 @@ export function GuidedCamera({
   ghost?: { url: string; landmarks?: number[] };
   onCapture: (r: CaptureResult) => void;
   onSkip?: () => void;
+  /** Escape: close the camera and go back a step. Defaults to onSkip. */
+  onClose?: () => void;
   skipLabel?: string;
   /** Kept for callers; "Upload a photo instead" is now always shown (DESIGN §6.5). */
   allowFile?: boolean;
@@ -53,6 +56,16 @@ export function GuidedCamera({
   const greenSince = useRef<number | null>(null);
   const last = useRef<{ brightness: number; sharpness: number; align: number; points?: number[] }>({ brightness: 0, sharpness: 0, align: 0 });
   const captured = useRef(false);
+  // A dialog: focus moves into it when it opens, and Escape closes it (same as Skip).
+  const dialog = useRef<HTMLDivElement>(null);
+  const skipRef = useRef(onClose ?? onSkip);
+  skipRef.current = onClose ?? onSkip;
+  useEffect(() => {
+    dialog.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && skipRef.current) { e.preventDefault(); skipRef.current(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [facing, setFacing] = useState<'environment' | 'user'>('environment');
   const [state, setState] = useState<'consent' | 'starting' | 'live' | 'error'>(settings.consentCamera ? 'starting' : 'consent');
   const [checks, setChecks] = useState({ light: false, steady: false, angle: false, angleNote: '' });
@@ -189,7 +202,7 @@ export function GuidedCamera({
   // Portal to <body> so animated (transformed) parents can't trap the fixed overlay.
   if (typeof document === 'undefined') return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c1a26]/60 p-0 md:items-center md:p-8" role="dialog" aria-modal="true" aria-label={title} data-testid="guided-camera" data-kind={kind}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1c1a26]/60 p-0 md:items-center md:p-8" role="dialog" aria-modal="true" aria-label={title} data-testid="guided-camera" data-kind={kind} ref={dialog} tabIndex={-1} style={{ outline: 'none' }}>
       <div className="tp-pop flex max-h-dvh w-full max-w-[920px] flex-col overflow-auto rounded-t-[28px] border border-ink/10 bg-card shadow-[var(--shadow-sticker)] md:flex-row md:rounded-[20px]">
         <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[#1c1a26] md:w-[58%]">
           {state === 'consent' ? (

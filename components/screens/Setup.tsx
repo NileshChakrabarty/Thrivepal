@@ -196,7 +196,8 @@ export function Setup({ adding = false }: { adding?: boolean }) {
               {picking && (
                 <div className="mt-4 flex flex-col gap-4">
                   <input type="date" value={startDate} max={toISODate(appNow())} onChange={(e) => setStartDate(e.target.value)} aria-label="Start date" className="min-h-[52px] rounded-full border border-line-strong bg-card px-5 font-semibold focus:border-ink focus:outline-none" data-testid="start-date-input" />
-                  <InkButton onClick={() => setStep('bother')} disabled={!startDate} testId="step-next">Next</InkButton>
+                  {startDate > toISODate(appNow()) && <p className="font-semibold text-tomato" role="alert" data-testid="start-date-future">That date hasn’t happened yet. Pick the day you started.</p>}
+                  <InkButton onClick={() => setStep('bother')} disabled={!startDate || startDate > toISODate(appNow())} testId="step-next">Next</InkButton>
                 </div>
               )}
             </>
@@ -250,6 +251,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
                   title={VIEW_LABEL[view ?? card.photoViews[0]]?.guide ?? 'Hold still.'}
                   onCapture={(r) => finish(r)}
                   onSkip={() => finish()}
+                  onClose={() => setStep('photo')}
                   skipLabel="Skip"
                   skipTestId="skip-camera"
                 />

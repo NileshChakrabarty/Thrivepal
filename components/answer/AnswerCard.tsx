@@ -45,7 +45,7 @@ export function AnswerBanner({ answer, onListen, speaking }: { answer: Answer; o
         <l.Icon size={26} strokeWidth={2.5} />
       </span>
       <div className="min-w-0 flex-1">
-        <h1 className="font-display text-[28px] font-extrabold leading-[33px] tracking-[-0.01em] md:text-[40px] md:leading-[46px]" data-testid="headline">{answerHeadline(answer)}</h1>
+        <h1 tabIndex={-1} className="font-display text-[28px] font-extrabold leading-[33px] tracking-[-0.01em] outline-none md:text-[40px] md:leading-[46px]" data-testid="headline">{answerHeadline(answer)}</h1>
         {onListen && (
           <button type="button" onClick={onListen} className="tp-press mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/10 bg-card px-4 text-[15px] font-bold text-ink" data-testid="listen" aria-label={speaking ? 'Stop reading aloud' : 'Listen to this answer'}>
             {speaking ? <Pause size={18} strokeWidth={2} /> : <Volume2 size={18} strokeWidth={2} />} {speaking ? 'Stop' : 'Listen'}
@@ -83,6 +83,8 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.voiceReplies, settings.discreet]);
   useEffect(() => () => stopSpeaking(), []);
+  // Keyboard and screen-reader users land on the answer itself, not wherever the button they pressed was.
+  useEffect(() => { document.querySelector<HTMLElement>('[data-testid="answer-card"] [data-testid="headline"]')?.focus({ preventScroll: true }); }, [answer.id]);
 
   const check = answer.nextStep.checkAtWeek;
   // Keep going: not a task to tap, a plan — said the way a companion would say it.

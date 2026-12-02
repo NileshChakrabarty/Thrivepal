@@ -1,7 +1,7 @@
 // Phase 4 — main flows under Fast 4G, Slow 3G and 4× CPU slowdown (Chromium DevTools protocol).
 // Run against production: QA_URL=https://thrivepal.vercel.app
 import { writeFileSync } from 'node:fs';
-import { test, expect, v, tap, openExampleHome } from './qa';
+import { test, expect, v, tap, openExampleHome, signUpQA } from './qa';
 
 const PROFILES = {
   'Fast 4G': { latency: 150, downloadThroughput: (9 * 1024 * 1024) / 8, uploadThroughput: (1.5 * 1024 * 1024) / 8, cpu: 1 },
@@ -20,6 +20,7 @@ for (const [name, p] of Object.entries(PROFILES)) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: p.cpu });
     const r: Record<string, number> = {};
     let t = Date.now();
+    await signUpQA(page); // a new member: the first screen is the product picker
     await page.goto('/', { waitUntil: 'commit' });
     await v(page, 'product-tiles').waitFor({ timeout: 90_000 });
     r['first screen usable (ms)'] = Date.now() - t;

@@ -1,11 +1,12 @@
 // Walks a person through every screen and state, calling `at(name)` on each — used by the accessibility,
 // responsive, copy and visual passes so they all cover the same list.
 import type { Page } from '@playwright/test';
-import { v, tap, setup, ask, typeLikeAPerson, openExampleHome } from './qa';
+import { v, tap, setup, ask, typeLikeAPerson, openExampleHome, signUpQA, finishFollowUps, openDeleteConfirm } from './qa';
 
 export type At = (name: string) => Promise<void>;
 
 export async function everyScreen(page: Page, at: At) {
+  await signUpQA(page);
   await page.goto('/');
   await v(page, 'product-tiles').waitFor();
   await at('01 setup · product');
@@ -23,18 +24,19 @@ export async function everyScreen(page: Page, at: At) {
   await v(page, 'guided-camera').waitFor();
   await page.waitForLoadState('networkidle');
   await at('05 camera modal');
-  await page.keyboard.press('Escape');
-  if (await v(page, 'guided-camera').isVisible()) await tap(v(page, 'guided-camera').getByRole('button', { name: /^skip$/i }));
+  await page.keyboard.press('Escape'); // closes the camera, back to the photo step
   await page.waitForFunction(() => !document.querySelector('[data-testid="guided-camera"]'));
   if (await v(page, 'skip-photos').isEnabled().catch(() => false) && await v(page, 'skip-photos').isVisible().catch(() => false)) await v(page, 'skip-photos').click().catch(() => {});
   await v(page, 'home').waitFor();
   await at('06 home');
-  await tap(v(page, 'chip-shedding_increase'));
+  // A photo is asked for only when it can change the answer: a pack problem (no first photo was taken here).
+  await typeLikeAPerson(v(page, 'typed-input'), 'my bottle has turned yellow');
+  await tap(v(page, 'submit-text'));
   await v(page, 'capture-intro').waitFor();
   await at('07 home · photo step');
-  await tap(v(page, 'skip-capture'));
+  await finishFollowUps(page); // skip the photo, answer the smell/texture questions
   await v(page, 'answer-card').waitFor();
-  await at('08 answer · too early');
+  await at('08 answer · pack');
   await tap(v(page, 'ask-again'));
   await tap(v(page, 'chip-side_effect'));
   await page.locator('[data-testid^="effect-"]:visible').first().waitFor();
@@ -67,21 +69,21 @@ export async function everyScreen(page: Page, at: At) {
   await page.goto('/privacy');
   await v(page, 'privacy').waitFor();
   await at('17 settings & privacy');
-  await tap(v(page, 'delete-everything'));
-  await v(page, 'confirm-delete').waitFor();
+  await openDeleteConfirm(page);
   await at('18 delete confirm');
   await page.goto('/about');
   await v(page, 'about').waitFor();
   await at('19 about');
   await page.goto('/insights');
   await v(page, 'insights').waitFor();
-  await page.waitForLoadState('networkidle');
+  await page.locator('[data-testid="insights"] svg').first().waitFor().catch(() => {}); // charts drawn
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {}); // best effort: busy QA servers rarely go fully quiet
   await at('20 for Mosaic');
   await page.goto('/this-does-not-exist');
   await at('21 404');
   // Examples
   await page.goto('/privacy');
-  await tap(v(page, 'delete-everything'));
+  await openDeleteConfirm(page);
   await tap(v(page, 'confirm-delete'));
   await page.waitForURL('/');
   await openExampleHome(page);

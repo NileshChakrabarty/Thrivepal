@@ -10,6 +10,7 @@ import { getSettings } from './settings';
 import { isExpired } from './time';
 import { recordInsight } from './journey';
 import type { Answer, CaptureNeed, Comparison, Confidence, DoubtType, Journey, PhotoRef, ProductCard } from './types';
+import { skuOf } from '@/content/catalog';
 
 export interface Classified {
   doubtType: DoubtType;
@@ -167,7 +168,7 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
   let copy = tpl;
   let copySource: Answer['copySource'] = 'template';
   if (!v.safety) {
-    const ai = await callAI('answer', buildCopyRequest(v, ctx, card, s.language), AnswerCopySchema);
+    const ai = await callAI('answer', buildCopyRequest(v, ctx, card, s.language, skuOf(journey)?.name ?? card.name), AnswerCopySchema);
     if (ai.data && ai.data.whatItMeans.length > 20) {
       const thenOk = ai.data.thenQuote && journey.baseline.transcript.includes(ai.data.thenQuote.replace(/[“”"]/g, '').replace(/…$/, ''));
       const nowOk = ai.data.nowQuote && input.text.includes(ai.data.nowQuote.replace(/[“”"]/g, '').replace(/…$/, ''));
@@ -242,13 +243,13 @@ function tips(v: VerdictResult, card: ProductCard) {
   return undefined;
 }
 
-function buildCopyRequest(v: VerdictResult, ctx: Parameters<typeof templateCopy>[1], card: ProductCard, language: string) {
+function buildCopyRequest(v: VerdictResult, ctx: Parameters<typeof templateCopy>[1], card: ProductCard, language: string, productName: string) {
   return {
     verdict: v.verdict,
     verdictLabel: v.verdictLabel,
     ruleId: v.ruleId,
     week: ctx.week,
-    product: card.name,
+    product: productName, // the exact product he bought, not the guide's generic name
     isRx: !!card.isRx,
     phase: v.phase,
     judgeAtWeek: card.judgeAtWeek,

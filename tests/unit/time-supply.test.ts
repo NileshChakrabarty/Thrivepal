@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { weekOf, daysBetween, isExpired, startDateForWeek, toISODate } from '@/lib/time';
-import { daysOfSupplyLeft, estimateAdherence, shouldRefillEarly } from '@/lib/supply';
+import { weekOf, daysBetween, isExpired, startDateForWeek, toISODate } from '@/lib/utils/time';
+import { daysOfSupplyLeft, estimateAdherence, shouldRefillEarly } from '@/lib/utils/supply';
 
 const now = new Date(2026, 10, 30); // 30 Nov 2026
 

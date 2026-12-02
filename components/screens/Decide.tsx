@@ -5,17 +5,17 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { ExternalLink } from 'lucide-react';
 import { shopUrl, skuOf, treatmentShort } from '@/content/catalog';
-import { db, uid } from '@/lib/db';
-import { recordInsight, switchTreatment, useActiveJourney, useMyJourneys } from '@/lib/journey';
-import { appNow, useSettings } from '@/lib/settings';
-import { daysOfSupplyLeft } from '@/lib/supply';
-import { addDays, toISODate } from '@/lib/time';
+import { db, uid } from '@/lib/data/db';
+import { recordInsight, switchTreatment, useActiveJourney, useMyJourneys } from '@/lib/data/journey';
+import { appNow, useSettings } from '@/lib/data/settings';
+import { daysOfSupplyLeft } from '@/lib/utils/supply';
+import { addDays, toISODate } from '@/lib/utils/time';
 import type { Journey, ProductCard, QuitReason } from '@/lib/types';
-import { InkButton, PageHeader, RuledOption, Sheet, TextChip, cx } from '@/components/primitives/base';
-import { TalkBox } from '@/components/primitives/TalkBox';
+import { InkButton, PageHeader, RuledOption, Sheet, TextChip, cx } from '@/components/ui/base';
+import { TalkBox } from '@/components/ui/TalkBox';
 import { Spot } from '@/components/illustrations/Spots';
 import { StepArt } from '@/components/illustrations/brand';
-import { AddToCalendar } from '@/components/AddToCalendar';
+import { AddToCalendar } from '@/components/ui/AddToCalendar';
 
 const REASONS: { key: QuitReason; label: string }[] = [
   { key: 'too_early', label: 'I’m not seeing results' },

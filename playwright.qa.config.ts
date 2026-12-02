@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Full QA pass (QA_PROMPT.md). Not part of `npm run test:e2e`.
+// Full QA pass (docs/qa/prompt.md). Not part of `npm run test:e2e`.
 //   QA_URL     — app with AI disabled (deterministic answers). Default: local prod build on :3400.
 //   QA_AI_URL  — app with real AI keys. Default: local prod build on :3401.
 // Start them with:  THRIVEPAL_DISABLE_AI=1 npx next start -p 3400   and   npx next start -p 3401

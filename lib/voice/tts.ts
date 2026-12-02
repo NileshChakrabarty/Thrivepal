@@ -1,8 +1,8 @@
 'use client';
 // Spoken replies: precomputed sample audio → Sarvam TTS (cached in IndexedDB) → browser speechSynthesis.
-import { db } from '@/lib/db';
+import { db } from '@/lib/data/db';
 import { markDegraded, ttsUsable, loadAIStatus } from '@/lib/ai/status';
-import type { Language } from '@/lib/settings';
+import type { Language } from '@/lib/data/settings';
 
 let current: HTMLAudioElement | null = null;
 

@@ -4,14 +4,14 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Journey, ProductCard } from '@/lib/types';
-import { phaseLine } from '@/lib/copy';
+import { phaseLine } from '@/lib/answers/copy';
 import { treatmentShort } from '@/content/catalog';
-import { phaseFor } from '@/lib/verdict';
+import { phaseFor } from '@/lib/answers/verdict';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
 import { CATEGORY } from '@/components/illustrations/brand';
-import { MonoLabel } from '@/components/primitives/base';
-import { ProductThumb } from '@/components/ProductThumb';
-import { StartingPoint } from '@/components/StartingPoint';
+import { MonoLabel } from '@/components/ui/base';
+import { ProductThumb } from '@/components/products/ProductThumb';
+import { StartingPoint } from '@/components/home/StartingPoint';
 
 const SEGMENT = ['bg-marigold', 'bg-tomato', 'bg-teal', 'bg-cobalt', 'bg-lime'];
 

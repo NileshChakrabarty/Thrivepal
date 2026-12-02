@@ -1,7 +1,7 @@
 // QA pass: every rule's boundary weeks, for every product card (first/last week of each normal window,
 // the week either side, and exactly judgeAtWeek).
 import { describe, expect, it } from 'vitest';
-import { decideVerdict } from '@/lib/verdict';
+import { decideVerdict } from '@/lib/answers/verdict';
 import { PRODUCTS } from '@/content/products';
 
 describe.each(PRODUCTS.map((c) => [c.id, c] as const))('%s boundaries', (_id, card) => {

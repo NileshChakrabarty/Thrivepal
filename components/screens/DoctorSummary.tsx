@@ -2,16 +2,16 @@
 // Doctor call: one button to book, then the notes the doctor reads first (prints cleanly on A4).
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/lib/db';
+import { db } from '@/lib/data/db';
 import { buildPersona } from '@/content/personas';
 import { findProduct } from '@/content/products';
-import { appNow } from '@/lib/settings';
-import { estimateAdherence } from '@/lib/supply';
-import { formatDate, formatMonth, weekOf } from '@/lib/time';
-import { answerHeadline } from '@/lib/copy';
+import { appNow } from '@/lib/data/settings';
+import { estimateAdherence } from '@/lib/utils/supply';
+import { formatDate, formatMonth, weekOf } from '@/lib/utils/time';
+import { answerHeadline } from '@/lib/answers/copy';
 import type { Answer, Doubt, Journey, PhotoRef, ShedCount } from '@/lib/types';
-import { InkButton, MonoLabel, Wordmark } from '@/components/primitives/base';
-import { Frame, photoCaption } from '@/components/primitives/media';
+import { InkButton, MonoLabel, Wordmark } from '@/components/ui/base';
+import { Frame, photoCaption } from '@/components/ui/media';
 import { Spot } from '@/components/illustrations/Spots';
 import { skuOf } from '@/content/catalog';
 

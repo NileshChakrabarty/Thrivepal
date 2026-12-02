@@ -4,15 +4,15 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Camera, ChevronRight, MessageCircle, Mic } from 'lucide-react';
 import { treatmentShort } from '@/content/catalog';
-import { toISODate } from '@/lib/time';
-import { appNow } from '@/lib/settings';
+import { toISODate } from '@/lib/utils/time';
+import { appNow } from '@/lib/data/settings';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, deleteEverything } from '@/lib/db';
+import { db, deleteEverything } from '@/lib/data/db';
 import { deleteAllData } from '@/lib/sync/client';
-import { useSession } from '@/lib/auth-client';
-import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/settings';
-import { useActiveJourney, useMyJourneys } from '@/lib/journey';
-import { InkButton, MonoLabel, PageHeader, TextChip, Toggle } from '@/components/primitives/base';
+import { useSession } from '@/lib/auth/client';
+import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/data/settings';
+import { useActiveJourney, useMyJourneys } from '@/lib/data/journey';
+import { InkButton, MonoLabel, PageHeader, TextChip, Toggle } from '@/components/ui/base';
 import { Spot } from '@/components/illustrations/Spots';
 
 export function Privacy() {

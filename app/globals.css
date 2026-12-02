@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ───────── Warm. Clear. Alive. — DESIGN.md §3 ───────── */
+/* ───────── Warm. Clear. Alive. — docs/design/DESIGN.md §3 ───────── */
 /* Light is the default. Dark exists only as an explicit setting. */
 :root,
 [data-theme='day'],
@@ -292,7 +292,7 @@ html:not([data-discreet='on']) .discreet-only {
   }
 }
 
-/* Opening animation (components/Splash.tsx). */
+/* Opening animation (components/layout/Splash.tsx). */
 .tp-splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--cream); pointer-events: none; animation: tp-splash-out 420ms ease-in 1250ms both; }
 [data-splash="off"] .tp-splash { display: none; }
 .tp-splash-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; }

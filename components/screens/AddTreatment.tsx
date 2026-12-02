@@ -2,8 +2,8 @@
 // "/add": the same setup, for a second (third…) Man Matters product. Needs an account: signed out → sign in, then back.
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from '@/lib/auth-client';
-import { InkButton } from '@/components/primitives/base';
+import { useSession } from '@/lib/auth/client';
+import { InkButton } from '@/components/ui/base';
 import { Setup } from './Setup';
 
 export function AddTreatment() {

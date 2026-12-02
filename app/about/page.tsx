@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PRODUCTS } from '@/content/products';
-import { InkButton, PageHeader } from '@/components/primitives/base';
+import { InkButton, PageHeader } from '@/components/ui/base';
 
 export const metadata: Metadata = { title: 'About' };
 

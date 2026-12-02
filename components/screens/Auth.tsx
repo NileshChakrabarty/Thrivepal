@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { signIn, signUp } from '@/lib/auth-client';
+import { signIn, signUp } from '@/lib/auth/client';
 import { StepArt } from '@/components/illustrations/brand';
 import { Growth } from '@/components/illustrations/Spots';
-import { InkButton } from '@/components/primitives/base';
-import { AvatarPicker, avatarValue } from '@/components/Avatar';
+import { InkButton } from '@/components/ui/base';
+import { AvatarPicker, avatarValue } from '@/components/account/Avatar';
 
 function Card({ panel, art, children, testId, reasons }: { panel: string; art: 1 | 2 | 3 | 4; children: ReactNode; testId: string; reasons?: string[] }) {
   return (

@@ -9,7 +9,7 @@ vi.mock('@/lib/ai/client', () => ({
   })),
 }));
 
-import { classify } from '@/lib/doubt';
+import { classify } from '@/lib/answers/resolve';
 import { getProduct } from '@/content/products';
 
 describe('AI + keyword classification', () => {

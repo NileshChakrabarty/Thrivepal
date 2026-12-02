@@ -1,5 +1,5 @@
 'use client';
-// "See how it works": pick one of three stories, then follow one person through 12 small steps (STORY_V3_PLAN.md).
+// "See how it works": pick one of three stories, then follow one person through 12 small steps (docs/story/v3-plan.md).
 // One idea per step. Steps 6–9 are the real app with a single spotlight. The URL holds the place (#kabir/4).
 // Narration plays only from natural recordings; without them there is no audio button at all.
 import Image from 'next/image';
@@ -8,15 +8,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Fragment } from 'react';
 import { Check, Frown, Pause, Play, Smile, Volume2, VolumeX } from 'lucide-react';
 import { PHOTOS, STORYLINES, storyline, type Beat, type Storyline, type Tone } from '@/content/story';
-import { exitSample, recordInsight, startSample } from '@/lib/journey';
-import { getSettings } from '@/lib/settings';
-import { InkButton, cx } from '@/components/primitives/base';
+import { exitSample, recordInsight, startSample } from '@/lib/data/journey';
+import { getSettings } from '@/lib/data/settings';
+import { InkButton, cx } from '@/components/ui/base';
 import { Home } from '@/components/screens/Home';
 import { AnswerScreen } from '@/components/screens/AnswerScreen';
 import { StoryArt } from './Art';
 import { Spotlight } from './Spotlight';
 import { Phone } from './Phone';
-import { Wordmark } from '@/components/primitives/mark';
+import { Wordmark } from '@/components/ui/mark';
 import RECORDED from '@/public/story/audio/manifest.json';
 
 const PANEL: Record<Tone, string> = { marigold: 'bg-marigold', sky: 'bg-sky', blush: 'bg-blush', mint: 'bg-mint', cobalt: 'bg-cobalt', teal: 'bg-teal' };

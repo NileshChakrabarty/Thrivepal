@@ -1,7 +1,7 @@
 'use client';
 // Speech-to-text: our server (Groq Whisper, then Sarvam) → browser Web Speech API fallback → typing.
 import { loadAIStatus, markDegraded, sttUsable } from '@/lib/ai/status';
-import type { Language } from '@/lib/settings';
+import type { Language } from '@/lib/data/settings';
 import { toWav16k } from './wav';
 
 type SR = {

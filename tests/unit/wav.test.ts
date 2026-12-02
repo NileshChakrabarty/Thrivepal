@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { encodeWav } from '@/lib/voice/wav';
-import { compressWaveform } from '@/lib/wave';
+import { compressWaveform } from '@/lib/utils/wave';
 
 describe('voice helpers', () => {
   it('encodes a 16 kHz mono PCM16 WAV header', async () => {

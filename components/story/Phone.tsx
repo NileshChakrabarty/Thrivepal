@@ -3,8 +3,8 @@
 import { Camera, Check, Search } from 'lucide-react';
 import type { Screen, Storyline } from '@/content/story';
 import { Stipple } from '@/components/illustrations';
-import { Wordmark } from '@/components/primitives/mark';
-import { cx } from '@/components/primitives/base';
+import { Wordmark } from '@/components/ui/mark';
+import { cx } from '@/components/ui/base';
 
 export function Phone({ screen, line, time }: { screen: Screen; line: Storyline; time?: string }) {
   const clock = time ?? (screen.kind === 'chat' ? screen.messages.find((m) => m.time)?.time?.replace(/\s?[ap]m$/, '') : undefined) ?? '11:45';

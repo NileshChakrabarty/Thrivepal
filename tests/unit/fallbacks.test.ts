@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { classifyDoubtFallback, detectRedFlag, extractBaselineFallback } from '@/lib/classify';
-import { templateCopy, pickQuote } from '@/lib/copy';
-import { decideVerdict } from '@/lib/verdict';
+import { classifyDoubtFallback, detectRedFlag, extractBaselineFallback } from '@/lib/answers/classify';
+import { templateCopy, pickQuote } from '@/lib/answers/copy';
+import { decideVerdict } from '@/lib/answers/verdict';
 import { getProduct, PRODUCTS } from '@/content/products';
 
 const minox = getProduct('minoxidil-5');
@@ -138,7 +138,7 @@ describe('insights seed', () => {
   });
 });
 
-import { matchFaq } from '@/lib/faq';
+import { matchFaq } from '@/lib/answers/faq';
 describe('how-to questions go to the product guide, worries stay with the rules', () => {
   const card = getProduct('minoxidil-5');
   it.each([

@@ -4,11 +4,11 @@ import { STORYLINES } from '@/content/story';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/lib/db';
+import { db } from '@/lib/data/db';
 import { seedEvents } from '@/content/insights-seed';
 import { findProduct } from '@/content/products';
-import { median } from '@/lib/verdict';
-import { formatDate } from '@/lib/time';
+import { median } from '@/lib/answers/verdict';
+import { formatDate } from '@/lib/utils/time';
 import type { InsightEvent, QuitReason } from '@/lib/types';
 import { TYPE_TONES } from '@/components/insights/Charts';
 

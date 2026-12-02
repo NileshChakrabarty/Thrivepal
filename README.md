@@ -69,14 +69,14 @@ flowchart LR
 ```
 
 - **Two kinds of question, two kinds of answer.** *Decisions* (keep going, stop, switch, see a doctor) are made only by the rules below. *How-to questions* (applying, missed doses, skipping on purpose, washing, combining with other things, blood tests) are answered only from that product's guide (`faq` in `content/products/*.json`) by `/api/ai/ask` — the model may only use the guide and must say "not covered" otherwise — with an on-device keyword match as fallback that needs a specific keyword, never a generic one. Anything the guide doesn't cover: "I won't guess" and a free doctor call. Red flags still come first.
-- **The answer is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId` on the answer (`data-rule` in the page, for reviewers). The words come from reviewed templates by default (instant, nothing off-script). Optional AI rewording (`NEXT_PUBLIC_AI_WORDING=on`) writes them under constraints (no promises, no diagnosis, ≤ 2 sentences, quotes verbatim — checked client-side — template used if anything fails).
+- **The answer is never decided by AI.** `lib/answers/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId` on the answer (`data-rule` in the page, for reviewers). The words come from reviewed templates by default (instant, nothing off-script). Optional AI rewording (`NEXT_PUBLIC_AI_WORDING=on`) writes them under constraints (no promises, no diagnosis, ≤ 2 sentences, quotes verbatim — checked client-side — template used if anything fails).
 - **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, and also when typed in Hindi or Hinglish as a safety net) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
 - **Past the fair week, his own word counts** (`R7_no_change_reported`): with no photo to compare (energy, dandruff, a skipped or blurry photo), "no change" after the product's judge week routes to a free doctor call instead of "too early" forever.
 - **Photos where results can be seen:** every hair, beard and scalp product asks for one starting photo of the spot he picks (hairline / temples / crown, a beard side, or a scalp close-up); energy products never do. Later photos line up against a ghost of the first. *His own eyes come first* (same spot, same angle, side by side); the photo check is labelled "a hint, not a diagnosis" and counts toward a decision only when both photos line up well (alignment ≥ 0.8) — otherwise the decision rests on his week and his own report. It is not validated against clinical assessment. Photos are compared in plain words — less / about the same / more scalp (or skin) showing, with how sure — never a count. During a question, a photo is asked for only when it can change the answer.
 
 ## The guided stories (`/story`)
 
-"Just looking? See how it works" opens a picker with three stories, one person and one worry each ([STORY_V4_PLAN.md](STORY_V4_PLAN.md)):
+"Just looking? See how it works" opens a picker with three stories, one person and one worry each ([docs/story/v4-plan.md](docs/story/v4-plan.md)):
 
 | Story | Worry | What Thrivepal says |
 |---|---|---|
@@ -107,7 +107,7 @@ Each story stays with one person, one idea per step (14–15 steps):
 | Sign up / sign in | Better Auth, email + password, httpOnly session cookie (7 days, signed cookie cache) | `lib/server/auth.ts`, `app/api/auth/[...all]`, pages `/sign-up`, `/sign-in`, `/account` |
 | Database | Neon Postgres (Vercel Marketplace), Drizzle ORM, SQL migrations in `drizzle/` | `lib/server/db/schema.ts` |
 | Files | Vercel Blob **private** store `thrivepal-media`; served only through `/api/media/[id]` after an owner check | `app/api/media` |
-| Sync | IndexedDB stays the fast, offline cache. Dexie hooks queue every change in an outbox (localStorage); it is pushed to `/api/sync` and files to `/api/media`. On sign-in the account is pulled into the device | `lib/sync/*`, `lib/db.ts` |
+| Sync | IndexedDB stays the fast, offline cache. Dexie hooks queue every change in an outbox (localStorage); it is pushed to `/api/sync` and files to `/api/media`. On sign-in the account is pulled into the device | `lib/sync/*`, `lib/data/db.ts` |
 
 **Tables.** Auth: `user`, `session`, `account`, `verification`, `rate_limit`. App: `journeys`, `doubts`, `answers`, `photos`, `shed_counts`, `quit_events`, `quality_reports` (each keyed by `(user_id, id)`, the full record in `data jsonb` plus queryable columns such as product, verdict, rule, week), `media` (who owns which file), `user_settings` (language, read-aloud, discreet, theme). Every app row is deleted with its user (`on delete cascade`); files are deleted first.
 
@@ -129,6 +129,44 @@ Each story stays with one person, one idea per step (14–15 steps):
 **Run locally with the database.** `vercel env pull .env.local` (or copy `.env.example` and fill it), then `npm run db:migrate` and `npm run dev`. Schema changes: edit `lib/server/db/schema.ts`, `npm run db:generate`, commit the SQL, `npm run db:migrate`.
 
 **Not built yet** (needs an email provider): email verification and "forgot password". Sign-in with Google can be added as a Better Auth social provider.
+
+## Project structure
+
+```
+app/                    Routes (Next.js App Router) — one folder per page, plus api/
+  api/                  ai/* · voice/* · sync · media · account/* · status · auth/[...all]
+components/
+  layout/               AppFrame (page frame) · TopBar (header, menu, bell) · Splash · SessionGuard · SyncBoot
+  screens/              One component per page: Welcome, Home, Progress, Decide (refill/stop), Account, …
+  home/                 HomeTop (week bar, coming up) · StartingPoint · Tour (first-time guide)
+  answer/               AnswerCard · Diptych (first day vs today)
+  photos/               GuidedCamera · TakePhoto (spot picker, saving, comparison)
+  products/             ProductPicker (Man Matters catalogue) · ProductThumb
+  account/              Avatar (+ picker)
+  ui/                   Shared building blocks: buttons, cards, PageHeader, TalkBox, media, Thinking, AddToCalendar
+  story/                The guided stories ("See how it works")
+  illustrations/        Original SVG art: Spots (incl. the growing plant), brand, product art
+  insights/             Charts for the For Mosaic page
+lib/
+  answers/              The decision engine: verdict (rules R0–R12) · copy (templates) · classify · resolve
+                        (worry → answer) · chips · faq + ask (guide-grounded how-to answers) · analyze (photos)
+  data/                 On-device data: db (IndexedDB) · journey · settings · notifications · boot scripts
+  auth/                 client (Better Auth) · session (idle timeout, sign-out everywhere)
+  sync/                 Outbox + pull/push with the server
+  ai/ · voice/ · cv/    AI client and schemas · speech-to-text/read-aloud · in-browser vision
+  server/               Server-only: auth, database, LLM chain, rate limits, session/CSRF checks
+  utils/                time · supply · ics (calendar files) · wave
+  types.ts              Shared types
+content/                Product guides (products/*.json), Man Matters catalogue, example people, stories
+public/                 Product photos (mm/), icons
+drizzle/                Database migrations
+tests/
+  unit/                 Vitest: rules, classifier, guide answers, time/supply, …
+  e2e/                  Playwright: every flow (npm run test:e2e)
+  qa/                   Full QA pass + tools/ (audit, a11y, probes, timing, live checks)
+scripts/                ship-check.sh (all checks before a push) · banned-words · screens · story-audio
+docs/                   Product spec, design, story plans, QA report, screenshots — see docs/README.md
+```
 
 ## Run it
 
@@ -170,9 +208,9 @@ npm run screens     # every screen at 1440×900 and 390×844 → docs/screens (n
 
 **Current (v3):** a website — one top bar with the week, a bell and a menu; every page opens with a small label, one headline, one line and at most one action; soft cards, a dark primary button, colour only where it means something (marigold = action, category colour = treatment, answer colours = verdict); real Man Matters product photos to show which product, and original illustrations (a plant that grows one stage per phase of the treatment). English only.
 
-`DESIGN.md` (v2) overrides PRD §13: **website first, warm and vibrant.** Cream page, flat solid colour blocks (marigold, tomato, teal, cobalt, lime, blush, sky, mint), Bricolage Grotesque headings, Plus Jakarta Sans body with tabular numbers, 28px rounded cards, pill buttons, a 4px ink “sticker” shadow only on the question and answer cards, flat bold SVG illustrations with 2.5px ink outlines. Answer colours: normal `#1FA463`, too early `#E89B00`, doctor `#2F5BFF`, safety `#D92D20` — always with a heading and an icon, never colour alone. Light is the default; dark exists only as a setting. No gradients, glass, sparkles, chat bubbles or emoji.
+`docs/design/DESIGN.md` (v2) overrides PRD §13: **website first, warm and vibrant.** Cream page, flat solid colour blocks (marigold, tomato, teal, cobalt, lime, blush, sky, mint), Bricolage Grotesque headings, Plus Jakarta Sans body with tabular numbers, 28px rounded cards, pill buttons, a 4px ink “sticker” shadow only on the question and answer cards, flat bold SVG illustrations with 2.5px ink outlines. Answer colours: normal `#1FA463`, too early `#E89B00`, doctor `#2F5BFF`, safety `#D92D20` — always with a heading and an icon, never colour alone. Light is the default; dark exists only as a setting. No gradients, glass, sparkles, chat bubbles or emoji.
 
-Key pieces: `TopBar` + `ExampleBanner` (`components/ChromeLive.tsx`), `TreatmentShell` / `WhereYouAre` / `ProgressStrip` (`components/screens/Shell.tsx`), `TalkBox` (round marigold Tap to talk → tomato with pulsing ring and live sound bars), `AnswerBanner` + `Diptych` (Before / Now), `GuidedCamera` (modal), `ProductArt` / `StepArt` (`components/illustrations/brand.tsx`). Screenshots: `docs/screens/` (`*-desktop.png`, `*-mobile.png`).
+Key pieces: `TopBar` + `ExampleBanner` (`components/layout/TopBar.tsx`), `TreatmentShell` / `WhereYouAre` / `ProgressStrip` (`components/screens/Shell.tsx`), `TalkBox` (round marigold Tap to talk → tomato with pulsing ring and live sound bars), `AnswerBanner` + `Diptych` (Before / Now), `GuidedCamera` (modal), `ProductArt` / `StepArt` (`components/illustrations/brand.tsx`). Screenshots: `docs/screens/` (`*-desktop.png`, `*-mobile.png`).
 
 ## Copy rules
 

@@ -1,7 +1,7 @@
 // Regression for QA-07: a rumour the card has no answer for still counts as a rumour, so Home can ask
 // "What did you read?" instead of answering "Too early to tell".
 import { describe, expect, it } from 'vitest';
-import { classifyDoubtFallback } from '@/lib/classify';
+import { classifyDoubtFallback } from '@/lib/answers/classify';
 import { getProduct } from '@/content/products';
 
 describe('unknown rumours', () => {

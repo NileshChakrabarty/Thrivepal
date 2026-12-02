@@ -4,17 +4,17 @@
 // be fairly judged, his own words from the first day, and every answer since. Past, now, next.
 import Link from 'next/link';
 import { Camera, Check, Eye, MessageCircle } from 'lucide-react';
-import { useActiveJourney, useAnswers, usePhotos } from '@/lib/journey';
-import { answerHeadline, pickQuote } from '@/lib/copy';
-import { nextCheckWeek, phaseFor } from '@/lib/verdict';
-import { addDays, formatDate, toISODate } from '@/lib/time';
+import { useActiveJourney, useAnswers, usePhotos } from '@/lib/data/journey';
+import { answerHeadline, pickQuote } from '@/lib/answers/copy';
+import { nextCheckWeek, phaseFor } from '@/lib/answers/verdict';
+import { addDays, formatDate, toISODate } from '@/lib/utils/time';
 import { treatmentShort } from '@/content/catalog';
 import type { Verdict } from '@/lib/types';
-import { ArrowLink, PageHeader, Panel, cx } from '@/components/primitives/base';
+import { ArrowLink, PageHeader, Panel, cx } from '@/components/ui/base';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
-import { ProductThumb } from '@/components/ProductThumb';
-import { AddToCalendar } from '@/components/AddToCalendar';
-import { StartingPoint, startingLabel } from '@/components/StartingPoint';
+import { ProductThumb } from '@/components/products/ProductThumb';
+import { AddToCalendar } from '@/components/ui/AddToCalendar';
+import { StartingPoint, startingLabel } from '@/components/home/StartingPoint';
 
 const COLS: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' };
 

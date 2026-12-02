@@ -50,3 +50,6 @@ next-env.d.ts
 /tests/qa/fixtures/*.wav
 /tests/qa/fixtures/*.y4m
 /tests/qa/fixtures/*.jpg
+
+# local browser-tool output
+/.playwright-mcp

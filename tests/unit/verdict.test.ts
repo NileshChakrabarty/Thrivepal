@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideVerdict, median, nextCheckWeek } from '@/lib/verdict';
+import { decideVerdict, median, nextCheckWeek } from '@/lib/answers/verdict';
 import { getProduct } from '@/content/products';
 
 const minox = getProduct('minoxidil-5');

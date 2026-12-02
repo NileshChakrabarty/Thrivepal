@@ -1,5 +1,5 @@
 // Example drawings (stand-ins for photos in the examples). No real faces, no photos.
-import { mulberry32 } from '@/lib/wave';
+import { mulberry32 } from '@/lib/utils/wave';
 import type { Illustration } from '@/lib/types';
 
 const STROKE = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };

@@ -1,7 +1,7 @@
 // ~300 synthetic, anonymised events for /insights (PRD §7.9). Deterministic: same seed → same data.
 // Dates are relative to load time so "this week" stays meaningful in a demo.
 import type { DoubtType, InsightEvent, QuitReason } from '@/lib/types';
-import { mulberry32 } from '@/lib/wave';
+import { mulberry32 } from '@/lib/utils/wave';
 
 const DAY = 86_400_000;
 

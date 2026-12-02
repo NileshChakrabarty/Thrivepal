@@ -1,4 +1,4 @@
-// Guided stories behind "Just looking? See how it works" (STORY_V4_PLAN.md).
+// Guided stories behind "Just looking? See how it works" (docs/story/v4-plan.md).
 // Three people, three worries, one story each — you pick one. Each story stays with that one person:
 // his night, the friend he texts, why he's more confused after, the companion he set up on day one,
 // the real app (you tap it), what he does next, and what would have happened without it.

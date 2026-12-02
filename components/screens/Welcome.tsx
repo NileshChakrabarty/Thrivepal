@@ -9,8 +9,8 @@ import { ArrowRight, EyeOff, Lock, Trash2 } from 'lucide-react';
 import { PERSONAS } from '@/content/personas';
 import { CATALOG } from '@/content/catalog';
 import Image from 'next/image';
-import { startSample } from '@/lib/journey';
-import { InkButton, cx } from '@/components/primitives/base';
+import { startSample } from '@/lib/data/journey';
+import { InkButton, cx } from '@/components/ui/base';
 import { Growth, Spot, type SpotKind } from '@/components/illustrations/Spots';
 
 // Three real products around the hero answer: hair, beard and energy, slightly tilted.

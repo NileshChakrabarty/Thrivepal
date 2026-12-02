@@ -1,6 +1,6 @@
 // Regression for QA-02 (and a guard against over-matching): red-flag phrases in English, Hinglish and Hindi.
 import { describe, expect, it } from 'vitest';
-import { detectRedFlag } from '@/lib/classify';
+import { detectRedFlag } from '@/lib/answers/classify';
 
 describe('self-harm phrases → self_harm', () => {
   for (const p of [

@@ -1,4 +1,4 @@
-// Outbox of local changes waiting to reach the server. Fed by Dexie hooks (lib/db.ts), so every write in the
+// Outbox of local changes waiting to reach the server. Fed by Dexie hooks (lib/data/db.ts), so every write in the
 // app is captured without touching the screens. Persisted in localStorage so changes made offline, or just
 // before a reload, are still sent later. Records of examples are never queued.
 import { isExampleRecord, isSyncedBlobId, type SyncedTable } from './protocol';

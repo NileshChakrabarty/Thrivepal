@@ -3,9 +3,9 @@ import VOICES from '@/public/audio/manifest.json';
 // Copy is hand-written; verdicts are still produced by the deterministic engine so they can't drift.
 import type { Answer, Confidence, DoubtType, Illustration, Journey, PhotoRef, ShedCount } from '@/lib/types';
 import { getProduct } from '@/content/products';
-import { decideVerdict, type VerdictInput } from '@/lib/verdict';
-import { startDateForWeek, toISODate, addDays } from '@/lib/time';
-import { seededWaveform } from '@/lib/wave';
+import { decideVerdict, type VerdictInput } from '@/lib/answers/verdict';
+import { startDateForWeek, toISODate, addDays } from '@/lib/utils/time';
+import { seededWaveform } from '@/lib/utils/wave';
 import kabir from './kabir.json';
 import arjun from './arjun.json';
 import rohan from './rohan.json';

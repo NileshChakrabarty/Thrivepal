@@ -3,8 +3,8 @@
 // the account's data into the device cache. While signed in: push the outbox (debounced, and again when back
 // online). On sign-out or a different account: clear this device so one person's data never shows to another.
 import { useSyncExternalStore } from 'react';
-import { db, deleteEverything } from '@/lib/db';
-import { SETTINGS_PENDING, getSettings, onSettingsChange, resetSettingsCache, setSettings } from '@/lib/settings';
+import { db, deleteEverything } from '@/lib/data/db';
+import { SETTINGS_PENDING, getSettings, onSettingsChange, resetSettingsCache, setSettings } from '@/lib/data/settings';
 import { SETTINGS_SYNCED, SYNCED, isExampleRecord, type Change, type PullResult } from './protocol';
 import { ack, clearOutbox, onOutboxChange, queueBlob, queueRow, readOutbox, withoutSync, type Entry } from './outbox';
 
@@ -175,6 +175,6 @@ const pickedSettings = () => {
 if (typeof window !== 'undefined') {
   onOutboxChange(() => scheduleFlush());
   window.addEventListener('online', () => scheduleFlush(0));
-  // lib/settings marks synced settings as pending when they change; send them soon.
+  // lib/data/settings marks synced settings as pending when they change; send them soon.
   onSettingsChange(() => { if (owner() && localStorage.getItem(SETTINGS_PENDING)) scheduleFlush(300); });
 }

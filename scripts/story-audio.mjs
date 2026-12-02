@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { execFileSync } from 'node:child_process';
 import { STORYLINES } from '../content/story.ts';
 import { PERSONAS, buildPersona } from '../content/personas/index.ts';
-import { answerHeadline, twoSentences } from '../lib/copy.ts';
+import { answerHeadline, twoSentences } from '@/lib/answers/copy';
 
 for (const line of readFileSync('.env.local', 'utf8').split('\n')) {
   const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());

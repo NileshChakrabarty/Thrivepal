@@ -1,15 +1,15 @@
 'use client';
 // Menu pages: Past answers and My photos.
 import Link from 'next/link';
-import { useAnswers, useActiveJourney, usePhotos } from '@/lib/journey';
-import { answerHeadline } from '@/lib/copy';
-import { formatDate } from '@/lib/time';
+import { useAnswers, useActiveJourney, usePhotos } from '@/lib/data/journey';
+import { answerHeadline } from '@/lib/answers/copy';
+import { formatDate } from '@/lib/utils/time';
 import { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
-import { ArrowLink, PageHeader } from '@/components/primitives/base';
-import { compareLine, TakePhoto, VIEW_LABEL, wantsPhoto } from '@/components/TakePhoto';
+import { ArrowLink, PageHeader } from '@/components/ui/base';
+import { compareLine, TakePhoto, VIEW_LABEL, wantsPhoto } from '@/components/photos/TakePhoto';
 import { Spot } from '@/components/illustrations/Spots';
-import { Frame, WipeCompare, photoCaption } from '@/components/primitives/media';
+import { Frame, WipeCompare, photoCaption } from '@/components/ui/media';
 import type { Verdict } from '@/lib/types';
 
 const DOT: Record<Verdict, string> = { on_track: 'bg-normal', too_early: 'bg-early', talk_to_doctor: 'bg-doctor' };

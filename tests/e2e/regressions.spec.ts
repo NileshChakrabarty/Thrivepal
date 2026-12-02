@@ -1,4 +1,4 @@
-// Regression tests for the bugs fixed after the QA pass (QA_REPORT.md §7). AI disabled, like the rest of e2e.
+// Regression tests for the bugs fixed after the QA pass (docs/qa/report.md §7). AI disabled, like the rest of e2e.
 import { expect, test } from '@playwright/test';
 import { exampleHome, openExample, setupTyped, signUp, v } from './helpers';
 import { AxeBuilder as Axe } from '@axe-core/playwright';

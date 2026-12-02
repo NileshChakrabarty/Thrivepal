@@ -6,17 +6,17 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Trophy } from 'lucide-react';
 import { treatmentShort } from '@/content/catalog';
 import { findProduct } from '@/content/products';
-import { switchTreatment, useMyJourneys } from '@/lib/journey';
-import { appNow, useSettings } from '@/lib/settings';
-import { formatDate, weekOf } from '@/lib/time';
+import { switchTreatment, useMyJourneys } from '@/lib/data/journey';
+import { appNow, useSettings } from '@/lib/data/settings';
+import { formatDate, weekOf } from '@/lib/utils/time';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { authClient, useSession } from '@/lib/auth-client';
-import { db } from '@/lib/db';
+import { authClient, useSession } from '@/lib/auth/client';
+import { db } from '@/lib/data/db';
 import { onSession } from '@/lib/sync/client';
-import { InkButton, MonoLabel, PageHeader } from '@/components/primitives/base';
+import { InkButton, MonoLabel, PageHeader } from '@/components/ui/base';
 import { Spot } from '@/components/illustrations/Spots';
-import { Avatar, AvatarPicker, avatarId, avatarValue } from '@/components/Avatar';
-import { endSession } from '@/lib/session';
+import { Avatar, AvatarPicker, avatarId, avatarValue } from '@/components/account/Avatar';
+import { endSession } from '@/lib/auth/session';
 
 const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none';
 

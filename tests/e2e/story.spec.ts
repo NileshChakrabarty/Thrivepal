@@ -1,4 +1,4 @@
-// "See how it works": three stories, one person each (STORY_V3_PLAN.md).
+// "See how it works": three stories, one person each (docs/story/v3-plan.md).
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';

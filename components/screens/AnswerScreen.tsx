@@ -1,16 +1,16 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/lib/db';
+import { db } from '@/lib/data/db';
 import { buildPersona, naturalAudio } from '@/content/personas';
-import { appNow, useSettings } from '@/lib/settings';
+import { appNow, useSettings } from '@/lib/data/settings';
 import { findProduct } from '@/content/products';
-import { weekOf } from '@/lib/time';
+import { weekOf } from '@/lib/utils/time';
 import { TreatmentShell } from './Shell';
-import { reportBatch } from '@/lib/journey';
-import { AnswerCard, SafetyCard } from '@/components/AnswerCard';
-import { Thinking } from '@/components/Thinking';
-import { InkButton } from '@/components/primitives/base';
+import { reportBatch } from '@/lib/data/journey';
+import { AnswerCard, SafetyCard } from '@/components/answer/AnswerCard';
+import { Thinking } from '@/components/ui/Thinking';
+import { InkButton } from '@/components/ui/base';
 import type { Answer, Journey, PhotoRef } from '@/lib/types';
 
 interface Loaded { answer: Answer; journey: Journey; photos: PhotoRef[] }

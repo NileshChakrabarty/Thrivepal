@@ -15,6 +15,7 @@ await vis(p1, 'welcome').waitFor(); log('welcome shown', Date.now() - t, 'ms');
 await vis(p1, 'welcome-sign-up').click();
 await vis(p1, 'name').fill('Live Check'); await vis(p1, 'email').fill(email); await vis(p1, 'password').fill(pw); await vis(p1, 'agree').check();
 t = Date.now(); await vis(p1, 'sign-up-submit').click();
+await vis(p1, 'consent').waitFor({ timeout: 20000 }); await vis(p1, 'consent-all').click(); await vis(p1, 'consent-agree').click(); // the consent step: agree to everything
 await vis(p1, 'product-tiles').waitFor({ timeout: 20000 }); log('signed up → setup', Date.now() - t, 'ms');
 await vis(p1, 'pick-minoxidil-5').click(); await vis(p1, 'start-2-4').click();
 await vis(p1, 'typed-input').fill('My temples are going back'); await vis(p1, 'submit-text').click();

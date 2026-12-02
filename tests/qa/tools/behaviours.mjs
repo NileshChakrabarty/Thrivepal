@@ -14,6 +14,7 @@ await p.goto(url + '/sign-up');
 await v('name').fill('Real Person'); await v('avatar-waves').click();
 await v('email').fill(`e2e+real${Date.now()}@example.com`); await v('password').fill('test-password-123'); await v('agree').check();
 await v('sign-up-submit').click();
+await v('consent').waitFor({ timeout: 20000 }); await v('consent-all').click(); await v('consent-agree').click(); // the consent step: agree to everything
 await v('product-tiles').waitFor({ timeout: 20000 });
 ok(await p.locator('[data-avatar="waves"]').first().isVisible(), 'avatar chosen at sign-up shows in the top bar');
 // 2. First setup → the tour starts by itself

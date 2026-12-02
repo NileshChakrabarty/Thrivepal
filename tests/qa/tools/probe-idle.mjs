@@ -8,6 +8,7 @@ const vis = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
 await p.goto(url + '/sign-up');
 await vis('name').fill('Probe'); await vis('email').fill(`e2e+idle${Date.now()}@example.com`); await vis('password').fill('test-password-123'); await vis('agree').check();
 await vis('sign-up-submit').click();
+await vis('consent').waitFor({ timeout: 20000 }); await vis('consent-all').click(); await vis('consent-agree').click(); // the consent step: agree to everything
 await vis('product-tiles').waitFor();
 const reqs = [];
 const t0 = Date.now();

@@ -109,6 +109,14 @@ const REASONS: Record<string, string> = {
   google: 'Google sign-in didn’t finish. Try again, or use your email.',
 };
 
+/** Why Google sign-in stopped, in plain words (the code is kept so it can be reported). */
+function googleWhy(code?: string | null) {
+  if (code === 'access_denied') return 'Google sign-in was cancelled. Try again, or use your email.';
+  if (code === 'account_not_linked') return 'This email already has a Thrivepal account. Sign in with your email and password below.';
+  if (code === 'state_mismatch' || code === 'please_restart_the_process') return 'Google sign-in took too long or was opened in another browser. Please try again.';
+  return `Google sign-in didn’t finish${code ? ` (${code.replace(/_/g, ' ')})` : ''}. Try again, or use your email.`;
+}
+
 export function SignInScreen() {
   const router = useRouter();
   const q = useSearchParams();
@@ -132,7 +140,7 @@ export function SignInScreen() {
 
   return (
     <Card panel="bg-mint" art={3} testId="sign-in">
-      {REASONS[q?.get('reason') ?? ''] && <p className="mb-4 rounded-[14px] bg-[#ffefcc] px-4 py-3 text-[15px] font-semibold text-on-color" role="status" data-testid="signed-out-reason">{REASONS[q?.get('reason') ?? '']}</p>}
+      {REASONS[q?.get('reason') ?? ''] && <p className="mb-4 rounded-[14px] bg-[#ffefcc] px-4 py-3 text-[15px] font-semibold text-on-color" role="status" data-testid="signed-out-reason">{q?.get('reason') === 'google' ? googleWhy(q?.get('error')) : REASONS[q?.get('reason') ?? '']}</p>}
       <h1 className="text-h1">Welcome back.</h1>
       <p className="mt-2 text-ink-soft">Sign in to see your weeks and answers.</p>
       <div className="mt-6 flex flex-col gap-3"><GoogleButton next={nextFrom(q)} /></div>

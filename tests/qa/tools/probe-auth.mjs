@@ -11,6 +11,7 @@ const vis = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
 await p.goto(url + '/sign-up');
 await vis('name').fill('Probe'); await vis('email').fill(`e2e+probe${Date.now()}@example.com`); await vis('password').fill('test-password-123'); await vis('agree').check();
 await vis('sign-up-submit').click();
+await vis('consent').waitFor({ timeout: 20000 }); await vis('consent-all').click(); await vis('consent-agree').click(); // the consent step: agree to everything
 await p.waitForTimeout(5000);
 console.log('url', p.url());
 console.log('cookies', (await ctx.cookies()).map((c) => `${c.name} secure=${c.secure}`).join(', '));

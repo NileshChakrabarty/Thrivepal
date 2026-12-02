@@ -15,7 +15,7 @@ export const auth = betterAuth({
   // sensitive scopes, so the app needs no Google review and no test-user list). Reminders use a pre-filled
   // Google Calendar link instead of Calendar access.
   socialProviders: googleConfigured()
-    ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: 'select_account' } }
+    ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!.trim(), clientSecret: process.env.GOOGLE_CLIENT_SECRET!.trim(), prompt: 'select_account' } }
     : {},
   // Google sign-in with the same email joins the same account.
   account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },

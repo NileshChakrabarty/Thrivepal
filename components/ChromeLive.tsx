@@ -128,7 +128,16 @@ export function TopBar() {
   const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   useEffect(() => setOpen(false), [path]);
+  // Keyboard and screen readers: focus moves into the menu when it opens, and back to the button when it closes.
+  useEffect(() => {
+    if (open) closeBtn.current?.focus();
+    else if (wasOpen.current) menuBtn.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   // Pages load before he taps.
   useEffect(() => {
     if (!inSpace) return;
@@ -137,7 +146,16 @@ export function TopBar() {
   }, [inSpace, router]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return setOpen(false);
+      if (e.key !== 'Tab') return;
+      // Keep Tab inside the open menu.
+      const items = [...document.querySelectorAll<HTMLElement>('[data-testid="menu"] a, [data-testid="menu"] button')];
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
@@ -181,7 +199,7 @@ export function TopBar() {
             <span className="shrink-0" data-testid="week-label">Week {week}</span>
           </Link>
           <Bell journey={journey} />
-          <button type="button" onClick={() => setOpen((o) => !o)} className="tp-press grid size-11 place-items-center rounded-full border border-line bg-card text-ink hover:border-ink/30" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} data-testid="menu-button">
+          <button ref={menuBtn} type="button" onClick={() => setOpen((o) => !o)} className="tp-press grid size-11 place-items-center rounded-full border border-line bg-card text-ink hover:border-ink/30" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} data-testid="menu-button">
             {open ? <X size={22} strokeWidth={2} /> : <Menu size={22} strokeWidth={2} />}
           </button>
         </div>
@@ -194,7 +212,7 @@ export function TopBar() {
           <div className="tp-slide absolute inset-y-0 right-0 flex w-[min(340px,88vw)] flex-col overflow-y-auto bg-wash pt-3 shadow-[var(--shadow-sticker)]" data-testid="menu">
             <div className="flex items-center justify-between pb-1 pl-7 pr-4">
               <span className="eyebrow">Menu</span>
-              <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full text-ink hover:bg-card" aria-label="Close menu"><X size={22} strokeWidth={2} /></button>
+              <button ref={closeBtn} type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full text-ink hover:bg-card" aria-label="Close menu"><X size={22} strokeWidth={2} /></button>
             </div>
             <Suspense fallback={null}>
               <NavBody journey={journey} card={card} week={week} onNavigate={() => setOpen(false)} />

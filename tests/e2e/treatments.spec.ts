@@ -74,3 +74,14 @@ test('tapping the logo goes home and replays the opening animation, without bloc
   await v(page, 'typed-input').fill('still works'); // taps go through while it plays
   await expect(page.getByTestId('splash')).toBeHidden({ timeout: 4000 });
 });
+
+test('keyboard: the menu takes focus when it opens, keeps Tab inside, and gives focus back on Escape', async ({ page }) => {
+  await setupTyped(page, 't-booster');
+  await v(page, 'menu-button').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Close menu' }).last()).toBeFocused();
+  for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="menu"]'))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(v(page, 'menu-button')).toBeFocused();
+});

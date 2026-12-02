@@ -33,3 +33,14 @@ export function downloadIcs(name: string, ics: string) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
+
+/** Google Calendar with the event filled in (all-day, that date); he taps Save. Needs no permission from him. */
+export function googleCalendarUrl({ date, title, body, url }: { date: Date; title: string; body: string; url: string }) {
+  const next = new Date(date.getTime() + 86_400_000);
+  const u = new URL('https://calendar.google.com/calendar/render');
+  u.searchParams.set('action', 'TEMPLATE');
+  u.searchParams.set('text', title);
+  u.searchParams.set('dates', `${day(date)}/${day(next)}`);
+  u.searchParams.set('details', `${body}\n${url}`);
+  return u.toString();
+}

@@ -11,13 +11,14 @@ export const auth = betterAuth({
   appName: 'Thrivepal',
   database: drizzleAdapter(getDb(), { provider: 'pg', schema }),
   emailAndPassword: { enabled: true, minPasswordLength: 8, autoSignIn: true },
-  // "Continue with Google" — only when the OAuth client is configured. Sign-in asks only for name and email;
-  // Calendar access is requested later, the first time he adds a reminder (see app/api/calendar/event).
+  // "Continue with Google" — only when the OAuth client is configured. It asks only for name and email (no
+  // sensitive scopes, so the app needs no Google review and no test-user list). Reminders use a pre-filled
+  // Google Calendar link instead of Calendar access.
   socialProviders: googleConfigured()
-    ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, accessType: 'offline', prompt: 'select_account' } }
+    ? { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: 'select_account' } }
     : {},
-  // An email account can link his Google account (for Calendar); same-email Google sign-in joins the same account.
-  account: { accountLinking: { enabled: true, trustedProviders: ['google'], allowDifferentEmails: true } },
+  // Google sign-in with the same email joins the same account.
+  account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },
   user: {
     deleteUser: {
       enabled: true,

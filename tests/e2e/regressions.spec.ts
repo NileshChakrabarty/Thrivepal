@@ -204,8 +204,16 @@ test('sign out from the menu signs out every open tab', async ({ page }) => {
 
 test('every action leads somewhere real: doctor → Man Matters doctors, products → their page, check-in → calendar', async ({ page }) => {
   await setupTyped(page, 't-booster');
-  // Check-in row on Home offers a reminder (calendar file here; Google Calendar when configured)
-  const [dl] = await Promise.all([page.waitForEvent('download'), v(page, 'checkin-remind').click()]);
+  // Check-in row on Home offers a reminder: Google Calendar, pre-filled (no permission asked), or a calendar file
+  await page.context().route('https://calendar.google.com/**', (r) => r.fulfill({ body: 'calendar' })); // no real Google in tests
+  const [gc] = await Promise.all([page.waitForEvent('popup'), v(page, 'checkin-remind').click()]);
+  const gu = new URL(gc.url());
+  expect(gu.host).toBe('calendar.google.com');
+  expect(gu.searchParams.get('action')).toBe('TEMPLATE');
+  expect(gu.searchParams.get('text')).not.toMatch(/shilajit|energy|stamina/i);
+  expect(gu.searchParams.get('dates')).toMatch(/^\d{8}\/\d{8}$/);
+  await gc.close();
+  const [dl] = await Promise.all([page.waitForEvent('download'), v(page, 'checkin-remind-file').click()]);
   expect(dl.suggestedFilename()).toMatch(/\.ics$/);
   // Product photo on Progress opens that exact product on manmatters.com, tagged
   await page.goto('/progress');
@@ -215,8 +223,5 @@ test('every action leads somewhere real: doctor → Man Matters doctors, product
   await page.goto(`/doctor-summary/${j}`);
   await expect(v(page, 'book-consult')).toHaveAttribute('href', /experts-landing\?utm_source=thrivepal/);
   await expect(page.locator('main')).not.toContainText(/free (doctor )?call/i); // nothing we can't verify
-  // Google Calendar isn't configured in tests: the API says so instead of failing oddly
-  const r = await page.request.post('/api/calendar/event', { data: { id: 'x', title: 't', description: 'd', date: '2027-01-04' }, headers: { origin: new URL(page.url()).origin } });
-  expect(r.status()).toBe(503);
   expect((await (await page.request.get('/api/status')).json()).google).toBe(false);
 });

@@ -26,7 +26,7 @@ test('reminders go to his own calendar, on the right day, without naming the pro
   await setupTyped(page, 't-booster');
   await v(page, 'chip-no_change').click();
   await expect(v(page, 'plan')).toBeVisible({ timeout: 15_000 });
-  const [dl] = await Promise.all([page.waitForEvent('download'), v(page, 'add-to-calendar').click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), v(page, 'add-to-calendar-file').click()]);
   expect(dl.suggestedFilename()).toMatch(/\.ics$/);
   const ics = await (await import('node:fs')).promises.readFile((await dl.path())!, 'utf8');
   expect(ics).toContain('BEGIN:VEVENT');

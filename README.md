@@ -124,7 +124,7 @@ Each story stays with one person, one idea per step (14–15 steps):
 
 **For Man Matters.** "Reorder on Man Matters" opens that exact product page tagged `utm_source=thrivepal&utm_medium=refill&utm_campaign=<guide>` (no personal data), so reorders Thrivepal brings back appear in Man Matters' analytics; For Mosaic shows reorders and how many came before a gap.
 
-**Google (optional).** With `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` set: "Continue with Google" on sign-up and sign-in (name and email only), and "Add to Google Calendar" on every reminder — Google asks for Calendar permission (`calendar.events`, add/edit only) the first time he adds one, then he lands back where he was and it's added. Without them, everything works and reminders download as calendar files.
+**Google (optional).** With `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` set: "Continue with Google" on sign-up and sign-in, asking only for name and email (non-sensitive scopes, so no Google review and no test-user list). Reminders never need Google permission: "Remind me" opens Google Calendar with the event filled in (he taps Save), or downloads a calendar file for Apple/Outlook. Without the keys, everything works except the Google button.
 
 **Every answer leads to an action.** "Talk to a doctor" → his notes → Man Matters' verified doctors (`/pages/experts-landing`, tagged); product photos → that product on manmatters.com (tagged); check-ins → "Remind me"; refill → reorder the exact product.
 

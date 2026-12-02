@@ -145,7 +145,7 @@ export function TakePhoto({ journey, card, onDone, onCancel, initialView }: { jo
 }
 
 /** Plain words for a comparison with the first photo — "showing" is scalp on the head, skin on a beard. */
-export function compareLine(view: string, a?: { comparedWithFirst?: string; confidence: string }) {
+export function compareLine(view: string, a?: { comparedWithFirst?: string; confidence: string }, capture?: PhotoRef['capture']) {
   if (!a?.comparedWithFirst) return null;
   const what = view.startsWith('beard') || view === 'chin' ? 'skin' : 'scalp';
   const sure = a.confidence === 'high' ? 'Sure.' : a.confidence === 'medium' ? 'Fairly sure.' : 'Not sure — the light or framing differs from the starting photo.';
@@ -153,6 +153,12 @@ export function compareLine(view: string, a?: { comparedWithFirst?: string; conf
     case 'less_visible_scalp': return `Less ${what} showing than in your starting photo. ${sure}`;
     case 'about_same': return `About the same as your starting photo. ${sure}`;
     case 'more_visible_scalp': return `More ${what} showing than in your starting photo. ${sure}`;
-    default: return 'Hard to tell — the photos don’t line up well. Try the same light and angle next time.';
+    default: {
+      // say the real reason: the photos didn't match, or they matched but the area wasn't clear enough to read
+      const measured = capture?.alignMethod === 'landmarks' || capture?.alignMethod === 'frame';
+      return measured && (capture?.alignmentScore ?? 0) >= 0.8
+        ? `Hard to tell from these photos — the ${what} isn’t clear enough to read. Part your hair and use bright, even light next time.`
+        : 'Hard to tell — the photos don’t line up well. Try the same light and angle next time.';
+    }
   }
 }

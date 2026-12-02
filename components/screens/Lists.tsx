@@ -111,10 +111,10 @@ export function MyPhotos() {
                 <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
                   <div>
                     <CompareSpot start={start} latest={latest} />
-                    {compareLine(view, latest.analysis) && (
+                    {compareLine(view, latest.analysis, latest.capture) && (
                       <div className="mt-2 rounded-[12px] bg-wash px-3 py-2" data-testid="compare-line">
                         <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">Photo check · a hint, not a diagnosis</p>
-                        <p className="text-[14px] font-semibold">{compareLine(view, latest.analysis)}</p>
+                        <p className="text-[14px] font-semibold">{compareLine(view, latest.analysis, latest.capture)}</p>
                       </div>
                     )}
                   </div>

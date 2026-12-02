@@ -36,7 +36,7 @@ export function PhotoViewer({ photo, isStart, canMakeStart, onClose, onDelete, o
     : c.alignMethod && c.alignMethod !== 'none' && c.alignMethod !== 'reference'
       ? `${Math.round((c.alignmentScore ?? 0) * 100)}% lined up with the starting photo${(c.alignmentScore ?? 0) < 0.8 ? ' — a closer match makes the comparison fairer' : ''}.`
       : spec.tracking ? 'Not lined up with a starting photo.' : 'Taken for a question.';
-  const line = compareLine(photo.view, photo.analysis);
+  const line = compareLine(photo.view, photo.analysis, photo.capture);
   const act = async (f: () => Promise<void>) => { setBusy(true); try { await f(); } finally { setBusy(false); } };
   if (typeof document === 'undefined') return null;
   return createPortal(

@@ -112,12 +112,12 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
   }
   const primary = (() => {
     if (onNextStep) {
-      const label = answer.nextStep.action === 'doctor_summary' ? 'Book a free doctor call' : answer.nextStep.action === 'refill' ? 'Check my refill' : 'Done';
+      const label = answer.nextStep.action === 'doctor_summary' ? 'Talk to a Man Matters doctor' : answer.nextStep.action === 'refill' ? 'Check my refill' : 'Done';
       return <InkButton tone={tone} onClick={onNextStep} testId="next-step">{label}</InkButton>;
     }
     switch (answer.nextStep.action) {
       case 'doctor_summary':
-        return <InkButton tone={tone} href={`/doctor-summary/${answer.journeyId}`} testId="next-step">Book a free doctor call</InkButton>;
+        return <InkButton tone={tone} href={`/doctor-summary/${answer.journeyId}`} testId="next-step">Talk to a Man Matters doctor</InkButton>;
       case 'refill':
         return <InkButton tone={tone} href="/decide?mode=refill" testId="next-step">Check my refill</InkButton>;
       case 'tips':
@@ -156,7 +156,8 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
         {primary}
         {reported && (
           <Sheet className="tp-pop bg-mint p-5 text-on-color" data-testid="batch-reported">
-            <p className="text-[18px] font-bold">Reported. We’ll get batch {answer.batch ?? 'on your pack'} checked.</p>
+            <p className="text-[18px] font-bold">Reported batch {answer.batch ?? 'on your pack'}.</p>
+            <p className="mt-1 text-[14px]">In this concept, two or more reports in a week flag a batch for Man Matters’ quality team. Don’t use this bottle meanwhile.</p>
             {reported.similar > 0 && <p className="mt-1 text-[15px]">{reported.similar} other reports this week</p>}
           </Sheet>
         )}

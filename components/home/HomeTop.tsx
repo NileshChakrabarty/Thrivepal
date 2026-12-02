@@ -16,12 +16,13 @@ import { answerHeadline } from '@/lib/answers/copy';
 import { appNow } from '@/lib/data/settings';
 import { daysOfSupplyLeft, shouldRefillEarly } from '@/lib/utils/supply';
 import { nextCheckWeek } from '@/lib/answers/verdict';
-import { weekOf } from '@/lib/utils/time';
+import { addDays, formatDate, toISODate, weekOf } from '@/lib/utils/time';
 import type { Journey, ProductCard } from '@/lib/types';
 import { cx } from '@/components/ui/base';
 import { Spot } from '@/components/illustrations/Spots';
 import { wantsPhoto } from '@/components/photos/TakePhoto';
 import { ProductThumb } from '@/components/products/ProductThumb';
+import { AddToCalendar } from '@/components/ui/AddToCalendar';
 
 function greeting(d: Date) {
   const h = d.getHours();
@@ -116,7 +117,9 @@ export function Today({ journey, card, week }: { journey: Journey; card: Product
         </Link>
       )}
       <ul className="divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)]" data-testid="today">
-        <ComingUp icon={<CalendarCheck size={18} strokeWidth={2.25} />} tone="bg-[#ffefcc]" label="Next check-in" value={until === 0 ? 'This week' : `Week ${checkAt}`} sub={until === 0 ? 'Tell me how it’s going above.' : `In ${until} week${until === 1 ? '' : 's'}.`} href="/progress" cta="Plan" testId="tile-checkin" />
+        <ComingUp icon={<CalendarCheck size={18} strokeWidth={2.25} />} tone="bg-[#ffefcc]" label="Next check-in" value={until === 0 ? 'This week' : `Week ${checkAt}`} sub={until === 0 ? 'Tell me how it’s going above.' : `In ${until} week${until === 1 ? '' : 's'} · ${formatDate(toISODate(addDays(journey.startDate, checkAt * 7)))}`} cta="Plan" testId="tile-checkin"
+          action={until > 0 && !journey.isSample ? <AddToCalendar id={`check-${journey.id}-${checkAt}`} date={addDays(journey.startDate, checkAt * 7)} title="Check-in: how’s it going? (thrivepal)" body={`Week ${checkAt}. Open thrivepal and tell me how it’s going — I’ll compare it with when you started.`} label="Remind me" testId="checkin-remind" /> : undefined}
+          href={until > 0 && !journey.isSample ? undefined : '/progress'} />
         <ComingUp icon={<Package size={18} strokeWidth={2.25} />} tone={low ? 'bg-tomato text-white' : 'bg-[#cdebff]'} label="Refill" value={noOrder ? 'When did you last order?' : left <= 0 ? 'You may have run out' : `About ${left} days left`} sub={noOrder ? 'Tell me once.' : low ? 'Order soon — delivery takes a few days.' : 'No need to order yet.'} href="/decide?mode=refill" cta={noOrder ? 'Set it' : 'Reorder'} testId="tile-refill" />
         <ComingUp icon={<MessageCircle size={18} strokeWidth={2.25} />} tone="bg-[#d4f5e4]" label="Last answer" value={last ? answerHeadline(last) : 'Nothing asked yet'} sub={last ? `Week ${last.week}` : 'Ask anything above.'} href={last ? `/answer/${last.id}` : undefined} cta="Open" testId="tile-answer" />
       </ul>
@@ -154,7 +157,7 @@ export function JourneyCard({ journey, card, week, hello }: { journey: Journey; 
   );
 }
 
-function ComingUp({ icon, tone, label, value, sub, href, cta, testId }: { icon: React.ReactNode; tone: string; label: string; value: string; sub: string; href?: string; cta: string; testId: string }) {
+function ComingUp({ icon, tone, label, value, sub, href, cta, testId, action }: { icon: React.ReactNode; tone: string; label: string; value: string; sub: string; href?: string; cta: string; testId: string; action?: React.ReactNode }) {
   const body = (
     <>
       <span className={cx('grid size-9 shrink-0 place-items-center rounded-[10px] text-on-color', tone)} aria-hidden="true">{icon}</span>
@@ -163,12 +166,13 @@ function ComingUp({ icon, tone, label, value, sub, href, cta, testId }: { icon: 
         <span className="block truncate font-display text-[16px] font-bold leading-6">{value}</span>
       </span>
       <span className="hidden max-w-[40%] text-right text-[13px] text-ink-soft sm:block">{sub}</span>
-      {href && <span className="shrink-0 text-[14px] font-bold underline decoration-marigold decoration-2 underline-offset-[5px]">{cta}</span>}
+      {href && !action && <span className="shrink-0 text-[14px] font-bold underline decoration-marigold decoration-2 underline-offset-[5px]">{cta}</span>}
     </>
   );
   return (
     <li data-testid={testId} aria-label={label}>
-      {href ? <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-wash">{body}</Link> : <div className="flex items-center gap-3 px-4 py-3">{body}</div>}
+      {action ? <div className="flex flex-wrap items-center gap-3 px-4 py-3">{body}<span className="shrink-0">{action}</span></div>
+        : href ? <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-wash">{body}</Link> : <div className="flex items-center gap-3 px-4 py-3">{body}</div>}
     </li>
   );
 }

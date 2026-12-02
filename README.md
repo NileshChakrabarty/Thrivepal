@@ -124,6 +124,10 @@ Each story stays with one person, one idea per step (14–15 steps):
 
 **For Man Matters.** "Reorder on Man Matters" opens that exact product page tagged `utm_source=thrivepal&utm_medium=refill&utm_campaign=<guide>` (no personal data), so reorders Thrivepal brings back appear in Man Matters' analytics; For Mosaic shows reorders and how many came before a gap.
 
+**Google (optional).** With `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` set: "Continue with Google" on sign-up and sign-in (name and email only), and "Add to Google Calendar" on every reminder — Google asks for Calendar permission (`calendar.events`, add/edit only) the first time he adds one, then he lands back where he was and it's added. Without them, everything works and reminders download as calendar files.
+
+**Every answer leads to an action.** "Talk to a doctor" → his notes → Man Matters' verified doctors (`/pages/experts-landing`, tagged); product photos → that product on manmatters.com (tagged); check-ins → "Remind me"; refill → reorder the exact product.
+
 **Reminders without nagging.** Check-ins and reorder dates can be added to his own calendar (`.ics`, 9 am alert) with titles that never name the product. The bell lists only what needs him: a due check-in, a pack running low, the week a treatment can be fairly judged.
 
 **Run locally with the database.** `vercel env pull .env.local` (or copy `.env.example` and fill it), then `npm run db:migrate` and `npm run dev`. Schema changes: edit `lib/server/db/schema.ts`, `npm run db:generate`, commit the SQL, `npm run db:migrate`.
@@ -155,7 +159,8 @@ lib/
   sync/                 Outbox + pull/push with the server
   ai/ · voice/ · cv/    AI client and schemas · speech-to-text/read-aloud · in-browser vision
   server/               Server-only: auth, database, LLM chain, rate limits, session/CSRF checks
-  utils/                time · supply · ics (calendar files) · wave
+  utils/                time · supply · wave
+  calendar/             Google Calendar reminders (with his permission) · ics files (fallback)
   types.ts              Shared types
 content/                Product guides (products/*.json), Man Matters catalogue, example people, stories
 public/                 Product photos (mm/), icons

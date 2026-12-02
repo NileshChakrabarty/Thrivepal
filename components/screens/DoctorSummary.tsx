@@ -1,5 +1,5 @@
 'use client';
-// Doctor call: one button to book, then the notes the doctor reads first (prints cleanly on A4).
+// Talk to a doctor: one button to Man Matters' verified doctors, then the notes to take along (prints cleanly on A4).
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/data/db';
@@ -14,6 +14,8 @@ import { InkButton, MonoLabel, Wordmark } from '@/components/ui/base';
 import { Frame, photoCaption } from '@/components/ui/media';
 import { Spot } from '@/components/illustrations/Spots';
 import { skuOf } from '@/content/catalog';
+import { doctorUrl } from '@/content/catalog';
+import { ExternalLink } from 'lucide-react';
 
 interface Data { journey: Journey; answers: Answer[]; photos: PhotoRef[]; shed: ShedCount[]; doubts: Doubt[] }
 
@@ -37,7 +39,6 @@ export function DoctorSummary({ id }: { id: string }) {
   }, [id]);
   const [fallback, setFallback] = useState<Data | null | undefined>(undefined);
   const [qs, setQs] = useState<string[]>(DEFAULT_QS);
-  const [booked, setBooked] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -78,15 +79,14 @@ export function DoctorSummary({ id }: { id: string }) {
     <div className="mx-auto w-full max-w-[820px] pt-2 md:pt-8" data-testid="doctor-summary">
       <div className="no-print mb-6 flex items-start justify-between gap-6 pt-2">
         <div className="min-w-0 flex-1">
-        <p className="eyebrow mb-2">A free call</p>
-        <h1 className="text-h1">Talk to a doctor, free.</h1>
-        <p className="mt-2 text-ink-soft">The doctor reads these notes before your call.</p>
-        <div className="mt-6">
-          {booked ? (
-            <p className="rounded-[18px] border border-ink/10 bg-doctor-soft p-5 text-[18px] font-bold text-on-color" role="status" data-testid="consult-booked">Call requested. Keep these notes open for the call.<span className="mt-1 block text-[13px] font-medium">Demo — no call was actually booked.</span></p>
-          ) : (
-            <div className="max-w-[420px]"><InkButton tone="doctor" onClick={() => setBooked(true)} testId="book-consult">Book a free doctor call</InkButton></div>
-          )}
+        <p className="eyebrow mb-2">Before you talk to a doctor</p>
+        <h1 className="text-h1">Talk to a Man Matters doctor.</h1>
+        <p className="mt-2 text-ink-soft">Man Matters has verified doctors for hair, skin and nutrition. Take these notes with you — they say what you’ve tried, for how long, and what changed.</p>
+        <div className="mt-6 flex max-w-[460px] flex-col gap-2">
+          <a href={doctorUrl(journey.productId)} target="_blank" rel="noopener noreferrer" className="tp-press flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-doctor px-6 text-[17px] font-bold text-white" data-testid="book-consult">
+            Consult a Man Matters doctor <ExternalLink size={17} strokeWidth={2.25} aria-hidden="true" />
+          </a>
+          <p className="text-[13px] text-ink-soft">Opens manmatters.com. Download these notes below to share with the doctor.</p>
         </div>
         </div>
         <Spot kind="doctor" className="hidden size-28 shrink-0 md:block" />

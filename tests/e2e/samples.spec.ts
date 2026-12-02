@@ -50,8 +50,8 @@ test('Rohan books a doctor call; Try another cycles all four and back; Exit retu
   await expect(v(page, 'doctor-summary')).toBeVisible();
   await expect(v(page, 'summary-meta')).toContainText('MX2311');
   await expect(v(page, 'doctor-summary')).not.toContainText(/\bhairs\b|shed count/i); // never a hair count
-  await v(page, 'book-consult').click();
-  await expect(v(page, 'consult-booked')).toContainText('Call requested');
+  // The doctor step leads to Man Matters' verified doctors (tagged), with the notes to take along
+  await expect(v(page, 'book-consult')).toHaveAttribute('href', /^https:\/\/manmatters\.com\/pages\/experts-landing\?utm_source=thrivepal/);
   await page.goto('/answers');
   await expect(page.locator('[data-testid="past-answer"]:visible')).toHaveCount(4);
   await page.goto('/');

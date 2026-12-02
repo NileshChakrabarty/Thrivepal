@@ -201,3 +201,22 @@ test('sign out from the menu signs out every open tab', async ({ page }) => {
   await expect(v(page, 'welcome')).toBeVisible({ timeout: 15_000 });
   await expect(other).toHaveURL(/\/sign-in\?reason=other-tab/, { timeout: 15_000 });
 });
+
+test('every action leads somewhere real: doctor → Man Matters doctors, products → their page, check-in → calendar', async ({ page }) => {
+  await setupTyped(page, 't-booster');
+  // Check-in row on Home offers a reminder (calendar file here; Google Calendar when configured)
+  const [dl] = await Promise.all([page.waitForEvent('download'), v(page, 'checkin-remind').click()]);
+  expect(dl.suggestedFilename()).toMatch(/\.ics$/);
+  // Product photo on Progress opens that exact product on manmatters.com, tagged
+  await page.goto('/progress');
+  await expect(v(page, 'view-on-mm')).toHaveAttribute('href', /^https:\/\/manmatters\.com\/dp\/.*utm_medium=product/);
+  // Doctor notes lead to Man Matters' verified doctors
+  const j = await page.evaluate(() => new Promise<string>((res) => { const rq = indexedDB.open('thrivepal'); rq.onsuccess = () => { const r = rq.result.transaction('journeys').objectStore('journeys').getAll(); r.onsuccess = () => res(r.result[0].id); }; }));
+  await page.goto(`/doctor-summary/${j}`);
+  await expect(v(page, 'book-consult')).toHaveAttribute('href', /experts-landing\?utm_source=thrivepal/);
+  await expect(page.locator('main')).not.toContainText(/free (doctor )?call/i); // nothing we can't verify
+  // Google Calendar isn't configured in tests: the API says so instead of failing oddly
+  const r = await page.request.post('/api/calendar/event', { data: { id: 'x', title: 't', description: 'd', date: '2027-01-04' }, headers: { origin: new URL(page.url()).origin } });
+  expect(r.status()).toBe(503);
+  expect((await (await page.request.get('/api/status')).json()).google).toBe(false);
+});

@@ -95,7 +95,7 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
       break;
     case 'R4_shedding_spike':
       whatItMeans = `You’re losing a lot more hair than in your earlier counts, and later than usual. A doctor should take a look.`;
-      nextStepLabel = 'Book a free doctor call';
+      nextStepLabel = 'Talk to a Man Matters doctor';
       break;
     case 'R5_shedding_outside_window':
       whatItMeans = `Some extra hair fall can happen at any stage, and yours isn’t sharply up. Count again in four weeks.`;
@@ -107,11 +107,11 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
       break;
     case 'R7_no_change_honest':
       whatItMeans = `Your photos look about the same as when you started. That’s not your fault, and a doctor can suggest a better plan.`;
-      nextStepLabel = 'Book a free doctor call';
+      nextStepLabel = 'Talk to a Man Matters doctor';
       break;
     case 'R7_no_change_reported':
       whatItMeans = `Week ${week} is past the fair time to judge it, and you say nothing has changed. That’s not your fault — a doctor can suggest what to try next.`;
-      nextStepLabel = 'Book a free doctor call';
+      nextStepLabel = 'Talk to a Man Matters doctor';
       break;
     case 'R8_no_change_improving':
       whatItMeans = `There’s less scalp showing than when you started, even if the mirror doesn’t show it. Slow change is still change.`;
@@ -124,7 +124,7 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
       break;
     case 'R9_side_effect_doctor':
       whatItMeans = `This needs a doctor’s look before you continue. ${card.isRx ? 'There may be a better formula for you.' : 'They can tell you whether to pause.'}`;
-      nextStepLabel = 'Book a free doctor call';
+      nextStepLabel = 'Talk to a Man Matters doctor';
       tips = v.effect?.tips;
       break;
     case 'R10_worth_it': {
@@ -137,7 +137,7 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
         nextStepLabel = `Decide at week ${check}`;
       } else {
         whatItMeans = `Not much has changed by week ${week}, so it’s fair to question the cost. A doctor can help you decide what’s worth keeping.`;
-        nextStepLabel = 'Book a free doctor call';
+        nextStepLabel = 'Talk to a Man Matters doctor';
       }
       break;
     }

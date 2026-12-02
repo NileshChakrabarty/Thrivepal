@@ -133,7 +133,7 @@ function Stop({ ctx }: { ctx: Ctx }) {
     if (r === 'not_working' || (r === 'too_early' && week >= c.judgeAtWeek)) await recordInsight({ kind: 'routed', week });
     setReason(r);
   };
-  const doctor = <InkButton href={`/doctor-summary/${journey.id}`} testId="stop-doctor">Book a free doctor call</InkButton>;
+  const doctor = <InkButton href={`/doctor-summary/${journey.id}`} testId="stop-doctor">Talk to a Man Matters doctor</InkButton>;
   const done = (label = 'Done') => <InkButton href="/" variant="quiet" className="self-center">{label}</InkButton>;
 
   if (stopped)

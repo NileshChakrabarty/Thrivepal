@@ -97,7 +97,7 @@ function Report() {
       </Panel>
 
       <Panel n="4" title="Sent to a doctor" note="Told plainly, instead of quietly leaving." testId="panel-routed">
-        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato">{routed.length}</span> were told it wasn’t working yet and offered a free doctor call — median week <span className="font-display text-[28px] font-extrabold text-tomato">{median(routed.map((r) => r.week))}</span>.</p>
+        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-tomato">{routed.length}</span> were told it wasn’t working and sent to a Man Matters doctor — median week <span className="font-display text-[28px] font-extrabold text-tomato">{median(routed.map((r) => r.week))}</span>.</p>
       </Panel>
 
       <Panel n="5" title="Batch reports" note="Two or more reports in a week gets a batch checked." testId="panel-batch">

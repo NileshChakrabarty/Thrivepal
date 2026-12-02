@@ -24,7 +24,7 @@ const MOMENTS = [
   { when: 'The pack arrives', feels: '“How will I even know if this works?”', says: 'One photo of the spot that worries you, and what’s bothering you. 30 seconds.', button: 'Take my first photo', tone: 'bg-[#cdebff]', gain: 'a starting point for every later answer — and a reason to come back.' },
   { when: 'Weeks 2–8 · 11 pm', feels: '“More hair is falling. Is it making it worse?”', says: 'This is normal for week 5. Your temple looks the same as on your first day.', button: 'Okay, I’ll keep going', tone: 'bg-normal-soft', gain: 'customers who would have quit or switched brands keep going.' },
   { when: 'Refill due', feels: '“Is this even worth ₹1,000?”', says: 'You’ve improved since you started. About 6 days left — delivery takes a few.', button: 'Reorder the same product', tone: 'bg-[#ffefcc]', gain: 'an honest reason to reorder, on time, tagged so it shows in analytics.' },
-  { when: 'At the cancel button', feels: '“I want to stop.”', says: 'Week 3 is too early to judge. Or, if it truly isn’t working: talk to a doctor, free.', button: 'Talk to a doctor', tone: 'bg-doctor-soft', gain: 'an honest save, or a doctor consultation instead of a silent exit.' },
+  { when: 'At the cancel button', feels: '“I want to stop.”', says: 'Week 3 is too early to judge. Or, if it truly isn’t working: talk to a Man Matters doctor.', button: 'Talk to a doctor', tone: 'bg-doctor-soft', gain: 'an honest save, or a doctor consultation instead of a silent exit.' },
 ] as const;
 
 const CONCERN_CARDS = [
@@ -49,7 +49,7 @@ const STEPS: { spot: SpotKind; title: string; body: string }[] = [
 const ANSWERS = [
   { cls: 'bg-normal-soft', dot: 'bg-normal', title: 'You’re on track.', body: 'What you’re seeing is normal for your week. Keep going — I’ll check in when it’s worth looking again.' },
   { cls: 'bg-early-soft', dot: 'bg-early', title: 'Too early to tell.', body: 'Nothing can be judged yet. I’ll say which week can, and why.' },
-  { cls: 'bg-doctor-soft', dot: 'bg-doctor', title: 'Talk to a doctor.', body: 'Given a fair try and it isn’t working, or something needs a look. The call is free, and I’ll write the notes.' },
+  { cls: 'bg-doctor-soft', dot: 'bg-doctor', title: 'Talk to a doctor.', body: 'Given a fair try and it isn’t working, or something needs a look. A Man Matters doctor can help, and I’ll write the notes.' },
 ];
 
 export function Welcome() {
@@ -170,12 +170,13 @@ export function Welcome() {
             const pics = items.filter((x, i) => items.findIndex((y) => y.guide === x.guide) === i).concat(items).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
             return (
               <li key={c.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-line bg-card shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)]">
-                <div className="relative h-[150px] overflow-hidden bg-[#eef3fb]" aria-hidden="true">
+                <div className="relative h-[150px] overflow-hidden bg-[#eef3fb]">
                   {pics.map((x, i) => (
-                    <span key={x.id} className="absolute top-4 h-[118px] w-[150px] overflow-hidden rounded-[14px] border-2 border-white shadow-[var(--shadow-card)] transition-transform duration-300 group-hover:-translate-y-1"
-                      style={{ left: `${12 + i * 26}%`, transform: `rotate(${(i - 1) * 6}deg)`, zIndex: i === 1 ? 2 : 1 }}>
+                    <a key={x.id} href={`${x.url}?utm_source=thrivepal&utm_medium=product&utm_campaign=home`} target="_blank" rel="noopener noreferrer" aria-label={`${x.name} on Man Matters`}
+                      className="absolute top-4 h-[118px] w-[150px] overflow-hidden rounded-[14px] border-2 border-white shadow-[var(--shadow-card)] transition-transform duration-300 hover:z-10 hover:-translate-y-1 hover:scale-105"
+                      style={{ left: `${12 + i * 26}%`, transform: `rotate(${(i - 1) * 6}deg)`, zIndex: i === 1 ? 2 : 1 }} data-testid="concern-product">
                       <Image src={x.img} alt="" fill sizes="150px" className="object-cover" />
-                    </span>
+                    </a>
                   ))}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
@@ -278,9 +279,9 @@ function AnswerPreview() {
       {HERO_PRODUCTS.map((h) => {
         const x = CATALOG.find((c) => c.id === h.id);
         return x ? (
-          <span key={h.id} className="tp-pop absolute hidden h-[72px] w-[96px] overflow-hidden rounded-[14px] border-[3px] border-white shadow-[var(--shadow-sticker)] lg:block" style={{ ...h.style, ['--d' as string]: h.d }} aria-hidden="true">
+          <a key={h.id} href={`${x.url}?utm_source=thrivepal&utm_medium=product&utm_campaign=home`} target="_blank" rel="noopener noreferrer" className="tp-pop absolute hidden h-[72px] w-[96px] overflow-hidden rounded-[14px] border-[3px] border-white shadow-[var(--shadow-sticker)] transition-transform hover:scale-105 lg:block" style={{ ...h.style, ['--d' as string]: h.d }} aria-label={`${x.name} on Man Matters`}>
             <Image src={x.img} alt="" fill sizes="96px" className="object-cover" />
-          </span>
+          </a>
         ) : null;
       })}
       <div className="relative rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-sticker)] md:p-7">

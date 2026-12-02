@@ -308,9 +308,9 @@ export const STORYLINES: Storyline[] = [
       },
       {
         id: 'next', title: 'And it gives him a way forward.',
-        says: 'A doctor can suggest a different plan. The call is free.',
-        line: 'Not another brand. Tap “Book a free doctor call” for Rohan.',
-        narration: 'And it gives him a way forward. A doctor can suggest a different plan, and the call is free. Tap book a free doctor call, for Rohan.',
+        says: 'A Man Matters doctor can suggest a different plan.',
+        line: 'Not another brand. Tap “Talk to a Man Matters doctor” for Rohan.',
+        narration: 'And it gives him a way forward. A Man Matters doctor can suggest a different plan. Tap talk to a Man Matters doctor, for Rohan.',
         live: { screen: 'answer', target: 'next-step', label: 'Tap it', tap: 'next-step' },
       },
       {
@@ -330,7 +330,7 @@ export const STORYLINES: Storyline[] = [
         narration: 'An honest no keeps people too. Rohan stays with Man Matters, through a doctor, instead of quitting angry.',
         compare: {
           without: ['Keeps paying and hoping for months more', 'Or quits angry, and tells friends it’s a scam', 'Never finds out what would work for him'],
-          with: ['Gets a straight answer at week 20', 'Talks to a doctor, free, with his photos', 'Tries a new plan, still with Man Matters'],
+          with: ['Gets a straight answer at week 20', 'Talks to a Man Matters doctor, with his notes and photos', 'Tries a new plan, still with Man Matters'],
         },
       },
       yourTurn,

@@ -5,8 +5,9 @@ import { useEffect, useSyncExternalStore } from 'react';
 type Feature = 'llm' | 'stt' | 'tts';
 type Flags = Record<Feature, boolean>;
 const NONE: Flags = { llm: false, stt: false, tts: false };
-export interface AIStatus extends Flags { loaded: boolean; degraded: Flags }
-let state: AIStatus = { ...NONE, loaded: false, degraded: { ...NONE } };
+/** `google`: Google sign-in and Calendar are configured on the server. */
+export interface AIStatus extends Flags { loaded: boolean; degraded: Flags; google: boolean }
+let state: AIStatus = { ...NONE, loaded: false, degraded: { ...NONE }, google: false };
 const ls = new Set<() => void>();
 const emit = () => ls.forEach((l) => l());
 let inflight: Promise<AIStatus> | null = null;
@@ -17,9 +18,9 @@ export function loadAIStatus(): Promise<AIStatus> {
     inflight = fetch('/api/status', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : NONE))
       .catch(() => NONE)
-      .then((j: Partial<Flags>) => {
+      .then((j: Partial<Flags> & { google?: boolean }) => {
         const deg = readDegraded();
-        state = { llm: !!j.llm, stt: !!j.stt, tts: !!j.tts, loaded: true, degraded: deg };
+        state = { llm: !!j.llm, stt: !!j.stt, tts: !!j.tts, loaded: true, degraded: deg, google: !!j.google };
         emit();
         return state;
       });

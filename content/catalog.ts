@@ -17,6 +17,16 @@ export const CONCERNS: { id: Concern; label: string }[] = [
   { id: 'energy', label: 'Energy & stamina' },
 ];
 export const MM_HOME = 'https://manmatters.com/';
+/** Man Matters' verified doctors (hair, skin, nutrition) and how their consultation works — checked 3 Dec 2026. */
+export const MM_DOCTORS = 'https://manmatters.com/pages/experts-landing';
+/** The doctors page, tagged so Man Matters can see which consultations Thrivepal sent (no personal data). */
+export const doctorUrl = (from: string) => {
+  const u = new URL(MM_DOCTORS);
+  u.searchParams.set('utm_source', 'thrivepal');
+  u.searchParams.set('utm_medium', 'doctor');
+  u.searchParams.set('utm_campaign', from);
+  return u.toString();
+};
 
 export const findSku = (id?: string | null) => (id ? CATALOG.find((s) => s.id === id) : undefined);
 /** The closest catalogue item for a guide (examples and older treatments have no exact product). */
@@ -38,7 +48,7 @@ export function treatmentShort(j: Pick<Journey, 'skuId' | 'productId'>, card?: P
 }
 /** Where to reorder: the product page on manmatters.com. */
 /** The exact product page, tagged so Man Matters can see which reorders Thrivepal brought back (no personal data). */
-export const shopUrl = (j: Pick<Journey, 'skuId' | 'productId'>, medium: 'refill' | 'smaller_pack' = 'refill') => {
+export const shopUrl = (j: Pick<Journey, 'skuId' | 'productId'>, medium: 'refill' | 'smaller_pack' | 'product' = 'refill') => {
   const u = new URL(skuOf(j)?.url ?? MM_HOME);
   u.searchParams.set('utm_source', 'thrivepal');
   u.searchParams.set('utm_medium', medium);

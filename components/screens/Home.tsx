@@ -294,8 +294,8 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
           ) : (
             <div data-testid="info-not-covered">
               <p className="font-display text-[22px] font-bold leading-8">That isn’t in your product’s guide, so I won’t guess.</p>
-              <p className="mt-2 text-ink-soft">A doctor can answer it properly — the call is free, and I’ll write the notes.</p>
-              <div className="mt-5"><InkButton tone="doctor" href={journey.isSample ? '/' : `/doctor-summary/${journey.id}`} testId="info-doctor">Ask a doctor, free</InkButton></div>
+              <p className="mt-2 text-ink-soft">A doctor can answer it properly — Man Matters has verified doctors, and I’ll write your notes.</p>
+              <div className="mt-5"><InkButton tone="doctor" href={journey.isSample ? '/' : `/doctor-summary/${journey.id}`} testId="info-doctor">Ask a Man Matters doctor</InkButton></div>
             </div>
           )}
           <button type="button" onClick={() => { setStage('input'); setInfo(null); setText(''); }} className="mt-6 min-h-11 self-start font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid="info-ask-again">Ask something else</button>

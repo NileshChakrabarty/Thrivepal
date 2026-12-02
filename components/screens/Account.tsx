@@ -17,6 +17,7 @@ import { InkButton, MonoLabel, PageHeader } from '@/components/ui/base';
 import { Spot } from '@/components/illustrations/Spots';
 import { Avatar, AvatarPicker, avatarId, avatarValue } from '@/components/account/Avatar';
 import { endSession } from '@/lib/auth/session';
+import { ProductThumb } from '@/components/products/ProductThumb';
 
 const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none';
 
@@ -105,8 +106,9 @@ export function Account() {
         {(mine ?? []).length === 0 ? <p className="text-ink-soft">None yet. <Link href="/" className="font-semibold underline">Set one up</Link>.</p> : (
           <ul className="flex flex-col gap-2">
             {(mine ?? []).map((j, i) => (
-              <li key={j.id}>
-                <Link href="/" onClick={() => switchTreatment(j.id)} className="tp-press flex items-center justify-between gap-3 rounded-[20px] border border-line bg-card px-4 py-3 hover:border-ink">
+              <li key={j.id} className="flex items-center gap-3">
+                <ProductThumb journey={j} size={52} link className="!rounded-[14px]" />
+                <Link href="/" onClick={() => switchTreatment(j.id)} className="tp-press flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[20px] border border-line bg-card px-4 py-3 hover:border-ink">
                   <span className="min-w-0"><span className="discreet-hide block truncate font-bold">{treatmentShort(j, findProduct(j.productId))}</span><span className="discreet-only block font-bold">Treatment {i + 1}</span><span className="text-[14px] text-ink-soft">Started {formatDate(j.startDate)}</span></span>
                   <span className="shrink-0 rounded-full border border-ink/10 bg-marigold px-3 py-0.5 text-[14px] font-bold text-on-color">Week {weekOf(j.startDate, appNow())}</span>
                 </Link>

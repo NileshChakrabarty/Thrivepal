@@ -3,12 +3,12 @@
 // of his treatment: how far he's come, the stage he's in and what's normal there, the stages ahead and when it can
 // be fairly judged, his own words from the first day, and every answer since. Past, now, next.
 import Link from 'next/link';
-import { Camera, Check, Eye, MessageCircle } from 'lucide-react';
+import { Camera, Check, ExternalLink, Eye, MessageCircle } from 'lucide-react';
 import { useActiveJourney, useAnswers, usePhotos } from '@/lib/data/journey';
 import { answerHeadline, pickQuote } from '@/lib/answers/copy';
 import { nextCheckWeek, phaseFor } from '@/lib/answers/verdict';
 import { addDays, formatDate, toISODate } from '@/lib/utils/time';
-import { treatmentShort } from '@/content/catalog';
+import { shopUrl, skuOf, treatmentShort } from '@/content/catalog';
 import type { Verdict } from '@/lib/types';
 import { ArrowLink, PageHeader, Panel, cx } from '@/components/ui/base';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
@@ -79,7 +79,7 @@ export function Progress() {
       <section className="tp-rise grid items-center gap-6 overflow-hidden rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:grid-cols-[auto_minmax(0,1fr)_auto] md:p-7" aria-label="How far you’ve come" data-testid="progress-hero">
         <Growth stage={growthStage(stage, card.phases.length)} className="size-[132px] shrink-0 md:size-[156px]" label={`Stage ${stage + 1} of ${card.phases.length}: ${current.name}`} />
         <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-2"><ProductThumb journey={journey} size={22} className="!rounded-full" />Stage {stage + 1} of {card.phases.length}</p>
+          <p className="eyebrow flex items-center gap-2"><ProductThumb journey={journey} size={22} className="!rounded-full" link />Stage {stage + 1} of {card.phases.length}</p>
           <p className="mt-1 font-display text-[28px] font-extrabold leading-8 md:text-[34px] md:leading-10">{cap(current.name)}</p>
           <p className="mt-1 text-[16px] leading-6 text-ink-soft">{current.whatsNormal}</p>
           <ul className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">
@@ -87,6 +87,11 @@ export function Progress() {
             {checkAt > week && <li className="rounded-full bg-wash px-3 py-1.5">Check-in at week {checkAt}</li>}
             <li className={cx('rounded-full px-3 py-1.5 text-on-color', judgeIn > 0 ? 'bg-[#ffefcc]' : 'bg-normal-soft')}>{judgeIn > 0 ? `${judgeIn} week${judgeIn === 1 ? '' : 's'} until a fair judgement` : 'Given a fair try'}</li>
           </ul>
+          {skuOf(journey) && (
+            <a href={shopUrl(journey, 'product')} target="_blank" rel="noopener noreferrer" className="discreet-hide mt-3 inline-flex min-h-10 items-center gap-1.5 text-[14px] font-bold underline decoration-marigold decoration-2 underline-offset-[5px]" data-testid="view-on-mm">
+              View {skuOf(journey)!.name} on Man Matters <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          )}
           {checkAt > week && !journey.isSample && (
             <AddToCalendar className="mt-4" id={`check-${journey.id}-${checkAt}`} date={addDays(journey.startDate, checkAt * 7)} path="/"
               title="Check-in: how’s it going? (thrivepal)" body={`Week ${checkAt}. Open thrivepal and tell me how it’s going — I’ll compare it with when you started.`} label={`Remind me at week ${checkAt}`} />

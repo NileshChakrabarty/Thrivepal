@@ -81,11 +81,11 @@ function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
       </Screen>
     );
   return (
-    <Screen title={`Reorder ${treatmentShort(journey, card)}?`} line={!journey.lastRefillDate && daysLeft <= 0 ? `Week ${week}. No order logged yet — if you got a pack recently, tap “I just got a new pack”.` : `Week ${week}. About ${Math.max(0, daysLeft)} days left${daysLeft <= s.courierDelayDays + 3 ? ' — order soon, delivery can take a while.' : '.'}`} testId="refill-flow" top={<Switcher />}>
+    <Screen title={<>Reorder <Named name={treatmentShort(journey, card)} />?</>} line={!journey.lastRefillDate && daysLeft <= 0 ? `Week ${week}. No order logged yet — if you got a pack recently, tap “I just got a new pack”.` : `Week ${week}. About ${Math.max(0, daysLeft)} days left${daysLeft <= s.courierDelayDays + 3 ? ' — order soon, delivery can take a while.' : '.'}`} testId="refill-flow" top={<Switcher />}>
       {sku && (
         <a href={url} target="_blank" rel="noopener noreferrer" className="mb-4 flex items-center gap-4 rounded-[20px] border border-line bg-card p-3 hover:border-ink" data-testid="refill-product">
-          <span className="relative size-[72px] shrink-0 overflow-hidden rounded-[14px] border border-ink/10 bg-[#eef3fb]"><Image src={sku.img} alt="" fill sizes="72px" className="object-cover" /></span>
-          <span className="min-w-0"><span className="line-clamp-2 font-bold leading-5">{sku.name}</span><span className="text-[14px] font-semibold text-ink-soft">₹{sku.price.toLocaleString('en-IN')} on manmatters.com</span></span>
+          <span className="discreet-hide relative size-[72px] shrink-0 overflow-hidden rounded-[14px] border border-ink/10 bg-[#eef3fb]"><Image src={sku.img} alt="" fill sizes="72px" className="object-cover" /></span>
+          <span className="min-w-0"><span className="discreet-hide line-clamp-2 font-bold leading-5">{sku.name}</span><span className="discreet-only block font-bold leading-5">Your treatment</span><span className="text-[14px] font-semibold text-ink-soft">₹{sku.price.toLocaleString('en-IN')} on manmatters.com</span></span>
         </a>
       )}
       <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="tp-press flex min-h-14 items-center justify-center gap-2 rounded-full border border-ink/10 bg-marigold px-6 text-[18px] font-bold text-on-color" data-testid="refill-yes">
@@ -110,9 +110,9 @@ function Switcher() {
   if (!mine || mine.length < 2 || !journey) return null;
   return (
     <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Which treatment" data-testid="decide-switcher">
-      {mine.map((j) => (
+      {mine.map((j, i) => (
         <button key={j.id} type="button" onClick={() => switchTreatment(j.id)} aria-pressed={j.id === journey.id} className={cx('tp-press min-h-10 max-w-full truncate rounded-full border-2 px-4 text-[14px] font-bold', j.id === journey.id ? 'border-ink bg-ink text-cream' : 'border-line-strong bg-card')}>
-          {treatmentShort(j)}
+          <span className="discreet-hide">{treatmentShort(j)}</span><span className="discreet-only">Treatment {i + 1}</span>
         </button>
       ))}
     </div>
@@ -152,7 +152,7 @@ function Stop({ ctx }: { ctx: Ctx }) {
 
   if (!reason)
     return (
-      <Screen title={`What’s making you stop ${treatmentShort(journey, c)}?`} line="Any answer is fine. I’ll only show you what helps with it." testId="stop-flow" top={<Switcher />}>
+      <Screen title={<>What’s making you stop <Named name={treatmentShort(journey, c)} />?</>} line="Any answer is fine. I’ll only show you what helps with it." testId="stop-flow" top={<Switcher />}>
         <div>
           {REASONS.map((r) => (
             <RuledOption key={r.key} onClick={() => (r.key === 'other' ? setTyping(true) : pick(r.key))} testId={`reason-${r.key}`}>
@@ -235,7 +235,7 @@ function Stop({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function Screen({ title, line, children, testId, top }: { title: string; line?: string; children: React.ReactNode; testId: string; top?: React.ReactNode }) {
+function Screen({ title, line, children, testId, top }: { title: React.ReactNode; line?: string; children: React.ReactNode; testId: string; top?: React.ReactNode }) {
   const stop = useSearchParams().get('mode') === 'stop';
   return (
     <div className="flex w-full flex-1 flex-col" data-testid={testId}>
@@ -247,4 +247,9 @@ function Screen({ title, line, children, testId, top }: { title: string; line?: 
       <p className="mt-5 max-w-[720px] text-[14px] text-ink-soft">{stop ? 'Leaving is always one tap. I’ll only show what helps with your reason.' : 'Orders happen on manmatters.com. I just keep track of when you’ll run out.'}</p>
     </div>
   );
+}
+
+/** A product name that discreet mode replaces with "your treatment". */
+function Named({ name }: { name: string }) {
+  return <><span className="discreet-hide">{name}</span><span className="discreet-only">your treatment</span></>;
 }

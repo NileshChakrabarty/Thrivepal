@@ -1,6 +1,6 @@
 // More than one treatment: add, switch, and every per-treatment screen follows the one you picked.
 import { expect, test } from '@playwright/test';
-import { setupTyped, v, gotoReady } from './helpers';
+import { setupTyped, tapUntil, v, gotoReady } from './helpers';
 
 test('two treatments: add from Home, switch, menu lists both, refill links to that product on manmatters.com', async ({ page }) => {
   await page.context().route('https://manmatters.com/**', (r) => r.fulfill({ body: 'Man Matters' }));
@@ -84,4 +84,19 @@ test('keyboard: the menu takes focus when it opens, keeps Tab inside, and gives 
   expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="menu"]'))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(v(page, 'menu-button')).toBeFocused();
+});
+
+test('discreet mode: the product name appears nowhere on screen — pages, headlines, lists, the bell', async ({ page }) => {
+  await setupTyped(page, 't-booster'); // Shilajit Gummies
+  await gotoReady(page, '/privacy');
+  await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'true');
+  for (const path of ['/', '/progress', '/decide?mode=refill', '/decide?mode=stop', '/account', '/privacy', '/answers', '/photos']) {
+    await gotoReady(page, path);
+    await page.waitForTimeout(600);
+    expect(await page.locator('body').innerText(), path).not.toMatch(/shilajit/i);
+  }
+  await gotoReady(page, '/');
+  await v(page, 'bell').click();
+  await expect(v(page, 'notifications')).toBeVisible();
+  expect(await page.locator('body').innerText()).not.toMatch(/shilajit/i);
 });

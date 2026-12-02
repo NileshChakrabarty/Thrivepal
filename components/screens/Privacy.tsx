@@ -66,9 +66,9 @@ export function Privacy() {
         <h2 className="pt-5 font-display text-[20px] font-extrabold">Your treatments</h2>
         <p className="text-small text-ink-soft">Got the start date wrong? Fix it here. Weeks and answers follow it.</p>
         {(mine ?? []).length === 0 && <p className="py-4 text-ink-soft">None yet.</p>}
-        {(mine ?? []).map((j) => (
+        {(mine ?? []).map((j, i) => (
           <label key={j.id} className="flex min-h-[64px] flex-wrap items-center justify-between gap-3 border-b-2 border-line py-3 last:border-b-0">
-            <span className="min-w-0"><span className="block truncate text-[16px] font-bold">{treatmentShort(j)}</span><span className="text-small text-ink-soft">Started on</span></span>
+            <span className="min-w-0"><span className="discreet-hide block truncate text-[16px] font-bold">{treatmentShort(j)}</span><span className="discreet-only block text-[16px] font-bold">Treatment {i + 1}</span><span className="text-small text-ink-soft">Started on</span></span>
             <input type="date" value={j.startDate} max={toISODate(appNow())} aria-label={`Start date for ${treatmentShort(j)}`} onChange={async (e) => { const v = e.target.value; if (!v || v > toISODate(appNow())) return; await db().journeys.update(j.id, { startDate: v }); setDateSaved(j.id); }} className="min-h-11 rounded-full border border-line-strong bg-card px-4 font-semibold focus:border-ink focus:outline-none" data-testid={`start-${j.id}`} />
             {dateSaved === j.id && <span role="status" className="w-full text-[14px] font-semibold text-teal-ink">Saved.</span>}
           </label>

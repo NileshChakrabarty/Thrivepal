@@ -51,7 +51,7 @@ export function HomeTop({ journey, card, week }: { journey: Journey; card: Produ
       {addedJourney && (
         <div className="tp-drop mb-5 flex items-start gap-3 rounded-[16px] bg-mint p-4 text-on-color" role="status" data-testid="just-added">
           <p className="flex-1 text-[16px] font-semibold leading-6">
-            Added <span className="font-bold">{treatmentShort(addedJourney)}</span>. Using anything else from Man Matters?{' '}
+            Added <span className="discreet-hide font-bold">{treatmentShort(addedJourney)}</span><span className="discreet-only font-bold">your treatment</span>. Using anything else from Man Matters?{' '}
             <Link href="/add" onClick={dismiss} className="font-bold underline underline-offset-4" data-testid="add-another">Add it too</Link>
           </p>
           <button type="button" onClick={dismiss} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-card/60" aria-label="Dismiss"><X size={18} strokeWidth={2.25} /></button>

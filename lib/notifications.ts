@@ -3,6 +3,7 @@
 //  • a check-in I promised is due (or is next week)
 //  • a pack is running low / may have run out / no order logged yet
 //  • he has reached the week a treatment can be fairly judged
+// Titles never name the product (discreet mode hides the body, where the name goes).
 // "Seen" is remembered on this device so the dot only shows for something new.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSyncExternalStore } from 'react';
@@ -64,7 +65,7 @@ export function useNotifications(active?: Journey | null) {
       else if (left <= 0)
         out.push({ id: `out-${j.id}-${j.lastRefillDate}`, kind: 'refill', journeyId: j.id, href: '/decide?mode=refill', urgent: true, title: 'You may have run out', body: `${name}: reorder, or tell me you already have a new pack.` });
       else if (shouldRefillEarly(left))
-        out.push({ id: `low-${j.id}-${j.lastRefillDate ?? j.startDate}`, kind: 'refill', journeyId: j.id, href: '/decide?mode=refill', title: `About ${left} days of ${name} left`, body: 'Delivery takes a few days, so now is a good time.' });
+        out.push({ id: `low-${j.id}-${j.lastRefillDate ?? j.startDate}`, kind: 'refill', journeyId: j.id, href: '/decide?mode=refill', title: `About ${left} days left`, body: `${name}: delivery takes a few days, so now is a good time.` });
 
     }
     return out.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent));

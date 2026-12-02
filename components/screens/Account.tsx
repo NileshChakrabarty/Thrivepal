@@ -7,7 +7,7 @@ import { Eye, EyeOff, Trophy } from 'lucide-react';
 import { treatmentShort } from '@/content/catalog';
 import { findProduct } from '@/content/products';
 import { switchTreatment, useMyJourneys } from '@/lib/journey';
-import { appNow } from '@/lib/settings';
+import { appNow, useSettings } from '@/lib/settings';
 import { formatDate, weekOf } from '@/lib/time';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { authClient, useSession } from '@/lib/auth-client';
@@ -96,10 +96,10 @@ export function Account() {
         </div>
         {(mine ?? []).length === 0 ? <p className="text-ink-soft">None yet. <Link href="/" className="font-semibold underline">Set one up</Link>.</p> : (
           <ul className="flex flex-col gap-2">
-            {(mine ?? []).map((j) => (
+            {(mine ?? []).map((j, i) => (
               <li key={j.id}>
                 <Link href="/" onClick={() => switchTreatment(j.id)} className="tp-press flex items-center justify-between gap-3 rounded-[20px] border border-line bg-card px-4 py-3 hover:border-ink">
-                  <span className="min-w-0"><span className="block truncate font-bold">{treatmentShort(j, findProduct(j.productId))}</span><span className="text-[14px] text-ink-soft">Started {formatDate(j.startDate)}</span></span>
+                  <span className="min-w-0"><span className="discreet-hide block truncate font-bold">{treatmentShort(j, findProduct(j.productId))}</span><span className="discreet-only block font-bold">Treatment {i + 1}</span><span className="text-[14px] text-ink-soft">Started {formatDate(j.startDate)}</span></span>
                   <span className="shrink-0 rounded-full border border-ink/10 bg-marigold px-3 py-0.5 text-[14px] font-bold text-on-color">Week {weekOf(j.startDate, appNow())}</span>
                 </Link>
               </li>
@@ -165,11 +165,13 @@ function MemberCard({ since, standing, journeys }: { since: Date; standing: { me
   const longest = [...journeys].sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   const card = longest ? findProduct(longest.productId) : undefined;
   const weeks = longest ? weekOf(longest.startDate, appNow()) : 0;
+  const { discreet } = useSettings();
+  const named = (j: import('@/lib/types').Journey, c: import('@/lib/types').ProductCard) => (discreet ? 'your treatment' : treatmentShort(j, c));
   let line = 'Every week you stay with it is a week closer to knowing if it works.';
   if (standing?.top != null) line = `You’re in the top ${standing.top}% of Thrivepal members for sticking with a treatment.`;
   else if (longest && card) line = weeks >= card.judgeAtWeek
-    ? `${weeks} weeks of ${treatmentShort(longest, card)}. You’ve stayed long enough to judge it fairly — that’s the hard part done.`
-    : `Week ${weeks} of ${treatmentShort(longest, card)}. ${card.judgeAtWeek - weeks} more week${card.judgeAtWeek - weeks === 1 ? '' : 's'} to week ${card.judgeAtWeek}, when it’s fair to judge.`;
+    ? `${weeks} weeks of ${named(longest, card)}. You’ve stayed long enough to judge it fairly — that’s the hard part done.`
+    : `Week ${weeks} of ${named(longest, card)}. ${card.judgeAtWeek - weeks} more week${card.judgeAtWeek - weeks === 1 ? '' : 's'} to week ${card.judgeAtWeek}, when it’s fair to judge.`;
   return (
     <section className="tp-pop relative overflow-hidden rounded-[20px] border border-ink/10 bg-marigold p-5 text-on-color shadow-[var(--shadow-sticker)] md:p-7" aria-label="Your membership" data-testid="member-card">
       <div className="flex items-start gap-4">

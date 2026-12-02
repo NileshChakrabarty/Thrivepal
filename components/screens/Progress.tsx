@@ -3,7 +3,7 @@
 // of his treatment: how far he's come, the stage he's in and what's normal there, the stages ahead and when it can
 // be fairly judged, his own words from the first day, and every answer since. Past, now, next.
 import Link from 'next/link';
-import { Camera, Check, MessageCircle } from 'lucide-react';
+import { Camera, Check, Eye, MessageCircle } from 'lucide-react';
 import { useActiveJourney, useAnswers, usePhotos } from '@/lib/journey';
 import { answerHeadline, pickQuote } from '@/lib/copy';
 import { nextCheckWeek, phaseFor } from '@/lib/verdict';
@@ -135,7 +135,7 @@ export function Progress() {
         <ul className="grid content-start gap-2.5">
           {card.signalsOfWorking.map((sig) => (
             <li key={sig} className="flex items-center gap-3 rounded-[14px] bg-card px-4 py-3 text-[15px] font-semibold shadow-[var(--shadow-card)]">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-normal-soft text-normal" aria-hidden="true"><Check size={15} strokeWidth={3} /></span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-wash text-ink" aria-hidden="true"><Eye size={15} strokeWidth={2.5} /></span>
               {sig}
             </li>
           ))}

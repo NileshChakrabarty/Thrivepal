@@ -215,6 +215,8 @@ Every screen: one question or statement as the title (≈ 8 words) plus at most 
 - Rate limiting is in-memory per serverless instance (fine for a demo, not for abuse at scale).
 - No ordering, payments or Man Matters integration: “Reorder” opens the real product page, and nothing is bought inside Thrivepal.
 - **Account standing** (“top X% of Thrivepal members for sticking with a treatment”) is computed from Thrivepal's own members only, and shown only once there are 20+; it is never a claim about Man Matters' customers.
+- **Sync conflicts:** last write wins per record. Most records are written once (answers, photos, events); a treatment edited on two offline devices keeps whichever syncs last.
+- **Rate limits:** AI and voice routes use an in-memory token bucket per instance, plus Better Auth's database-backed limit on sign-in/sign-up. Enough for a concept; a shared store (e.g. Redis) would make limits global.
 - **Check-ins** (“I'll check in with you at week 10”) wait on Home and in the bell when that week comes, and can be added to his calendar; there are no push notifications.
 
 ## Deployment

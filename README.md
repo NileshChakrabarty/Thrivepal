@@ -70,7 +70,8 @@ flowchart LR
 
 - **The answer is never decided by AI.** `lib/verdict.ts` applies rules R0–R12 (first match wins) and records `ruleId` on the answer (`data-rule` in the page, for reviewers). The language model only writes the words, under constraints (no promises, no diagnosis, ≤ 2 sentences, quotes verbatim — checked client-side — template used if anything fails).
 - **Red flags** (chest pain, palpitations, dizziness, fainting, swelling, breathing trouble, self-harm — in English, and also when typed in Hindi or Hinglish as a safety net) are detected locally *before* any AI call and show only the safety card (112; Tele-MANAS 14416).
-- **Photos are asked for only when they can change the answer** (e.g. no hair-fall photo in weeks 2–8, where more hair fall is normal whatever the count).
+- **Past the fair week, his own word counts** (`R7_no_change_reported`): with no photo to compare (energy, dandruff, a skipped or blurry photo), "no change" after the product's judge week routes to a free doctor call instead of "too early" forever.
+- **Photos where results can be seen:** every hair, beard and scalp product asks for one starting photo of the spot he picks (hairline / temples / crown, a beard side, or a scalp close-up); energy products never do. Later photos line up against a ghost of the first and are compared in plain words — less / about the same / more scalp (or skin) showing, with how sure — never a count. During a question, a photo is asked for only when it can change the answer.
 
 ## The guided stories (`/story`)
 
@@ -114,7 +115,13 @@ Each story stays with one person, one idea per step (14–15 steps):
 - Every data route reads the user from the session; ids from the browser are never trusted, and one user can't read or overwrite another's rows or files (tested).
 - Sign out clears the device. Signing in as someone else on the same device clears the previous person's data first. The first sign-in on a device uploads anything made there before.
 - "Delete everything" removes the account's records and files on the server and this device; "Delete my account" also removes the account.
-- AI and voice routes require a signed-in user.
+- AI and voice routes require a signed-in user, are rate-limited per device, and validate input size and shape.
+- Sync refuses treatments without a valid start date; aggregates parse dates in code, so one bad row can't break a page for everyone.
+- Every response carries security headers: no framing (`X-Frame-Options`, `frame-ancestors 'none'`), `nosniff`, strict referrer, camera/mic for this site only, HSTS.
+
+**For Man Matters.** "Reorder on Man Matters" opens that exact product page tagged `utm_source=thrivepal&utm_medium=refill&utm_campaign=<guide>` (no personal data), so reorders Thrivepal brings back appear in Man Matters' analytics; For Mosaic shows reorders and how many came before a gap.
+
+**Reminders without nagging.** Check-ins and reorder dates can be added to his own calendar (`.ics`, 9 am alert) with titles that never name the product. The bell lists only what needs him: a due check-in, a pack running low, the week a treatment can be fairly judged.
 
 **Run locally with the database.** `vercel env pull .env.local` (or copy `.env.example` and fill it), then `npm run db:migrate` and `npm run dev`. Schema changes: edit `lib/server/db/schema.ts`, `npm run db:generate`, commit the SQL, `npm run db:migrate`.
 
@@ -144,14 +151,21 @@ With any key missing the app still works end to end, and a small “Some feature
 ### Tests
 
 ```bash
-npm test            # 79 unit tests: answer rules R0–R12, week/supply, fallbacks (incl. Hindi/Hinglish red-flag safety net), quality checks, WAV, examples, seed
-npm run test:e2e    # 15 Playwright tests: each example in ≤ 3 clicks with zero AI requests, desktop two-column layout, own setup typed-only,
-                    # photo only when it helps, red flags, six stop reasons, refill, discreet mode, time travel, delete everything
+npm test            # 170 unit tests: answer rules R0–R12 (incl. R7 reported), week/supply, fallbacks, red flags, quality checks, WAV, examples, seed
+npm run test:e2e    # 56 Playwright tests: examples in ≤ 3 clicks with zero AI requests, setup per product, photos per product and per spot,
+                    # data per account (another account can't read, see or overwrite it), delete everything incl. files, stop reasons,
+                    # refill links, calendar reminders, menu height + keyboard focus, dark-mode axe, security headers
+./scripts/ship-check.sh        # types + copy rules + unit + e2e (fresh build); nothing is pushed unless all green
+node tests/qa/tools/audit.mjs  # every screen, phone + laptop, light/dark/discreet: screenshots + sideways-scroll check
+node tests/qa/tools/a11y.mjs   # WCAG 2.2 AA (axe) on 14 screens × light/dark × phone/laptop
+node tests/qa/tools/probe-products.mjs  # every product × every worry chip → the answer each gives
 npm run check:copy  # fails if a banned concept word ("journey", "doubt", "day one", "verdict", …) appears in any user-facing string
 npm run screens     # every screen at 1440×900 and 390×844 → docs/screens (needs a running server on :3100)
 ```
 
 ## Design
+
+**Current (v3):** a website — one top bar with the week, a bell and a menu; every page opens with a small label, one headline, one line and at most one action; soft cards, a dark primary button, colour only where it means something (marigold = action, category colour = treatment, answer colours = verdict); real Man Matters product photos to show which product, and original illustrations (a plant that grows one stage per phase of the treatment). English only.
 
 `DESIGN.md` (v2) overrides PRD §13: **website first, warm and vibrant.** Cream page, flat solid colour blocks (marigold, tomato, teal, cobalt, lime, blush, sky, mint), Bricolage Grotesque headings, Plus Jakarta Sans body with tabular numbers, 28px rounded cards, pill buttons, a 4px ink “sticker” shadow only on the question and answer cards, flat bold SVG illustrations with 2.5px ink outlines. Answer colours: normal `#1FA463`, too early `#E89B00`, doctor `#2F5BFF`, safety `#D92D20` — always with a heading and an icon, never colour alone. Light is the default; dark exists only as a setting. No gradients, glass, sparkles, chat bubbles or emoji.
 
@@ -201,7 +215,7 @@ Every screen: one question or statement as the title (≈ 8 words) plus at most 
 - Rate limiting is in-memory per serverless instance (fine for a demo, not for abuse at scale).
 - No ordering, payments or Man Matters integration: “Reorder” opens the real product page, and nothing is bought inside Thrivepal.
 - **Account standing** (“top X% of Thrivepal members for sticking with a treatment”) is computed from Thrivepal's own members only, and shown only once there are 20+; it is never a claim about Man Matters' customers.
-- **Check-ins** (“I'll check in with you at week 10”) wait on Home when that week comes; there are no push notifications yet.
+- **Check-ins** (“I'll check in with you at week 10”) wait on Home and in the bell when that week comes, and can be added to his calendar; there are no push notifications.
 
 ## Deployment
 

@@ -238,7 +238,7 @@ function AnswerPreview() {
         const x = CATALOG.find((c) => c.id === h.id);
         return x ? (
           <span key={h.id} className="tp-pop absolute hidden h-[72px] w-[96px] overflow-hidden rounded-[14px] border-[3px] border-white shadow-[var(--shadow-sticker)] lg:block" style={{ ...h.style, ['--d' as string]: h.d }} aria-hidden="true">
-            <Image src={x.img} alt="" fill sizes="96px" className="object-cover" priority />
+            <Image src={x.img} alt="" fill sizes="96px" className="object-cover" />
           </span>
         ) : null;
       })}

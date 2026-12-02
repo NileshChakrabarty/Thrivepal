@@ -62,11 +62,10 @@ export function WhereYouAre({ journey, card, week, showBefore = true, compact = 
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <MonoLabel as="h2" className="!text-on-color/75">What’s normal now</MonoLabel>
-              <p className="mt-1 flex items-center gap-2 text-[14px] font-bold">
+              <p className="mt-1 flex min-w-0 items-center gap-2 text-[14px] font-bold">
                 <ProductThumb journey={journey} size={22} className="!rounded-full" />
                 <span className="discreet-hide truncate">{treatmentShort(journey, card)}</span>
                 <span className="discreet-only">Your treatment</span>
-                <span className="text-on-color/80">· Week {week}</span>
               </p>
               <p className="mt-3 font-display text-[26px] font-extrabold leading-8 md:text-[30px] md:leading-9">{phase.name.charAt(0).toUpperCase() + phase.name.slice(1)}</p>
             </div>

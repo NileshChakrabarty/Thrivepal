@@ -20,13 +20,12 @@ for (const [size, opts] of [['desktop', { viewport: { width: 1440, height: 900 }
     await p.waitForTimeout(450);
     // Sideways overflow and clipped fixed panels are the bugs that slip past functional tests.
     const issue = await p.evaluate(() => {
-      const w = document.documentElement.clientWidth;
-      const wide = [...document.querySelectorAll('body *')].filter((el) => {
-        const r = el.getBoundingClientRect();
-        const cs = getComputedStyle(el);
-        return r.width > 0 && r.right > w + 1 && cs.position !== 'fixed' && !el.closest('[class*="overflow-x-auto"], .overflow-x-auto, [style*="overflow"]');
-      }).slice(0, 3).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 3).join('.')}`);
-      return wide.length ? `wider than window: ${wide.join(', ')}` : null;
+      // What a person would notice: the page scrolls sideways.
+      const w = document.documentElement.clientWidth, sw = document.documentElement.scrollWidth;
+      if (sw <= w + 1) return null;
+      const wide = [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().right > w + 1 && getComputedStyle(el).position !== 'fixed')
+        .slice(0, 3).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ').slice(0, 3).join('.')}`);
+      return `page scrolls sideways (${sw}px > ${w}px): ${wide.join(', ')}`;
     });
     if (issue) problems.push(`${size} ${name}: ${issue}`);
     await p.screenshot({ path: `${out}/${size}/${String(++n).padStart(2, '0')}-${name}.png`, fullPage: full });

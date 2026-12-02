@@ -10,7 +10,7 @@ export function AddTreatment() {
   const { data: session, isPending } = useSession();
   const router = useRouter();
   useEffect(() => { if (!isPending && !session) router.replace('/sign-in?next=/add'); }, [isPending, session, router]);
-  if (isPending) return <div className="flex-1" aria-busy="true" />;
+  if (isPending) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   if (!session) {
     return (
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4 pt-8" data-testid="add-signed-out">

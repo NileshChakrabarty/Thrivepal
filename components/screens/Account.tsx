@@ -12,7 +12,7 @@ import { formatDate, weekOf } from '@/lib/time';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { authClient, useSession } from '@/lib/auth-client';
 import { db } from '@/lib/db';
-import { flush, onSession } from '@/lib/sync/client';
+import { onSession } from '@/lib/sync/client';
 import { InkButton, MonoLabel, PageHeader } from '@/components/primitives/base';
 import { Spot } from '@/components/illustrations/Spots';
 import { Avatar, AvatarPicker, avatarId, avatarValue } from '@/components/Avatar';
@@ -49,7 +49,7 @@ export function Account() {
 
   // Account-only page: signed out → straight to sign in, and back here after.
   useEffect(() => { if (!isPending && !session) router.replace('/sign-in?next=/account'); }, [isPending, session, router]);
-  if (isPending) return <div className="flex-1" aria-busy="true" />;
+  if (isPending) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   if (!session) {
     return (
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-4 pt-8" data-testid="account-signed-out">

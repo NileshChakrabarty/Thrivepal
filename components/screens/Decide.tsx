@@ -34,7 +34,7 @@ export function Decide() {
   const [visit, setVisit] = useState(0);
   useLayoutEffect(() => { setVisit((n) => n + 1); }, []);
   const { journey, card, week, loading } = useActiveJourney();
-  if (loading) return <div className="flex-1" />;
+  if (loading) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   if (!journey || !card) {
     return (
       <Screen title="Set up your product first." testId="decide-empty">

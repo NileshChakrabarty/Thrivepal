@@ -180,7 +180,7 @@ export function Story() {
     },
   };
 
-  if (place === undefined) return <div className="flex-1" aria-busy="true" />;
+  if (place === undefined) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
 
   // ---------- the picker ----------
   if (!line || !beat) {

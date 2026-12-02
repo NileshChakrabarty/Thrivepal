@@ -56,7 +56,7 @@ export function DoctorSummary({ id }: { id: string }) {
   const saveQs = (next: string[]) => { setQs(next); try { localStorage.setItem(`tp-qs:${id}`, JSON.stringify(next)); } catch {} };
 
   const data = fromDb ?? fallback;
-  if (data === undefined) return <div className="flex-1" aria-busy="true" />;
+  if (data === undefined) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   if (data === null) return <p className="pt-6 text-ink-soft">These notes aren’t in your account.</p>;
   const { journey, answers, photos } = data;
   const card = findProduct(journey.productId)!;

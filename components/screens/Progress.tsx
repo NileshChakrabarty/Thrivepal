@@ -38,7 +38,7 @@ export function Progress() {
   const { journey, card, week } = useActiveJourney();
   const answers = useAnswers(journey?.id);
   const photos = usePhotos(journey?.id);
-  if (!journey || !card || !answers || !photos) return <div className="flex-1" />;
+  if (!journey || !card || !answers || !photos) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
 
   const name = treatmentShort(journey, card);
   const end = card.courseWeeks;

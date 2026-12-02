@@ -269,7 +269,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
     })();
   }, [stage, cls, journey, card, week, text, mode, effectKey, triggers, rumourKey, worth, smell, texture, audio, openAnswer, persona]);
 
-  if (!journey || !card) return <div className="flex-1" />;
+  if (!journey || !card) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   const dueCheckIn = checkIn && checkIn.week < checkIn.at && week >= checkIn.at ? checkIn : null;
   if (stage === 'safety' && safety) return <div className="mx-auto w-full max-w-[640px] pt-6"><SafetyCard kind={safety} /></div>;
   if (inlineAnswer)

@@ -17,7 +17,7 @@ const DOT: Record<Verdict, string> = { on_track: 'bg-normal', too_early: 'bg-ear
 export function PastAnswers() {
   const { journey } = useActiveJourney();
   const answers = useAnswers(journey?.id);
-  if (!answers) return <div className="flex-1" />;
+  if (!answers) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   const list = [...answers].reverse().filter((a) => !a.safety);
   return (
     <div className="flex w-full flex-1 flex-col" data-testid="past-answers">
@@ -50,7 +50,7 @@ export function MyPhotos() {
   const [taking, setTaking] = useState(false);
   const [just, setJust] = useState<string | null>(null);
   useEffect(() => { if (new URLSearchParams(window.location.search).get('take') === '1') setTaking(true); }, []);
-  if (!photos || !journey || !card) return <div className="flex-1" />;
+  if (!photos || !journey || !card) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   const visual = wantsPhoto(card);
   const sorted = [...photos].sort((a, b) => a.week - b.week || a.takenAt.localeCompare(b.takenAt));
   // One comparison per spot: the first photo of that spot against the latest.

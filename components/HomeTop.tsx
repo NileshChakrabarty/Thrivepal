@@ -18,10 +18,9 @@ import { daysOfSupplyLeft, shouldRefillEarly } from '@/lib/supply';
 import { nextCheckWeek } from '@/lib/verdict';
 import { weekOf } from '@/lib/time';
 import type { Journey, ProductCard } from '@/lib/types';
-import { ArrowLink, Panel, cx } from '@/components/primitives/base';
-import { Growth, growthStage, Spot } from '@/components/illustrations/Spots';
+import { cx } from '@/components/primitives/base';
+import { Spot } from '@/components/illustrations/Spots';
 import { wantsPhoto } from '@/components/TakePhoto';
-import { phaseFor } from '@/lib/verdict';
 import { ProductThumb } from '@/components/ProductThumb';
 
 function greeting(d: Date) {

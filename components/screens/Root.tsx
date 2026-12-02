@@ -12,9 +12,10 @@ export function Root() {
   const { journey, loading } = useActiveJourney();
   const { data: session, isPending } = useSession();
   const sync = useSyncState();
-  if (loading) return <div className="flex-1" aria-busy="true" />;
+  // Placeholders hold the page's height, so the footer doesn't jump when the content arrives (layout shift).
+  if (loading) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   if (journey?.isSample) return <Home key={journey.id} />; // examples work without an account
-  if (isPending) return <div className="flex-1" aria-busy="true" />;
+  if (isPending) return <div className="min-h-[100dvh] flex-1" aria-busy="true" />;
   if (!session) return <Welcome />;
   // Wait for the account to load before offering setup (a returning user on a new device has a treatment).
   if (sync !== 'ready' && sync !== 'offline' && !journey) return <div className="mx-auto w-full max-w-[640px] pt-10" data-testid="loading-account"><Thinking line="Loading your account…" /></div>;

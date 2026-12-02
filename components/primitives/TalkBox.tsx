@@ -8,7 +8,7 @@ import { compressWaveform } from '@/lib/wave';
 import { setSettings, useSettings } from '@/lib/settings';
 import { sttUsable, loadAIStatus } from '@/lib/ai/status';
 import { startBrowserRecognition, transcribeOnServer } from '@/lib/voice/stt';
-import { InkButton, cx } from './base';
+import { InkButton } from './base';
 
 const MAX_S = 30;
 

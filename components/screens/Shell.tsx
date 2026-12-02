@@ -4,13 +4,12 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Journey, ProductCard } from '@/lib/types';
-import { phaseLine, pickQuote } from '@/lib/copy';
+import { phaseLine } from '@/lib/copy';
 import { treatmentShort } from '@/content/catalog';
 import { phaseFor } from '@/lib/verdict';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
 import { CATEGORY } from '@/components/illustrations/brand';
-import { MonoLabel, SerifQuote } from '@/components/primitives/base';
-import { PlayStrip } from '@/components/primitives/media';
+import { MonoLabel } from '@/components/primitives/base';
 import { ProductThumb } from '@/components/ProductThumb';
 import { StartingPoint } from '@/components/StartingPoint';
 
@@ -51,7 +50,6 @@ export function ProgressStrip({ card, week }: { card: ProductCard; week: number 
 
 export function WhereYouAre({ journey, card, week, showBefore = true, compact = false }: { journey: Journey; card: ProductCard; week: number; showBefore?: boolean; compact?: boolean }) {
   const cat = CATEGORY[card.category];
-  const quote = pickQuote(journey.baseline.transcript, 20);
   const phase = phaseFor(card, week);
   const i = card.phases.indexOf(phase);
   const next = card.phases[i + 1];

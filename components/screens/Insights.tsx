@@ -10,7 +10,6 @@ import { findProduct } from '@/content/products';
 import { median } from '@/lib/verdict';
 import { formatDate } from '@/lib/time';
 import type { InsightEvent, QuitReason } from '@/lib/types';
-import { MonoLabel } from '@/components/primitives/base';
 import { TYPE_TONES } from '@/components/insights/Charts';
 
 const DoubtByWeek = dynamic(() => import('@/components/insights/Charts').then((m) => m.DoubtByWeek), { ssr: false, loading: () => <div className="h-[200px]" /> });

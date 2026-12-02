@@ -66,7 +66,7 @@ export function WhereYouAre({ journey, card, week, showBefore = true, compact = 
                 <ProductThumb journey={journey} size={22} className="!rounded-full" />
                 <span className="discreet-hide truncate">{treatmentShort(journey, card)}</span>
                 <span className="discreet-only">Your treatment</span>
-                <span className="text-on-color/60">· Week {week}</span>
+                <span className="text-on-color/80">· Week {week}</span>
               </p>
               <p className="mt-3 font-display text-[26px] font-extrabold leading-8 md:text-[30px] md:leading-9">{phase.name.charAt(0).toUpperCase() + phase.name.slice(1)}</p>
             </div>
@@ -74,7 +74,7 @@ export function WhereYouAre({ journey, card, week, showBefore = true, compact = 
           </div>
           <p className="mt-2 text-[16px] font-medium leading-6" data-testid="phase-line">{phase.whatsNormal}</p>
           {next && next.fromWeek < Math.max(card.courseWeeks, week + 1) && (
-            <p className="mt-3 rounded-[12px] bg-card/60 px-3 py-2 text-[14px] leading-5"><span className="font-bold">Next, from week {next.fromWeek}:</span> {next.whatsNormal}</p>
+            <p className="mt-3 rounded-[12px] border border-on-color/20 px-3 py-2 text-[14px] leading-5"><span className="font-bold">Next, from week {next.fromWeek}:</span> {next.whatsNormal}</p>
           )}
           <p className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold">
             <span className="underline decoration-on-color/40 decoration-2 underline-offset-[6px] group-hover:decoration-on-color">See every stage</span>

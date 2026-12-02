@@ -1,6 +1,7 @@
 // Regression tests for the bugs fixed after the QA pass (QA_REPORT.md §7). AI disabled, like the rest of e2e.
 import { expect, test } from '@playwright/test';
-import { exampleHome, setupTyped, signUp, v } from './helpers';
+import { exampleHome, openExample, setupTyped, signUp, v } from './helpers';
+import { AxeBuilder as Axe } from '@axe-core/playwright';
 
 test.use({
   launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
@@ -138,4 +139,20 @@ test('security headers on every page: no framing, no sniffing, strict referrer, 
   expect(h['x-content-type-options']).toBe('nosniff');
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(h['permissions-policy']).toContain('camera=(self)');
+});
+
+test('dark mode stays readable: no contrast or a11y violations on Home, Progress and the menu', async ({ page }) => {
+  await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('tp-settings') || '{}'); s.theme = 'night'; localStorage.setItem('tp-settings', JSON.stringify(s)); });
+  await openExample(page, 'kabir');
+  const scan = async () => (await new Axe({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map((x) => `${x.id}: ${x.nodes[0]?.target.join(' ')}`);
+  await page.waitForTimeout(1300);
+  expect(await scan()).toEqual([]);
+  await page.goto('/progress');
+  await v(page, 'progress').waitFor();
+  await page.waitForTimeout(1300);
+  expect(await scan()).toEqual([]);
+  await v(page, 'menu-button').click();
+  await v(page, 'menu').waitFor();
+  await page.waitForTimeout(500);
+  expect(await scan()).toEqual([]);
 });

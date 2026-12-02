@@ -5,14 +5,24 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { signIn, signUp } from '@/lib/auth-client';
 import { StepArt } from '@/components/illustrations/brand';
+import { Growth } from '@/components/illustrations/Spots';
 import { InkButton } from '@/components/primitives/base';
 
-function Card({ panel, art, children, testId }: { panel: string; art: 1 | 2 | 3 | 4; children: ReactNode; testId: string }) {
+function Card({ panel, art, children, testId, reasons }: { panel: string; art: 1 | 2 | 3 | 4; children: ReactNode; testId: string; reasons?: string[] }) {
   return (
     <div className="flex flex-1 items-start justify-center pt-2 md:pt-8" data-testid={testId}>
-      <div className="tp-pop flex w-full max-w-[760px] flex-col overflow-hidden rounded-[20px] border border-ink/10 bg-card md:min-h-[500px] md:flex-row">
-        <div className={`flex items-center justify-center gap-4 px-5 py-4 text-on-color md:w-1/3 md:py-10 ${panel}`}>
-          <StepArt step={art} className="size-16 md:size-32" />
+      <div className="tp-pop flex w-full max-w-[860px] flex-col overflow-hidden rounded-[24px] border border-line bg-card shadow-[var(--shadow-card)] md:min-h-[520px] md:flex-row">
+        <div className={`flex items-center gap-4 px-5 py-4 text-on-color md:w-[38%] md:flex-col md:items-start md:justify-center md:gap-6 md:px-8 md:py-10 ${panel}`}>
+          {reasons ? <Growth stage={4} className="size-16 shrink-0 md:size-36" /> : <StepArt step={art} className="size-16 md:size-32" />}
+          {reasons && (
+            <ul className="hidden flex-col gap-3 md:flex">
+              {reasons.map((r) => (
+                <li key={r} className="flex gap-2.5 text-[15px] font-semibold leading-5">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-card text-[12px] text-on-color" aria-hidden="true">✓</span>{r}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="flex flex-1 flex-col p-5 md:p-9">{children}</div>
       </div>
@@ -64,7 +74,7 @@ export function SignUpScreen() {
   };
 
   return (
-    <Card panel="bg-sky" art={2} testId="sign-up">
+    <Card panel="bg-[#ffefcc]" art={2} testId="sign-up" reasons={['Every answer compared with your own first day', 'One straight answer — on track, too early, or see a doctor', 'Private: discreet mode, delete anything', 'Free. Not an official Man Matters product.']}>
       <h1 className="text-h1">Create your account.</h1>
       <p className="mt-2 text-ink-soft">Your answers and photos stay with you, on any device.</p>
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>

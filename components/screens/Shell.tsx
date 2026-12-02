@@ -12,6 +12,7 @@ import { CATEGORY } from '@/components/illustrations/brand';
 import { MonoLabel, SerifQuote } from '@/components/primitives/base';
 import { PlayStrip } from '@/components/primitives/media';
 import { ProductThumb } from '@/components/ProductThumb';
+import { StartingPoint } from '@/components/StartingPoint';
 
 const SEGMENT = ['bg-marigold', 'bg-tomato', 'bg-teal', 'bg-cobalt', 'bg-lime'];
 
@@ -99,16 +100,7 @@ export function WhereYouAre({ journey, card, week, showBefore = true, compact = 
         </p>
       </Link>
       )}
-      {showBefore && <section className="hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:block md:p-6" aria-label="When you started">
-        <MonoLabel as="h2">Before</MonoLabel>
-        <p className="mb-2 font-display text-[19px] font-bold">When you started</p>
-        {quote ? <SerifQuote size="sm">{quote}</SerifQuote> : <p className="text-ink-soft">You didn’t say anything when you started.</p>}
-        {(journey.baseline.audioSrc || journey.baseline.audioBlobId) && (
-          <div className="mt-3">
-            <PlayStrip ticks={journey.baseline.waveform ?? []} src={journey.baseline.audioSrc} blobId={journey.baseline.audioBlobId} sample={journey.isSample} label="Play your first voice note" />
-          </div>
-        )}
-      </section>}
+      {showBefore && <StartingPoint journey={journey} card={card} />}
     </aside>
   );
 }

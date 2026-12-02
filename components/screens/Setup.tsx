@@ -13,7 +13,7 @@ import { BaselineSchema } from '@/lib/ai/schemas';
 import { detectRedFlag, extractBaselineFallback } from '@/lib/classify';
 import { analyzeLabel } from '@/lib/analyze';
 import { appNow, setSettings } from '@/lib/settings';
-import { addDays, toISODate } from '@/lib/time';
+import { addDays, toISODate, weekOf } from '@/lib/time';
 import { seededWaveform } from '@/lib/wave';
 import { STARTING_CHIPS } from '@/lib/chips';
 import type { Journey, PhotoRef, ProductCard } from '@/lib/types';
@@ -54,6 +54,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
 
   const card: ProductCard | undefined = findProduct(productId);
   const wantsPhoto = wantsPhotoFor(card);
+  const joinWeek = startDate ? weekOf(startDate, appNow()) : 0;
   const order: StepId[] = ['product', 'start', 'bother', ...(wantsPhoto ? (['photo'] as StepId[]) : [])];
   const back = () => {
     if (step === 'scan') return setStep('product');
@@ -96,7 +97,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
       doseFrequency: standardDose,
       packDays: card.packOptions[0].days,
       refillDates: [],
-      baseline: { transcript, audioBlobId, waveform: voice?.waveform ?? (transcript ? seededWaveform(transcript.length, 44) : undefined), markers, photos },
+      baseline: { transcript, audioBlobId, waveform: voice?.waveform ?? (transcript ? seededWaveform(transcript.length, 44) : undefined), markers, photos, ...(transcript ? { recordedWeek: joinWeek, recordedAt: new Date().toISOString() } : {}) },
       nudgesOn: false,
       createdAt: new Date().toISOString(),
     };
@@ -201,8 +202,9 @@ export function Setup({ adding = false }: { adding?: boolean }) {
 
           {visible === 'bother' && card && (
             <>
-              <h1 className="text-h1">What’s bothering you most right now?</h1>
-              <p className="mb-6 mt-2 text-ink-soft">Say it, type it or tap below.</p>
+              <p className="eyebrow mb-2">Your starting point</p>
+              <h1 className="text-h1">{joinWeek <= 1 ? 'How is it today, in your own words?' : `You’re about ${joinWeek} weeks in. How is it now?`}</h1>
+              <p className="mb-6 mt-2 text-ink-soft">In a few weeks I’ll show you this next to how it is then — that’s how you’ll see real change. Say it, type it or tap below.</p>
               <TalkBox text={text} onText={setText} onVoice={setVoice} submitLabel="Next" onSubmit={(t) => nextAfterBother(t)} placeholder="Or type here…" testId="bother">
                 <div className="flex flex-wrap gap-2.5">
                   {STARTING_CHIPS[card.category].map((c) => {
@@ -223,7 +225,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
                 </div>
               </TalkBox>
               <button type="button" onClick={() => { setText(''); setVoice(null); nextAfterBother(); }} className="mt-6 min-h-11 self-start font-semibold text-ink-soft underline underline-offset-[6px] hover:text-ink" data-testid="skip-bother">
-                Skip
+                Skip for now — you can add it later
               </button>
             </>
           )}

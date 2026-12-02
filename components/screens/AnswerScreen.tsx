@@ -65,6 +65,7 @@ export function AnswerScreen({ id, onHome, onNextStep }: { id: string; onHome?: 
       onHome={onHome}
       onNextStep={onNextStep}
       then={{
+        week: journey.baseline.recordedWeek,
         quote: answer.then.quote,
         markers: answer.then.markers,
         photo: byId(answer.then.photoId),

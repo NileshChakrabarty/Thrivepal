@@ -14,6 +14,7 @@ import { ArrowLink, PageHeader, Panel, cx } from '@/components/primitives/base';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
 import { ProductThumb } from '@/components/ProductThumb';
 import { AddToCalendar } from '@/components/AddToCalendar';
+import { StartingPoint, startingLabel } from '@/components/StartingPoint';
 
 const COLS: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' };
 
@@ -53,7 +54,8 @@ export function Progress() {
   const judgeIn = card.judgeAtWeek - week;
 
   const rows: Row[] = [
-    { key: 'start', week: 0, when: `Week 0 · ${formatDate(journey.startDate)}`, kind: 'start', tag: 'Your first day', title: 'You started.', body: first ? `You said: “${first}”` : journey.baseline.photos.length ? 'You took a photo to compare against later.' : undefined },
+    { key: 'start', week: 0, when: `Week 0 · ${formatDate(journey.startDate)}`, kind: 'start', tag: 'Your first day', title: 'You started.', body: first && startingLabel(journey).week <= 1 ? `You said: “${first}”` : journey.baseline.photos.length ? 'You took a photo to compare against later.' : undefined },
+    ...(first && startingLabel(journey).week > 1 ? [{ key: 'joined', week: startingLabel(journey).week, when: `Week ${startingLabel(journey).week} · ${startingLabel(journey).date}`, kind: 'start' as const, tag: 'When you joined', title: 'Your starting point.', body: `You said: “${first}”` }] : []),
     ...list.map<Row>((a) => ({ key: a.id, week: a.week, when: `Week ${a.week} · ${formatDate(a.createdAt)}`, kind: 'answer', dot: DOT[a.verdict], href: `/answer/${a.id}`, title: answerHeadline(a), body: a.now.quote ? `You asked: “${a.now.quote}”` : undefined })),
     { key: 'now', week, when: `Now · Week ${week}`, kind: 'now', tag: 'You’re here', title: current.whatsNormal },
   ];
@@ -172,11 +174,12 @@ export function Progress() {
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          {!first && !journey.isSample && <StartingPoint journey={journey} card={card} className="sm:col-span-2 xl:col-span-1" />}
           {first && (
             <section className="rounded-[20px] bg-[#ffefcc] p-5 text-on-color sm:col-span-2 md:p-6 xl:col-span-1" aria-label="Why you started" data-testid="why-started">
               <p className="eyebrow !text-on-color/70">Why you started</p>
               <p className="mt-2 font-display text-[20px] font-bold leading-7">“{first}”</p>
-              <p className="mt-2 text-[14px] text-on-color/75">You, on {formatDate(journey.startDate)}. Worth remembering on a bad day.</p>
+              <p className="mt-2 text-[14px] text-on-color/75">You, {startingLabel(journey).week > 1 ? `at week ${startingLabel(journey).week}, ` : ''}on {startingLabel(journey).date}. Worth remembering on a bad day.</p>
             </section>
           )}
           <Panel icon={<MessageCircle size={19} strokeWidth={2.25} />} tone="bg-[#d4f5e4]" eyebrow="Past answers" title={list.length ? `${list.length} answer${list.length === 1 ? '' : 's'}` : 'None yet'} action={<ArrowLink href="/answers">See them all</ArrowLink>}>

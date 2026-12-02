@@ -50,6 +50,9 @@ export interface Baseline {
   markers: Marker[];
   photos: PhotoRef[];
   healthSnapshot?: HealthSnapshot;
+  /** The week his starting point was written (0 = his first day). Someone who joins at week 8 describes week 8. */
+  recordedWeek?: number;
+  recordedAt?: string;
 }
 
 export interface Marker {

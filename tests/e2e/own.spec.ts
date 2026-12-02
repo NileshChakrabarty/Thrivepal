@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setupTyped, tapUntil, v, gotoReady } from './helpers';
+import { setupTyped, signUp, tapUntil, v, gotoReady } from './helpers';
 
 test('own setup in 4 screens with typing only, then a typed question — AI disabled', async ({ page }) => {
   await setupTyped(page);
@@ -120,4 +120,32 @@ test('menu, refill, discreet mode, time travel and delete everything', async ({ 
       for (const n of names) { const c = tx.objectStore(n).count(); c.onsuccess = () => { total += c.result; if (--left === 0) res(total); }; } };
   }));
   expect(local).toBe(0);
+});
+
+test('starting point: shown back on Home, labelled honestly by week, and addable later if skipped', async ({ page }) => {
+  // Joined at about week 8 → "When you joined · week 8", never "your first day"
+  await signUp(page);
+  await page.goto('/');
+  await v(page, 'concern-energy').click();
+  await v(page, 'pick-t-booster').click();
+  await v(page, 'start-1-3m').click();
+  await v(page, 'typed-input').fill('I crash by 3 pm and skip the gym');
+  await v(page, 'submit-text').click();
+  await v(page, 'home').waitFor();
+  await expect(v(page, 'starting-point')).toContainText('I crash by 3 pm and skip the gym');
+  await expect(v(page, 'starting-point')).toContainText(/When you joined · week \d+/);
+});
+
+test('skipped the starting point → Home invites him to add it, and it sticks', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/');
+  await v(page, 'concern-energy').click();
+  await v(page, 'pick-t-booster').click();
+  await v(page, 'start-week').click();
+  await v(page, 'skip-bother').click();
+  await v(page, 'home').waitFor();
+  await v(page, 'starting-input').fill('Always tired after lunch');
+  await v(page, 'save-starting-point').click();
+  await expect(v(page, 'starting-point')).toContainText('Always tired after lunch');
+  await expect(v(page, 'starting-point')).toContainText('Your first day');
 });

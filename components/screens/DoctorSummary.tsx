@@ -114,7 +114,7 @@ export function DoctorSummary({ id }: { id: string }) {
         </dl>
 
         <section className="print-avoid-break mt-5">
-          <MonoLabel as="h2" className="mb-1.5 text-ink">When he started</MonoLabel>
+          <MonoLabel as="h2" className="mb-1.5 text-ink">{(journey.baseline.recordedWeek ?? 0) > 1 ? `When he joined (week ${journey.baseline.recordedWeek})` : "When he started"}</MonoLabel>
           <p className="text-[17px] font-medium italic leading-6">{journey.baseline.transcript ? `“${journey.baseline.transcript}”` : '—'}</p>
           {journey.baseline.markers.length > 0 && <p className="text-small mt-1.5 text-ink-soft">Main concerns: {journey.baseline.markers.map((m) => m.label).join(' · ')}</p>}
         </section>

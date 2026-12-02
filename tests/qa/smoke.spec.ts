@@ -16,7 +16,7 @@ test.describe('Phase 1 smoke @xb', () => {
   test('S2 first screen shows a clear question and one primary action', async ({ page }) => {
     await page.goto('/');
     await v(page, 'welcome').waitFor();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Know if your treatment is working.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Before you quit or switch, ask.');
     expect(await primaryCount(page)).toBeLessThanOrEqual(1);
   });
 

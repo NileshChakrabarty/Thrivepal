@@ -20,6 +20,13 @@ const HERO_PRODUCTS = [
   { id: '3526736', style: { left: -58, bottom: -46, transform: 'rotate(5deg)', zIndex: 2 }, d: '460ms' },
 ] as { id: string; style: React.CSSProperties; d: string }[];
 
+const MOMENTS = [
+  { when: 'The pack arrives', feels: '“How will I even know if this works?”', says: 'One photo of the spot that worries you, and what’s bothering you. 30 seconds.', button: 'Take my first photo', tone: 'bg-[#cdebff]', gain: 'a starting point for every later answer — and a reason to come back.' },
+  { when: 'Weeks 2–8 · 11 pm', feels: '“More hair is falling. Is it making it worse?”', says: 'This is normal for week 5. Your temple looks the same as on your first day.', button: 'Okay, I’ll keep going', tone: 'bg-normal-soft', gain: 'customers who would have quit or switched brands keep going.' },
+  { when: 'Refill due', feels: '“Is this even worth ₹1,000?”', says: 'You’ve improved since you started. About 6 days left — delivery takes a few.', button: 'Reorder the same product', tone: 'bg-[#ffefcc]', gain: 'an honest reason to reorder, on time, tagged so it shows in analytics.' },
+  { when: 'At the cancel button', feels: '“I want to stop.”', says: 'Week 3 is too early to judge. Or, if it truly isn’t working: talk to a doctor, free.', button: 'Talk to a doctor', tone: 'bg-doctor-soft', gain: 'an honest save, or a doctor consultation instead of a silent exit.' },
+] as const;
+
 const CONCERN_CARDS = [
   { id: 'hair', title: 'Hair fall & regrowth', body: 'Minoxidil, finasteride, serums, gummies, shampoos and kits.', tracks: 'Same-spot scalp photos' },
   { id: 'beard', title: 'Beard', body: 'Growth serums, roll-ons, gummies and kits for patchy beards.', tracks: 'Same-side beard photos' },
@@ -59,9 +66,9 @@ export function Welcome() {
       <section className="grid items-center gap-10 pb-16 pt-6 md:pt-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14 lg:pb-24">
         <div className="tp-rise">
           <p className="eyebrow">For anyone on a Man Matters treatment · Free</p>
-          <h1 className="text-hero mt-3 text-balance">Know if your treatment is working.</h1>
+          <h1 className="text-hero mt-3 text-balance">Before you quit or switch, ask.</h1>
           <p className="mt-4 max-w-[560px] text-[18px] leading-7 text-ink-soft md:text-[19px] md:leading-8">
-            Ask any time. Get a straight answer for your week — compared with your own first day, not your memory.
+            Thrivepal tells you if what you’re seeing is normal for your week — with your own first day as proof, not your memory.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <InkButton href="/sign-up" testId="welcome-sign-up" className="whitespace-nowrap sm:w-auto">Create a free account</InkButton>
@@ -93,6 +100,40 @@ export function Welcome() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Where it lives in Man Matters — the four times people quit, and what changes */}
+      <section className="border-t border-line py-14 md:py-20" aria-labelledby="moments-h" data-testid="moments">
+        <p className="eyebrow">Where it lives in Man Matters</p>
+        <h2 id="moments-h" className="text-display mt-2 max-w-[760px] text-balance">Four times people quit. Thrivepal is there for each.</h2>
+        <p className="mt-3 max-w-[680px] text-[16px] leading-7 text-ink-soft">Not another app to remember: it sits inside Man Matters, where customers already are — after delivery, on the worried nights, at reorder, and at the cancel button.</p>
+        <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {MOMENTS.map((m, i) => (
+            <li key={m.when} className="tp-rise flex flex-col overflow-hidden rounded-[22px] border border-line bg-card shadow-[var(--shadow-card)]" style={{ ['--d' as string]: `${i * 80}ms` }}>
+              <div className="flex items-center gap-3 px-5 pt-5">
+                <span className="grid size-8 place-items-center rounded-full bg-ink font-display text-[15px] font-extrabold text-cream" aria-hidden="true">{i + 1}</span>
+                <span className="eyebrow">{m.when}</span>
+              </div>
+              <p className="px-5 pt-2 font-display text-[18px] font-bold leading-6">{m.feels}</p>
+              {/* What he sees: drawn in Thrivepal's own style, never Man Matters' branding */}
+              <div className="mx-5 mt-4 rounded-[16px] bg-wash p-3">
+                <div className={cx('rounded-[12px] p-3 text-on-color', m.tone)}>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-color/70">thrivepal</p>
+                  <p className="mt-1 text-[14px] font-bold leading-5">{m.says}</p>
+                  <p className="mt-2 inline-flex rounded-full bg-ink px-3 py-1 text-[12px] font-bold text-cream">{m.button}</p>
+                </div>
+              </div>
+              <p className="mt-auto px-5 pb-5 pt-4 text-[13px] leading-5 text-ink-soft"><span className="font-bold text-ink">For Man Matters: </span>{m.gain}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-6 flex flex-col gap-4 rounded-[22px] bg-ink px-6 py-6 text-cream md:flex-row md:items-center md:justify-between md:px-8" data-testid="measured">
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-cream/70">What Man Matters can measure</p>
+            <p className="mt-1 max-w-[640px] font-display text-[20px] font-bold leading-7">Customers who kept going through the shedding weeks · reorders sent to the exact product · people sent to a doctor instead of leaving.</p>
+          </div>
+          <Link href="/insights" className="tp-press inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-marigold px-6 font-bold text-on-color md:self-auto" data-testid="see-numbers">See the numbers <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" /></Link>
+        </div>
       </section>
 
       {/* How it works */}

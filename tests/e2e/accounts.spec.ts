@@ -29,7 +29,7 @@ const synced = (page: Page) => expect.poll(() => page.evaluate(() => JSON.parse(
 test('signed out: Welcome with one primary action; examples need no account', async ({ page }) => {
   await page.goto('/');
   await expect(v(page, 'welcome')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Know if your treatment is working.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Before you quit or switch, ask.');
   await exampleHome(page);
   await expect(v(page, 'example-banner')).toContainText('Kabir');
   await page.goto('/account');

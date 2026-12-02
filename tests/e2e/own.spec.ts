@@ -5,7 +5,7 @@ test('own setup in 4 screens with typing only, then a typed question — AI disa
   await setupTyped(page);
   await expect(v(page, 'home-title')).toContainText('Week 0');
   await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Minoxidil');
-  await expect(v(page, 'phase-line')).toContainText('You’re in weeks 0–2.');
+  await expect(v(page, 'phase-line')).toContainText('Nothing shows yet'); // what's normal in weeks 0–2
   await expect(v(page, 'ai-limited')).toBeVisible();
   await v(page, 'typed-input').fill('my hair fall has increased a lot');
   await v(page, 'submit-text').click();

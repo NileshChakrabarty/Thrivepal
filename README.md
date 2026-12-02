@@ -124,7 +124,7 @@ Each story stays with one person, one idea per step (14–15 steps):
 
 **For Man Matters.** "Reorder on Man Matters" opens that exact product page tagged `utm_source=thrivepal&utm_medium=refill&utm_campaign=<guide>` (no personal data), so reorders Thrivepal brings back appear in Man Matters' analytics; For Mosaic shows reorders and how many came before a gap.
 
-**Google (optional).** With `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` set: "Continue with Google" on sign-up and sign-in, asking only for name and email (non-sensitive scopes, so no Google review and no test-user list). Reminders never need Google permission: "Remind me" opens Google Calendar with the event filled in (he taps Save), or downloads a calendar file for Apple/Outlook. Without the keys, everything works except the Google button.
+**Reminders.** "Remind me" opens Google Calendar with the event filled in (he taps Save), or downloads a calendar file for Apple/Outlook. No calendar permission and no Google account linking — accounts are email and password only.
 
 **Every answer leads to an action.** "Talk to a doctor" → his notes → Man Matters' verified doctors (`/pages/experts-landing`, tagged); product photos → that product on manmatters.com (tagged); check-ins → "Remind me"; refill → reorder the exact product.
 
@@ -132,7 +132,7 @@ Each story stays with one person, one idea per step (14–15 steps):
 
 **Run locally with the database.** `vercel env pull .env.local` (or copy `.env.example` and fill it), then `npm run db:migrate` and `npm run dev`. Schema changes: edit `lib/server/db/schema.ts`, `npm run db:generate`, commit the SQL, `npm run db:migrate`.
 
-**Not built yet** (needs an email provider): email verification and "forgot password". Sign-in with Google can be added as a Better Auth social provider.
+**Not built yet** (needs an email provider): email verification and "forgot password".
 
 ## Project structure
 

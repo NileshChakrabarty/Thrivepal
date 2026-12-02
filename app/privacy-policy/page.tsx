@@ -15,7 +15,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: 'What we keep, and why',
     body: (
       <ul className="list-disc space-y-1.5 pl-5">
-        <li><b>Your account:</b> name, email and password (stored hashed), or — if you use Google — the name, email and profile picture Google shares. Used to sign you in.</li>
+        <li><b>Your account:</b> name, email and password (stored hashed). Used to sign you in.</li>
         <li><b>Your treatment and answers</b> (always, it’s what the service is): the product, the date you started, what you told us when you started, your questions and the answers you got.</li>
         <li><b>Only if you turn them on:</b> photos you take, voice notes, calendar reminders, and being counted (as a number of weeks, never by name) when members compare how long they’ve stuck with a treatment.</li>
         <li><b>Settings:</b> theme, discreet mode, read-aloud, and what you agreed to and when.</li>
@@ -32,7 +32,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
       <ul className="list-disc space-y-1.5 pl-5">
         <li><b>Storage:</b> Neon (database) and Vercel (hosting and private file storage for photos and voice notes). Photos are shown only to you, after you sign in.</li>
         <li><b>Answers:</b> when you ask, your words or photo are sent to AI providers (Google, Groq, OpenRouter, Sarvam) to read them and word the answer, then come straight back. Whether it’s normal, too early or time for a doctor is decided by fixed rules, not the AI.</li>
-        <li><b>Google sign-in:</b> if you choose it, Google confirms who you are. We ask only for your name, email and picture. We never access your Google Calendar, Drive or anything else — “Remind me” just opens Google Calendar with the event filled in for you to save.</li>
+        <li><b>Reminders:</b> we never access your calendar. “Remind me” opens Google Calendar with the event filled in for you to save, or gives you a calendar file.</li>
       </ul>
     ),
   },

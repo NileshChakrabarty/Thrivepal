@@ -223,5 +223,4 @@ test('every action leads somewhere real: doctor → Man Matters doctors, product
   await page.goto(`/doctor-summary/${j}`);
   await expect(v(page, 'book-consult')).toHaveAttribute('href', /experts-landing\?utm_source=thrivepal/);
   await expect(page.locator('main')).not.toContainText(/free (doctor )?call/i); // nothing we can't verify
-  expect((await (await page.request.get('/api/status')).json()).google).toBe(false);
 });

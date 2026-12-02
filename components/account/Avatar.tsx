@@ -25,11 +25,6 @@ export const avatarId = (image?: string | null) => (image?.startsWith('avatar:')
 /** His avatar, or his initial on a neutral circle if he hasn't picked one. */
 export function Avatar({ image, name, size = 40, className }: { image?: string | null; name?: string | null; size?: number; className?: string }) {
   const a = AVATARS.find((x) => x.id === avatarId(image));
-  // Signed in with Google: his own Google photo.
-  if (!a && image && /^https:\/\//.test(image)) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={image} alt="" width={size} height={size} referrerPolicy="no-referrer" className={cx('shrink-0 rounded-full object-cover ring-2 ring-card', className)} style={{ width: size, height: size }} data-avatar="photo" />;
-  }
   return (
     <span className={cx('grid shrink-0 place-items-center rounded-full ring-2 ring-card', className)} style={{ width: size, height: size, background: a?.bg ?? 'var(--wash)', color: a?.fg ?? 'var(--ink)' }} aria-hidden="true" data-avatar={a?.id ?? 'initial'}>
       {a ? <a.Icon size={Math.round(size * 0.5)} strokeWidth={2.25} /> : <span className="font-display font-extrabold" style={{ fontSize: Math.round(size * 0.42) }}>{(name ?? '?').trim().charAt(0).toUpperCase() || '?'}</span>}

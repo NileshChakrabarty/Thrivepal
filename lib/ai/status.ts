@@ -5,9 +5,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 type Feature = 'llm' | 'stt' | 'tts';
 type Flags = Record<Feature, boolean>;
 const NONE: Flags = { llm: false, stt: false, tts: false };
-/** `google`: Google sign-in and Calendar are configured on the server. */
-export interface AIStatus extends Flags { loaded: boolean; degraded: Flags; google: boolean }
-let state: AIStatus = { ...NONE, loaded: false, degraded: { ...NONE }, google: false };
+export interface AIStatus extends Flags { loaded: boolean; degraded: Flags }
+let state: AIStatus = { ...NONE, loaded: false, degraded: { ...NONE } };
 const ls = new Set<() => void>();
 const emit = () => ls.forEach((l) => l());
 let inflight: Promise<AIStatus> | null = null;
@@ -20,7 +19,7 @@ export function loadAIStatus(): Promise<AIStatus> {
       .catch(() => NONE)
       .then((j: Partial<Flags> & { google?: boolean }) => {
         const deg = readDegraded();
-        state = { llm: !!j.llm, stt: !!j.stt, tts: !!j.tts, loaded: true, degraded: deg, google: !!j.google };
+        state = { llm: !!j.llm, stt: !!j.stt, tts: !!j.tts, loaded: true, degraded: deg };
         emit();
         return state;
       });

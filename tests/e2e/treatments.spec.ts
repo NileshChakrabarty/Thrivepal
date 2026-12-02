@@ -29,7 +29,7 @@ test('two treatments: add from Home, switch, menu lists both, refill links to th
   await expect(v(page, 'menu').locator('[data-testid^="menu-treatment-"]')).toHaveCount(2);
   await expect(v(page, 'menu-add')).toBeVisible();
   await v(page, 'menu-refill').click();
-  await expect(v(page, 'refill-yes')).toHaveAttribute('href', /^https:\/\/manmatters\.com\/dp\/.*/);
+  await expect(v(page, 'refill-yes')).toHaveAttribute('href', /^https:\/\/manmatters\.com\/dp\/.*utm_source=thrivepal/);
   await expect(v(page, 'decide-switcher').locator('button')).toHaveCount(2);
 
   // Regression: Refill → "I want to stop" from the menu used to stay on Refill.

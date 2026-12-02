@@ -74,7 +74,7 @@ test('Dev reports the batch; Mosaic page is reachable from About and shows this 
   await v(page, 'menu-button').click();
   await v(page, 'menu-about').click();
   await v(page, 'for-mosaic').click();
-  for (const id of ['panel-doubt', 'panel-quit', 'panel-saved', 'panel-routed', 'panel-batch', 'panel-gap']) await expect(v(page, id)).toBeVisible();
+  for (const id of ['panel-doubt', 'panel-quit', 'panel-saved', 'panel-routed', 'panel-batch', 'panel-reorder', 'panel-gap']) await expect(v(page, id)).toBeVisible();
   await expect(v(page, 'insights')).toContainText('from this visit');
   await expect(v(page, 'panel-batch')).toContainText('GX2611');
 });

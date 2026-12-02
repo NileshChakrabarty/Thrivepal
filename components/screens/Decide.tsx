@@ -60,6 +60,7 @@ function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
     setPrev({ last: journey.lastRefillDate, dates: journey.refillDates ?? [] });
     const today = toISODate(appNow());
     await db().journeys.update(journey.id, { lastRefillDate: today, refillDates: [...(journey.refillDates ?? []), today] });
+    await recordInsight({ kind: 'reorder', productId: journey.productId, daysLeft });
     setDone('full');
   };
   const undo = async () => {
@@ -87,7 +88,7 @@ function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
       <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="tp-press flex min-h-14 items-center justify-center gap-2 rounded-full border border-ink/10 bg-marigold px-6 text-[18px] font-bold text-on-color" data-testid="refill-yes">
         Reorder on Man Matters <ExternalLink size={18} strokeWidth={2.25} aria-hidden="true" />
       </a>
-      {card.smallerPack && <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="min-h-11 self-center pt-2 font-semibold text-ink underline underline-offset-[6px]" data-testid="refill-small">Choose a smaller pack there</a>}
+      {card.smallerPack && <a href={shopUrl(journey, 'smaller_pack')} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="min-h-11 self-center pt-2 font-semibold text-ink underline underline-offset-[6px]" data-testid="refill-small">Choose a smaller pack there</a>}
       <InkButton variant="quiet" onClick={async () => { await order(); setDone('have'); }} testId="refill-have" className="self-center">I just got a new pack</InkButton>
       <InkButton variant="quiet" href="/?ask=worth_it" testId="refill-unsure" className="self-center">Not sure it’s worth it</InkButton>
       <InkButton variant="quiet" onClick={onNo} testId="refill-no" className="self-center">I want to stop</InkButton>

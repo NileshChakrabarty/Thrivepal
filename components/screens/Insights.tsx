@@ -54,6 +54,8 @@ function Report() {
   const saved = of('saved');
   const routed = of('routed');
   const gaps = of('gap').map((g) => g.days);
+  const reorders = of('reorder');
+  const onTime = reorders.filter((r) => r.daysLeft >= 3).length;
   const batches = Object.values(
     of('batch').reduce<Record<string, { batch: string; productId: string; reports: number; first: string; last: string }>>((acc, b) => {
       const a = (acc[b.batch] ??= { batch: b.batch, productId: b.productId, reports: 0, first: b.at, last: b.at });
@@ -119,7 +121,26 @@ function Report() {
         </table>
       </Panel>
 
-      <Panel n="7" title="Stories: started and finished" note="Which guided story people pick, and whether they reach the end, on this device." testId="panel-story">
+
+      <Panel n="6" title="Reorders sent to Man Matters" note="Every reorder opens that exact product on manmatters.com, tagged utm_source=thrivepal, so it shows up in Man Matters’ own analytics." testId="panel-reorder">
+        <p className="text-[20px] font-semibold leading-[29px]"><span className="font-display text-[28px] font-extrabold text-normal">{reorders.length}</span> reorders. <span className="font-display text-[28px] font-extrabold text-normal">{Math.round((onTime / Math.max(1, reorders.length)) * 100)}%</span> placed with 3 or more days of pack left — before a gap could start.</p>
+        <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-wash" aria-hidden="true">
+          <span className="bg-normal" style={{ width: `${(onTime / Math.max(1, reorders.length)) * 100}%` }} />
+          <span className="bg-tomato" style={{ width: `${(1 - onTime / Math.max(1, reorders.length)) * 100}%` }} />
+        </div>
+        <div className="label-mono mt-1 flex justify-between text-[10px] text-ink-soft"><span>On time</span><span>Late</span></div>
+      </Panel>
+
+      <Panel n="7" title="Days without treatment" note="Late refills turn into missed weeks." testId="panel-gap">
+        <p className="text-[20px] font-semibold leading-[29px]">Median gap from a late refill: <span className="font-display text-[28px] font-extrabold text-tomato">{median(gaps)}</span> days. Longest: <span className="font-display text-[28px] font-extrabold text-tomato">{Math.max(...gaps)}</span>.</p>
+        <svg viewBox="0 0 300 24" className="mt-3 h-6 w-full" aria-hidden="true">
+          <line x1="0" y1="12" x2="300" y2="12" stroke="var(--ink)" strokeWidth="1" />
+          {gaps.map((g, i) => <circle key={i} cx={(Math.min(g, 24) / 24) * 296 + 2} cy={12 + ((i % 3) - 1) * 5} r="3" fill="var(--tomato)" />)}
+        </svg>
+        <div className="label-mono flex justify-between text-[10px] text-ink-soft"><span>0 days</span><span>24</span></div>
+      </Panel>
+
+      <Panel n="8" title="Stories: started and finished" note="Which guided story people pick, and whether they reach the end, on this device." testId="panel-story">
         {storySteps.length === 0 ? (
           <p className="text-[16px] text-ink-soft">No one has opened a story on this device yet.</p>
         ) : (
@@ -132,15 +153,6 @@ function Report() {
             ))}
           </ul>
         )}
-      </Panel>
-
-      <Panel n="6" title="Days without treatment" note="Late refills turn into missed weeks." testId="panel-gap">
-        <p className="text-[20px] font-semibold leading-[29px]">Median gap from a late refill: <span className="font-display text-[28px] font-extrabold text-tomato">{median(gaps)}</span> days. Longest: <span className="font-display text-[28px] font-extrabold text-tomato">{Math.max(...gaps)}</span>.</p>
-        <svg viewBox="0 0 300 24" className="mt-3 h-6 w-full" aria-hidden="true">
-          <line x1="0" y1="12" x2="300" y2="12" stroke="var(--ink)" strokeWidth="1" />
-          {gaps.map((g, i) => <circle key={i} cx={(Math.min(g, 24) / 24) * 296 + 2} cy={12 + ((i % 3) - 1) * 5} r="3" fill="var(--tomato)" />)}
-        </svg>
-        <div className="label-mono flex justify-between text-[10px] text-ink-soft"><span>0 days</span><span>24</span></div>
       </Panel>
     </div>
   );

@@ -73,6 +73,9 @@ export function generateSeed(now = Date.now(), seed = 20261130): InsightEvent[] 
   // Treatment gap days from late refills
   for (let i = 0; i < 30; i++) out.push({ id: id(), kind: 'gap', days: 2 + Math.floor(rnd() * rnd() * 22), at: at(90) });
 
+  // Reorders sent to manmatters.com, and how many days of pack were left when he tapped
+  for (let i = 0; i < 46; i++) out.push({ id: id(), kind: 'reorder', productId: ['minoxidil-5', 'minoxidil-5', 'biotin-gummies', 't-booster', 'keto-shampoo'][i % 5], daysLeft: Math.round(-3 + rnd() * 14), at: at(90) });
+
   return out;
 }
 

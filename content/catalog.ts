@@ -37,4 +37,11 @@ export function treatmentShort(j: Pick<Journey, 'skuId' | 'productId'>, card?: P
   return n.replace(/\s*\((?:[^()]*)\)\s*/g, ' ').replace(/\s+-\s+.*$/, '').replace(/\s+/g, ' ').trim();
 }
 /** Where to reorder: the product page on manmatters.com. */
-export const shopUrl = (j: Pick<Journey, 'skuId' | 'productId'>) => skuOf(j)?.url ?? MM_HOME;
+/** The exact product page, tagged so Man Matters can see which reorders Thrivepal brought back (no personal data). */
+export const shopUrl = (j: Pick<Journey, 'skuId' | 'productId'>, medium: 'refill' | 'smaller_pack' = 'refill') => {
+  const u = new URL(skuOf(j)?.url ?? MM_HOME);
+  u.searchParams.set('utm_source', 'thrivepal');
+  u.searchParams.set('utm_medium', medium);
+  u.searchParams.set('utm_campaign', j.productId);
+  return u.toString();
+};

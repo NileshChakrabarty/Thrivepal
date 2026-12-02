@@ -13,6 +13,7 @@ import type { Verdict } from '@/lib/types';
 import { ArrowLink, PageHeader, Panel, cx } from '@/components/primitives/base';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
 import { ProductThumb } from '@/components/ProductThumb';
+import { AddToCalendar } from '@/components/AddToCalendar';
 
 const COLS: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' };
 
@@ -84,6 +85,10 @@ export function Progress() {
             {checkAt > week && <li className="rounded-full bg-wash px-3 py-1.5">Check-in at week {checkAt}</li>}
             <li className={cx('rounded-full px-3 py-1.5 text-on-color', judgeIn > 0 ? 'bg-[#ffefcc]' : 'bg-normal-soft')}>{judgeIn > 0 ? `${judgeIn} week${judgeIn === 1 ? '' : 's'} until a fair judgement` : 'Given a fair try'}</li>
           </ul>
+          {checkAt > week && !journey.isSample && (
+            <AddToCalendar className="mt-4" id={`check-${journey.id}-${checkAt}`} date={addDays(journey.startDate, checkAt * 7)} path="/"
+              title="Check-in: how’s it going? (thrivepal)" body={`Week ${checkAt}. Open thrivepal and tell me how it’s going — I’ll compare it with when you started.`} label={`Remind me at week ${checkAt}`} />
+          )}
         </div>
         <div className="relative grid place-items-center justify-self-start md:justify-self-end">
           <Ring value={week} max={end} />

@@ -9,12 +9,13 @@ import { db, uid } from '@/lib/db';
 import { recordInsight, switchTreatment, useActiveJourney, useMyJourneys } from '@/lib/journey';
 import { appNow, useSettings } from '@/lib/settings';
 import { daysOfSupplyLeft } from '@/lib/supply';
-import { toISODate } from '@/lib/time';
+import { addDays, toISODate } from '@/lib/time';
 import type { Journey, ProductCard, QuitReason } from '@/lib/types';
 import { InkButton, PageHeader, RuledOption, Sheet, TextChip, cx } from '@/components/primitives/base';
 import { TalkBox } from '@/components/primitives/TalkBox';
 import { Spot } from '@/components/illustrations/Spots';
 import { StepArt } from '@/components/illustrations/brand';
+import { AddToCalendar } from '@/components/AddToCalendar';
 
 const REASONS: { key: QuitReason; label: string }[] = [
   { key: 'too_early', label: 'I’m not seeing results' },
@@ -74,6 +75,8 @@ function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
     return (
       <Screen title={done === 'have' ? 'Got it. New pack from today.' : 'Man Matters is open in a new tab.'} line={done === 'have' ? 'I’ll remind you before it runs out.' : 'Once you’ve ordered, your new pack counts from today. I’ll remind you before it runs out.'} testId="reorder-done">
         <InkButton href="/">Done</InkButton>
+        <AddToCalendar className="self-center" id={`reorder-${journey.id}-${toISODate(appNow())}`} date={addDays(appNow(), Math.max(1, journey.packDays - s.courierDelayDays - 1))} path="/decide?mode=refill"
+          title="Time to reorder (thrivepal)" body="Your pack runs low soon and delivery takes a few days. Open thrivepal to reorder." label="Remind me before this pack runs out" testId="remind-reorder" />
         <InkButton variant="quiet" onClick={undo} className="self-center" testId="refill-undo">{done === 'have' ? 'Undo' : 'I didn’t order. Undo'}</InkButton>
       </Screen>
     );
@@ -89,6 +92,10 @@ function Refill({ ctx, onNo }: { ctx: Ctx; onNo: () => void }) {
         Reorder on Man Matters <ExternalLink size={18} strokeWidth={2.25} aria-hidden="true" />
       </a>
       {card.smallerPack && <a href={shopUrl(journey, 'smaller_pack')} target="_blank" rel="noopener noreferrer" onClick={() => void order()} className="min-h-11 self-center pt-2 font-semibold text-ink underline underline-offset-[6px]" data-testid="refill-small">Choose a smaller pack there</a>}
+      {daysLeft > s.courierDelayDays + 3 && (
+        <AddToCalendar className="self-center" id={`reorder-${journey.id}-${toISODate(appNow())}`} date={addDays(appNow(), daysLeft - s.courierDelayDays - 1)} path="/decide?mode=refill"
+          title="Time to reorder (thrivepal)" body="Your pack runs low soon and delivery takes a few days. Open thrivepal to reorder." label="Not yet — remind me when it’s time" testId="remind-reorder" />
+      )}
       <InkButton variant="quiet" onClick={async () => { await order(); setDone('have'); }} testId="refill-have" className="self-center">I just got a new pack</InkButton>
       <InkButton variant="quiet" href="/?ask=worth_it" testId="refill-unsure" className="self-center">Not sure it’s worth it</InkButton>
       <InkButton variant="quiet" onClick={onNo} testId="refill-no" className="self-center">I want to stop</InkButton>

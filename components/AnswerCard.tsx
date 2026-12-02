@@ -10,6 +10,7 @@ import { speak, stopSpeaking } from '@/lib/voice/tts';
 import { useSettings } from '@/lib/settings';
 import { Diptych, type DiptychNow, type DiptychThen } from './primitives/Diptych';
 import { InkButton, MonoLabel, Sheet, type Tone } from './primitives/base';
+import { AddToCalendar } from './AddToCalendar';
 
 export interface AnswerCardProps {
   answer: Answer;
@@ -99,6 +100,10 @@ export function AnswerCard({ answer, then, now, staticAudioSrc, onReportBatch, o
             </div>
           </div>
           {ok}
+          {!onNextStep && (
+            <AddToCalendar className="self-center" id={`check-${answer.id}`} date={new Date(new Date(answer.createdAt).getTime() + (check - answer.week) * 7 * 86_400_000)}
+              title="Check-in: how’s it going? (thrivepal)" body={`Week ${check}. Open thrivepal and tell me how it’s going — I’ll compare it with when you started.`} label={`Remind me at week ${check}`} />
+          )}
         </section>
         <AskAgain onHome={onHome} />
       </article>

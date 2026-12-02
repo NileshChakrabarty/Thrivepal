@@ -22,6 +22,7 @@ import { ArrowLink, Panel, cx } from '@/components/primitives/base';
 import { Growth, growthStage, Spot } from '@/components/illustrations/Spots';
 import { wantsPhoto } from '@/components/TakePhoto';
 import { phaseFor } from '@/lib/verdict';
+import { ProductThumb } from '@/components/ProductThumb';
 
 function greeting(d: Date) {
   const h = d.getHours();
@@ -150,8 +151,12 @@ export function JourneyCard({ journey, card, week, hello }: { journey: Journey; 
         <div className="min-w-0 flex-1">
           <p className="eyebrow">{appNow().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <h1 className="mt-1 font-display text-[26px] font-extrabold leading-8 md:text-[34px] md:leading-10">{hello}</h1>
+          <span className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-bold">
+            <ProductThumb journey={journey} size={28} className="!rounded-full" />
+            <span className="discreet-hide truncate">{treatmentShort(journey, card)}</span><span className="discreet-only">Your treatment</span>
+          </span>
           <p className="mt-1 text-[15px] leading-6 text-ink-soft md:text-[16px]">
-            Week <span className="font-bold text-ink">{week}</span> of the {end} weeks recommended for <span className="discreet-hide font-semibold text-ink">{treatmentShort(journey, card)}</span><span className="discreet-only">your treatment</span>.
+            Week <span className="font-bold text-ink">{week}</span> of the {end} weeks recommended.
           </p>
         </div>
         <Growth stage={growthStage(stage, card.phases.length)} className="hidden size-[104px] shrink-0 sm:block md:size-[120px]" label={`Stage ${stage + 1} of ${card.phases.length}: ${card.phases[stage]?.name}`} />

@@ -12,6 +12,7 @@ import { treatmentShort } from '@/content/catalog';
 import type { Verdict } from '@/lib/types';
 import { ArrowLink, PageHeader, Panel, cx } from '@/components/primitives/base';
 import { Growth, growthStage } from '@/components/illustrations/Spots';
+import { ProductThumb } from '@/components/ProductThumb';
 
 const COLS: Record<number, string> = { 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' };
 
@@ -75,7 +76,7 @@ export function Progress() {
       <section className="tp-rise grid items-center gap-6 overflow-hidden rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:grid-cols-[auto_minmax(0,1fr)_auto] md:p-7" aria-label="How far you’ve come" data-testid="progress-hero">
         <Growth stage={growthStage(stage, card.phases.length)} className="size-[132px] shrink-0 md:size-[156px]" label={`Stage ${stage + 1} of ${card.phases.length}: ${current.name}`} />
         <div className="min-w-0">
-          <p className="eyebrow">Stage {stage + 1} of {card.phases.length}</p>
+          <p className="eyebrow flex items-center gap-2"><ProductThumb journey={journey} size={22} className="!rounded-full" />Stage {stage + 1} of {card.phases.length}</p>
           <p className="mt-1 font-display text-[28px] font-extrabold leading-8 md:text-[34px] md:leading-10">{cap(current.name)}</p>
           <p className="mt-1 text-[16px] leading-6 text-ink-soft">{current.whatsNormal}</p>
           <ul className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">

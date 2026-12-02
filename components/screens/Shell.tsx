@@ -10,6 +10,7 @@ import { phaseFor } from '@/lib/verdict';
 import { CATEGORY } from '@/components/illustrations/brand';
 import { MonoLabel, SerifQuote } from '@/components/primitives/base';
 import { PlayStrip } from '@/components/primitives/media';
+import { ProductThumb } from '@/components/ProductThumb';
 
 const SEGMENT = ['bg-marigold', 'bg-tomato', 'bg-teal', 'bg-cobalt', 'bg-lime'];
 
@@ -53,7 +54,8 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
     <aside aria-label="Where you are" className="flex flex-col gap-4" data-testid="where-you-are">
       <Link href="/progress" className={`group block rounded-[20px] p-5 text-on-color transition-shadow hover:shadow-[var(--shadow-sticker)] md:p-6 ${cat.softCls}`} data-testid="open-progress">
         <MonoLabel as="h2" className="!text-on-color/75">Where you are</MonoLabel>
-        <p className="mt-1 text-[16px] font-bold">
+        <p className="mt-1 flex items-center gap-2 text-[16px] font-bold">
+          <ProductThumb journey={journey} size={28} />
           <span className="discreet-hide">{treatmentShort(journey, card)}</span>
           <span className="discreet-only">Your treatment</span>
         </p>

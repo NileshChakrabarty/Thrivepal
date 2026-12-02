@@ -7,9 +7,18 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowRight, EyeOff, Lock, Trash2 } from 'lucide-react';
 import { PERSONAS } from '@/content/personas';
+import { CATALOG } from '@/content/catalog';
+import Image from 'next/image';
 import { startSample } from '@/lib/journey';
 import { InkButton, cx } from '@/components/primitives/base';
 import { Growth, Spot, type SpotKind } from '@/components/illustrations/Spots';
+
+const CONCERN_CARDS = [
+  { id: 'hair', title: 'Hair fall & regrowth', body: 'Minoxidil, finasteride, serums, gummies, shampoos and kits.', tracks: 'Same-spot scalp photos' },
+  { id: 'beard', title: 'Beard', body: 'Growth serums, roll-ons, gummies and kits for patchy beards.', tracks: 'Same-side beard photos' },
+  { id: 'dandruff', title: 'Dandruff', body: 'Anti-dandruff shampoos and scalp care.', tracks: 'Scalp close-ups' },
+  { id: 'energy', title: 'Energy & stamina', body: 'Shilajit gummies for daily energy and stamina.', tracks: 'How you feel, sleep, steps' },
+] as const;
 
 const QUIT = [
   { n: '11 pm', title: 'You judge from memory.', body: 'At the mirror, late at night, with nothing to compare against.' },
@@ -95,6 +104,43 @@ export function Welcome() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* Whatever he's treating */}
+      <section className="border-t border-line py-14 md:py-20" aria-labelledby="concern-h">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow">Whatever you’re treating</p>
+            <h2 id="concern-h" className="text-display mt-2 max-w-[720px] text-balance">Built around {CATALOG.length} Man Matters products.</h2>
+          </div>
+          <p className="max-w-[360px] text-[15px] text-ink-soft">Each one has its own weeks, what’s normal when, and when it can be fairly judged.</p>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="concerns">
+          {CONCERN_CARDS.map((c) => {
+            const items = CATALOG.filter((x) => x.concern === c.id);
+            // Three different kinds of product, not three sizes of one.
+            const pics = items.filter((x, i) => items.findIndex((y) => y.guide === x.guide) === i).concat(items).filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
+            return (
+              <li key={c.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-line bg-card shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)]">
+                <div className="relative h-[150px] overflow-hidden bg-[#eef3fb]" aria-hidden="true">
+                  {pics.map((x, i) => (
+                    <span key={x.id} className="absolute top-4 h-[118px] w-[150px] overflow-hidden rounded-[14px] border-2 border-white shadow-[var(--shadow-card)] transition-transform duration-300 group-hover:-translate-y-1"
+                      style={{ left: `${12 + i * 26}%`, transform: `rotate(${(i - 1) * 6}deg)`, zIndex: i === 1 ? 2 : 1 }}>
+                      <Image src={x.img} alt="" fill sizes="150px" className="object-cover" />
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="eyebrow">{items.length} products</p>
+                  <h3 className="mt-1 font-display text-[20px] font-bold leading-6">{c.title}</h3>
+                  <p className="mt-1 text-[14px] leading-5 text-ink-soft">{c.body}</p>
+                  <p className="mt-auto pt-4 text-[13px] font-semibold"><span className="rounded-full bg-wash px-2.5 py-1">{c.tracks}</span></p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 text-[13px] text-ink-soft">Product photos from manmatters.com, used only to show which product you mean.</p>
       </section>
 
       {/* The three answers */}

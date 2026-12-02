@@ -7,6 +7,7 @@ import { signIn, signUp } from '@/lib/auth-client';
 import { StepArt } from '@/components/illustrations/brand';
 import { Growth } from '@/components/illustrations/Spots';
 import { InkButton } from '@/components/primitives/base';
+import { AvatarPicker, avatarValue } from '@/components/Avatar';
 
 function Card({ panel, art, children, testId, reasons }: { panel: string; art: 1 | 2 | 3 | 4; children: ReactNode; testId: string; reasons?: string[] }) {
   return (
@@ -55,6 +56,7 @@ export function SignUpScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [agree, setAgree] = useState(false);
+  const [avatar, setAvatar] = useState('mountain');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,7 +67,7 @@ export function SignUpScreen() {
     if (password.length < 8) return setError('Use at least 8 characters for your password.');
     if (!agree) return setError('Tick the box so we can keep your answers in your account.');
     setBusy(true);
-    const { error: err } = await signUp.email({ name: name.trim(), email: email.trim(), password });
+    const { error: err } = await signUp.email({ name: name.trim(), email: email.trim(), password, image: avatarValue(avatar) });
     if (err) {
       setBusy(false);
       return setError(err.status === 429 ? 'Too many tries. Wait a minute and try again.' : err.code === 'USER_ALREADY_EXISTS' || err.status === 422 ? 'That email already has an account. Sign in instead.' : 'That didn’t work. Check your email and try again.');
@@ -79,6 +81,10 @@ export function SignUpScreen() {
       <p className="mt-2 text-ink-soft">Your answers and photos stay with you, on any device.</p>
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
         <Field label="Your name"><input className={field} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required data-testid="name" /></Field>
+        <div className="flex flex-col gap-2">
+          <span className="flex items-center justify-between text-[15px] font-bold">Pick an avatar <span className="text-[13px] font-medium text-ink-soft">You can change it later</span></span>
+          <AvatarPicker value={avatar} onChange={setAvatar} size={40} />
+        </div>
         <Field label="Email"><input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required data-testid="email" /></Field>
         <Field label="Password"><input className={field} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" data-testid="password" /></Field>
         <label className="flex items-start gap-3 text-[15px] leading-6">

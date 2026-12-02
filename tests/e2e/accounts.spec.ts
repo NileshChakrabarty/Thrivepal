@@ -135,3 +135,20 @@ test('delete account removes the account and its data', async ({ page }) => {
   await signInInForm(page, email);
   await expect(v(page, 'auth-error')).toBeVisible();
 });
+
+test('avatar: chosen at sign-up, shown as his picture, and changeable on Your account', async ({ page }) => {
+  const email = newEmail();
+  await page.goto('/sign-up');
+  await v(page, 'name').fill('Avatar Person');
+  await v(page, 'avatar-rocket').click();
+  await v(page, 'email').fill(email);
+  await v(page, 'password').fill(PASSWORD);
+  await v(page, 'agree').check();
+  await v(page, 'sign-up-submit').click();
+  await expect(v(page, 'top-account').locator('[data-avatar]')).toHaveAttribute('data-avatar', 'rocket', { timeout: 15_000 });
+  await page.goto('/account');
+  await v(page, 'avatar-moon').click();
+  await expect(v(page, 'avatar-saved')).toContainText('Avatar updated');
+  await page.reload();
+  await expect(v(page, 'account-avatar').locator('[data-avatar]').first()).toHaveAttribute('data-avatar', 'moon');
+});

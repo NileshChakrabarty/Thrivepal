@@ -22,6 +22,7 @@ import { Wordmark } from './primitives/mark';
 import { cx } from './primitives/base';
 import { replaySplash } from './Splash';
 import type { Journey, ProductCard } from '@/lib/types';
+import { Avatar } from './Avatar';
 
 type Item = { href: string; label: string; testId: string; Icon: typeof Menu; match: (path: string, mode: string | null) => boolean };
 const THIS: Item[] = [
@@ -107,6 +108,12 @@ function NavBody({ journey, card, week, onNavigate }: { journey: Journey; card: 
       )}
 
       <p className="eyebrow px-3 pb-1 pt-4">You</p>
+      {session && (
+        <Link href="/account" onClick={onNavigate} className="mb-1 flex items-center gap-3 rounded-[12px] px-3 py-2 hover:bg-card/70" data-testid="menu-me">
+          <Avatar image={session.user.image} name={session.user.name} size={36} />
+          <span className="min-w-0"><span className="block truncate text-[15px] font-bold">{session.user.name}</span><span className="block text-[12px] text-ink-soft">Change avatar, name or password</span></span>
+        </Link>
+      )}
       {YOU.filter((m) => m.testId !== 'menu-account' || !!session).map(link)}
 
       {/* Privacy, one tap away, wherever he is */}
@@ -184,8 +191,8 @@ export function TopBar() {
             <Link href="/sign-in" className="tp-press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-card px-5 text-[15px] font-bold text-ink hover:border-ink" data-testid="top-sign-in">Sign in</Link>
           )}
           {!isPending && session && !loading && !journey && (
-            <Link href="/account" className="tp-press grid size-11 place-items-center rounded-full border border-line-strong bg-card text-ink" aria-label="Your account" data-testid="top-account">
-              <UserRound size={20} strokeWidth={2} />
+            <Link href="/account" className="tp-press rounded-full" aria-label="Your account" data-testid="top-account">
+              <Avatar image={session.user.image} name={session.user.name} size={44} />
             </Link>
           )}
         </nav>
@@ -207,6 +214,11 @@ export function TopBar() {
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="shrink-0" data-testid="week-label">Week {week}</span>
           </Link>
+          {session && !journey.isSample && (
+            <Link href="/account" className="tp-press rounded-full" aria-label="Your account" data-testid="top-avatar">
+              <Avatar image={session.user.image} name={session.user.name} size={40} />
+            </Link>
+          )}
           <Bell journey={journey} />
           <button ref={menuBtn} type="button" onClick={() => setOpen((o) => !o)} className="tp-press grid size-11 place-items-center rounded-full border border-line bg-card text-ink hover:border-ink/30" aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} data-testid="menu-button">
             {open ? <X size={22} strokeWidth={2} /> : <Menu size={22} strokeWidth={2} />}

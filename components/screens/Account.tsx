@@ -15,6 +15,7 @@ import { db } from '@/lib/db';
 import { flush, onSession } from '@/lib/sync/client';
 import { InkButton, MonoLabel, PageHeader } from '@/components/primitives/base';
 import { Spot } from '@/components/illustrations/Spots';
+import { Avatar, AvatarPicker, avatarId, avatarValue } from '@/components/Avatar';
 
 const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none';
 
@@ -32,6 +33,7 @@ export function Account() {
   }, []);
   const [name, setName] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const [avatarMsg, setAvatarMsg] = useState<string | null>(null);
   const [pw, setPw] = useState({ current: '', next: '' });
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -55,6 +57,11 @@ export function Account() {
   }
   const user = session.user;
 
+  const saveAvatar = async (id: string) => {
+    setAvatarMsg(null);
+    const { error } = await authClient.updateUser({ image: avatarValue(id) });
+    setAvatarMsg(error ? 'That didn’t save. Try again.' : 'Avatar updated.');
+  };
   const saveName = async (e: FormEvent) => {
     e.preventDefault();
     if (!name?.trim()) return;
@@ -111,6 +118,18 @@ export function Account() {
       <section aria-label="Stored in your account" className="rounded-[18px] border border-line bg-card p-5" data-testid="account-stored">
         <MonoLabel as="h2" className="mb-2">Stored in your account</MonoLabel>
         <p className="text-[16px]">{counts?.journeys ?? 0} treatment{counts?.journeys === 1 ? '' : 's'} · {counts?.answers ?? 0} answer{counts?.answers === 1 ? '' : 's'} · {counts?.photos ?? 0} photo{counts?.photos === 1 ? '' : 's'}. <Link href="/privacy" className="font-semibold underline underline-offset-4">Settings &amp; privacy</Link></p>
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" aria-label="Your avatar" data-testid="account-avatar">
+        <div className="flex items-center gap-4">
+          <Avatar image={user.image} name={user.name} size={56} />
+          <div>
+            <p className="text-[17px] font-bold">Your avatar</p>
+            <p className="text-[14px] text-ink-soft">Shown as your profile picture. Only you see it.</p>
+          </div>
+        </div>
+        <AvatarPicker value={avatarId(user.image)} onChange={saveAvatar} size={44} />
+        {avatarMsg && <p role="status" className="font-semibold" data-testid="avatar-saved">{avatarMsg}</p>}
       </section>
 
       <form onSubmit={saveName} className="flex flex-col gap-3 rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:p-7">

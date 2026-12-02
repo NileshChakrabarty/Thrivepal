@@ -178,7 +178,7 @@ export function JourneyCard({ journey, card, week, hello }: { journey: Journey; 
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <p className="text-[14px] font-semibold">
-          {judgeIn > 0 ? <>Now: {(card.phases[stage]?.name ?? '').replace(/^./, (c) => c.toUpperCase())} · {judgeIn} week{judgeIn === 1 ? '' : 's'} until it can be fairly judged</> : week < end ? <>You’ve given it a fair try · {end - week} weeks left in the course</> : <>You’ve finished the recommended course</>}
+          {judgeIn > 0 ? <>{judgeIn} week{judgeIn === 1 ? '' : 's'} until it can be fairly judged</> : week < end ? <>You’ve given it a fair try · {end - week} weeks left in the course</> : <>You’ve finished the recommended course</>}
         </p>
         <span className="inline-flex items-center gap-1.5 text-[14px] font-bold">
           <span className="underline decoration-marigold decoration-2 underline-offset-[6px]">See your progress</span>

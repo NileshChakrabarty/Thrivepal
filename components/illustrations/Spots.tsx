@@ -130,7 +130,7 @@ export const growthStage = (i: number, n: number) => (n <= 1 ? 4 : Math.round((i
 /** A plant that grows one stage per phase: seed, sprout, young stem, leaves, in flower. */
 export function Growth({ stage, className, label }: { stage: number; className?: string; label?: string }) {
   const s = Math.max(0, Math.min(4, stage));
-  const stemTop = [92, 78, 62, 46, 34][s];
+  const stemTop = [92, 70, 58, 46, 34][s];
   return (
     <svg viewBox="0 0 160 160" className={className} role="img" aria-label={label ?? `Stage ${s + 1} of 5`}>
       <circle cx="80" cy="80" r="74" fill="#ffefcc" />

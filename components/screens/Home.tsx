@@ -377,7 +377,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   };
 
   const shell = (
-    <TreatmentShell journey={journey} card={card} week={week}>
+    <TreatmentShell journey={journey} card={card} week={week} compact={!onAnswer}>
       <Sheet sticker className="p-6 md:p-9" key={stage}>
         <div className="tp-fade">{view()}</div>
       </Sheet>

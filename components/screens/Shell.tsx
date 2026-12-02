@@ -7,6 +7,7 @@ import type { Journey, ProductCard } from '@/lib/types';
 import { phaseLine, pickQuote } from '@/lib/copy';
 import { treatmentShort } from '@/content/catalog';
 import { phaseFor } from '@/lib/verdict';
+import { Growth, growthStage } from '@/components/illustrations/Spots';
 import { CATEGORY } from '@/components/illustrations/brand';
 import { MonoLabel, SerifQuote } from '@/components/primitives/base';
 import { PlayStrip } from '@/components/primitives/media';
@@ -47,11 +48,40 @@ export function ProgressStrip({ card, week }: { card: ProductCard; week: number 
   );
 }
 
-export function WhereYouAre({ journey, card, week, showBefore = true }: { journey: Journey; card: ProductCard; week: number; showBefore?: boolean }) {
+export function WhereYouAre({ journey, card, week, showBefore = true, compact = false }: { journey: Journey; card: ProductCard; week: number; showBefore?: boolean; compact?: boolean }) {
   const cat = CATEGORY[card.category];
   const quote = pickQuote(journey.baseline.transcript, 20);
+  const phase = phaseFor(card, week);
+  const i = card.phases.indexOf(phase);
+  const next = card.phases[i + 1];
   return (
     <aside aria-label="Where you are" className="flex flex-col gap-4" data-testid="where-you-are">
+      {compact ? (
+        // Home already shows the week and the line at the top: here, what's normal right now and what's next.
+        <Link href="/progress" className={`group block rounded-[20px] p-5 text-on-color transition-shadow hover:shadow-[var(--shadow-sticker)] md:p-6 ${cat.softCls}`} data-testid="open-progress">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <MonoLabel as="h2" className="!text-on-color/75">What’s normal now</MonoLabel>
+              <p className="mt-1 flex items-center gap-2 text-[14px] font-bold">
+                <ProductThumb journey={journey} size={22} className="!rounded-full" />
+                <span className="discreet-hide truncate">{treatmentShort(journey, card)}</span>
+                <span className="discreet-only">Your treatment</span>
+                <span className="text-on-color/60">· Week {week}</span>
+              </p>
+              <p className="mt-3 font-display text-[26px] font-extrabold leading-8 md:text-[30px] md:leading-9">{phase.name.charAt(0).toUpperCase() + phase.name.slice(1)}</p>
+            </div>
+            <Growth stage={growthStage(Math.max(0, i), card.phases.length)} className="size-20 shrink-0" />
+          </div>
+          <p className="mt-2 text-[16px] font-medium leading-6" data-testid="phase-line">{phase.whatsNormal}</p>
+          {next && next.fromWeek < Math.max(card.courseWeeks, week + 1) && (
+            <p className="mt-3 rounded-[12px] bg-card/60 px-3 py-2 text-[14px] leading-5"><span className="font-bold">Next, from week {next.fromWeek}:</span> {next.whatsNormal}</p>
+          )}
+          <p className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold">
+            <span className="underline decoration-on-color/40 decoration-2 underline-offset-[6px] group-hover:decoration-on-color">See every stage</span>
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+          </p>
+        </Link>
+      ) : (
       <Link href="/progress" className={`group block rounded-[20px] p-5 text-on-color transition-shadow hover:shadow-[var(--shadow-sticker)] md:p-6 ${cat.softCls}`} data-testid="open-progress">
         <MonoLabel as="h2" className="!text-on-color/75">Where you are</MonoLabel>
         <p className="mt-1 flex items-center gap-2 text-[16px] font-bold">
@@ -69,6 +99,7 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
         </p>
       </Link>
+      )}
       {showBefore && <section className="hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:block md:p-6" aria-label="When you started">
         <MonoLabel as="h2">Before</MonoLabel>
         <p className="mb-2 font-display text-[19px] font-bold">When you started</p>
@@ -83,11 +114,11 @@ export function WhereYouAre({ journey, card, week, showBefore = true }: { journe
   );
 }
 
-export function TreatmentShell({ journey, card, week, children, showBefore }: { journey: Journey; card: ProductCard; week: number; children: ReactNode; showBefore?: boolean }) {
+export function TreatmentShell({ journey, card, week, children, showBefore, compact }: { journey: Journey; card: ProductCard; week: number; children: ReactNode; showBefore?: boolean; compact?: boolean }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-6 lg:grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-6">
       <div className="min-w-0">{children}</div>
-      <WhereYouAre journey={journey} card={card} week={week} showBefore={showBefore} />
+      <WhereYouAre journey={journey} card={card} week={week} showBefore={showBefore} compact={compact} />
     </div>
   );
 }

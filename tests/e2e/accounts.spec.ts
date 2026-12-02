@@ -33,7 +33,7 @@ test('signed out: Welcome with one primary action; examples need no account', as
   await exampleHome(page);
   await expect(v(page, 'example-banner')).toContainText('Kabir');
   await page.goto('/account');
-  await expect(v(page, 'account-signed-out')).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount|\/sign-in\?next=\/account/); // account-only: straight to sign in
 });
 
 test('sign up → setup → ask → everything is saved to the account and comes back on another device', async ({ page, browser }) => {

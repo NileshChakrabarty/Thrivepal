@@ -18,7 +18,10 @@ export const auth = betterAuth({
       beforeDelete: async (user) => { await deleteUserData(user.id, { includeSettings: true }); },
     },
   },
-  session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
+  // Sessions end after 12 hours without activity (renewed at most every 15 minutes while he uses it); the
+  // browser also signs him out after 30 idle minutes (components/SessionGuard). Cookie: httpOnly, SameSite=Lax,
+  // Secure in production (Better Auth defaults).
+  session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 15, cookieCache: { enabled: true, maxAge: 5 * 60 } },
   // Limits sign-in/sign-up attempts per IP (stored in Postgres so all instances share it). The e2e server turns it off.
   // Sign-in, sign-up and password changes are limited (password guessing). Checking who is signed in isn't: every
   // page load does it, and blocking it leaves a fast-browsing user with a blank screen.

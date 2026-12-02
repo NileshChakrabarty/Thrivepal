@@ -118,6 +118,8 @@ Each story stays with one person, one idea per step (14–15 steps):
 - "Delete everything" removes the account's records and files on the server and this device; "Delete my account" also removes the account.
 - AI and voice routes require a signed-in user, are rate-limited per device, and validate input size and shape.
 - Sync refuses treatments without a valid start date; aggregates parse dates in code, so one bad row can't break a page for everyone.
+- **Sessions:** signed out after 30 minutes without activity (a one-minute "Still there?" warning first; coming back to a closed tab or laptop counts too); the server session also ends after 12 hours without use. Any sign-out — chosen, timed out or expired — clears this device's data, signs out every open tab, and lands on the sign-in page saying why. Account-only pages (Your account, Add a treatment) redirect to sign-in and back. Cookies: httpOnly, SameSite=Lax, Secure in production.
+- **CSRF:** every data route refuses writes whose Origin isn't this site (checked where the signed-in user is read).
 - Every response carries security headers: no framing (`X-Frame-Options`, `frame-ancestors 'none'`), `nosniff`, strict referrer, camera/mic for this site only, HSTS.
 
 **For Man Matters.** "Reorder on Man Matters" opens that exact product page tagged `utm_source=thrivepal&utm_medium=refill&utm_campaign=<guide>` (no personal data), so reorders Thrivepal brings back appear in Man Matters' analytics; For Mosaic shows reorders and how many came before a gap.

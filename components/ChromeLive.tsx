@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell as BellIcon, Compass, CalendarCheck, CalendarRange, Camera, Check, CircleStop, EyeOff, House, Info, Menu, MessageCircle, Package, Plus, Settings2, Sprout, UserRound, X } from 'lucide-react';
+import { Bell as BellIcon, Compass, LogOut, CalendarCheck, CalendarRange, Camera, Check, CircleStop, EyeOff, House, Info, Menu, MessageCircle, Package, Plus, Settings2, Sprout, UserRound, X } from 'lucide-react';
 import { markSeen, useNotifications } from '@/lib/notifications';
 import { Spot } from './illustrations/Spots';
 import { useSession } from '@/lib/auth-client';
@@ -23,6 +23,7 @@ import { cx } from './primitives/base';
 import { replaySplash } from './Splash';
 import type { Journey, ProductCard } from '@/lib/types';
 import { Avatar } from './Avatar';
+import { endSession } from '@/lib/session';
 
 type Item = { href: string; label: string; testId: string; Icon: typeof Menu; match: (path: string, mode: string | null) => boolean };
 const THIS: Item[] = [
@@ -116,6 +117,11 @@ function NavBody({ journey, card, week, onNavigate }: { journey: Journey; card: 
         </Link>
       )}
       {YOU.filter((m) => m.testId !== 'menu-account' || !!session).map(link)}
+      {session && (
+        <button type="button" onClick={() => { onNavigate?.(); void endSession('signed-out'); }} className={cx(row(false), 'w-full text-left')} data-testid="menu-sign-out">
+          <LogOut size={18} strokeWidth={2.25} aria-hidden="true" className="text-ink-soft" />Sign out
+        </button>
+      )}
 
       {/* Privacy, one tap away, wherever he is */}
       <div className="mt-auto pt-5">

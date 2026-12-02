@@ -118,11 +118,11 @@ async function wipeDevice() {
 }
 
 /** Called once the session is known. Safe to call repeatedly. */
-export async function onSession(userId: string | null) {
+export async function onSession(userId: string | null): Promise<'wiped' | void> {
   const prev = owner();
   if (!userId) {
-    if (prev) await wipeDevice(); // signed out: nothing personal stays on this device
     set('signed-out');
+    if (prev) { await wipeDevice(); return 'wiped'; } // signed out: nothing personal stays on this device
     return;
   }
   set('loading');

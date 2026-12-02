@@ -10,6 +10,7 @@ import { useAIStatus } from '@/lib/ai/status';
 const TopBar = dynamic(() => import('./ChromeLive').then((m) => m.TopBar), { ssr: false, loading: () => <div className="h-[72px]" /> });
 const ExampleBanner = dynamic(() => import('./ChromeLive').then((m) => m.ExampleBanner), { ssr: false });
 const SyncBoot = dynamic(() => import('./SyncBoot').then((m) => m.SyncBoot), { ssr: false });
+const SessionGuard = dynamic(() => import('./SessionGuard').then((m) => m.SessionGuard), { ssr: false });
 
 export function AppFrame({ children }: { children: ReactNode }) {
   // Settings first, then mark the page interactive (tests wait for this instead of guessing with timeouts).
@@ -17,6 +18,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SyncBoot />
+      <SessionGuard />
       <ExampleBanner />
       <div className="flex flex-1">
         <div className="flex min-w-0 flex-1 flex-col">

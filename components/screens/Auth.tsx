@@ -99,6 +99,13 @@ export function SignUpScreen() {
   );
 }
 
+// Why he's on the sign-in page, when it wasn't his choice.
+const REASONS: Record<string, string> = {
+  idle: 'You were signed out after 30 minutes without activity, to keep your notes private. Sign in to carry on.',
+  expired: 'Your session has ended. Sign in again to see your treatments.',
+  'other-tab': 'You signed out in another tab.',
+};
+
 export function SignInScreen() {
   const router = useRouter();
   const q = useSearchParams();
@@ -122,6 +129,7 @@ export function SignInScreen() {
 
   return (
     <Card panel="bg-mint" art={3} testId="sign-in">
+      {REASONS[q?.get('reason') ?? ''] && <p className="mb-4 rounded-[14px] bg-[#ffefcc] px-4 py-3 text-[15px] font-semibold text-on-color" role="status" data-testid="signed-out-reason">{REASONS[q?.get('reason') ?? '']}</p>}
       <h1 className="text-h1">Welcome back.</h1>
       <p className="mt-2 text-ink-soft">Sign in to see your weeks and answers.</p>
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>

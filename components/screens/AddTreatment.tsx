@@ -1,11 +1,15 @@
 'use client';
-// "/add": the same setup, for a second (third…) Man Matters product. Needs an account.
+// "/add": the same setup, for a second (third…) Man Matters product. Needs an account: signed out → sign in, then back.
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useSession } from '@/lib/auth-client';
 import { InkButton } from '@/components/primitives/base';
 import { Setup } from './Setup';
 
 export function AddTreatment() {
   const { data: session, isPending } = useSession();
+  const router = useRouter();
+  useEffect(() => { if (!isPending && !session) router.replace('/sign-in?next=/add'); }, [isPending, session, router]);
   if (isPending) return <div className="flex-1" aria-busy="true" />;
   if (!session) {
     return (

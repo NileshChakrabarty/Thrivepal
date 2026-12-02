@@ -156,3 +156,48 @@ test('dark mode stays readable: no contrast or a11y violations on Home, Progress
   await page.waitForTimeout(500);
   expect(await scan()).toEqual([]);
 });
+
+test('standard session safety: cross-site writes refused, account pages need sign-in, sign-in says why', async ({ page, browser }) => {
+  await setupTyped(page, 't-booster');
+  // A write from another website, carrying his cookie, is refused (CSRF)
+  const evil = await page.request.post('/api/sync', { data: { changes: [] }, headers: { origin: 'https://evil.example.com' } });
+  expect(evil.status()).toBe(401);
+  const ok = await page.request.post('/api/sync', { data: { changes: [] }, headers: { origin: new URL(page.url()).origin } });
+  expect(ok.status()).toBe(200);
+  // Signed out → account-only pages go to sign in
+  const anon = await (await browser.newContext()).newPage();
+  await anon.goto('/add');
+  await expect(anon).toHaveURL(/\/sign-in\?next=/);
+  // Sign-in explains an inactivity sign-out
+  await anon.goto('/sign-in?reason=idle');
+  await expect(v(anon, 'signed-out-reason')).toContainText('30 minutes');
+});
+
+test('inactivity: coming back after 30+ idle minutes signs him out, clears the device, and lands on sign-in', async ({ page }) => {
+  await setupTyped(page, 't-booster');
+  await expect(v(page, 'home')).toBeVisible();
+  // Pretend his last activity was 31 minutes ago (closed laptop), then come back
+  await page.evaluate(() => localStorage.setItem('tp-last-active', String(Date.now() - 31 * 60_000)));
+  await page.goto('/progress');
+  await expect(page).toHaveURL(/\/sign-in\?reason=idle/, { timeout: 15_000 });
+  await expect(v(page, 'signed-out-reason')).toContainText('30 minutes');
+  const left = await page.evaluate(() => new Promise<number>((res) => {
+    const rq = indexedDB.open('thrivepal');
+    rq.onsuccess = () => { const db = rq.result; if (!db.objectStoreNames.contains('journeys')) return res(0); const c = db.transaction('journeys').objectStore('journeys').count(); c.onsuccess = () => res(c.result); };
+    rq.onerror = () => res(0);
+  }));
+  expect(left).toBe(0); // nothing personal left on the device
+  const s = await page.request.get('/api/auth/get-session');
+  expect(await s.json()).toBeNull(); // and the server session is gone
+});
+
+test('sign out from the menu signs out every open tab', async ({ page }) => {
+  await setupTyped(page, 't-booster');
+  const other = await page.context().newPage();
+  await other.goto('/');
+  await expect(v(other, 'home')).toBeVisible({ timeout: 15_000 });
+  await v(page, 'menu-button').click();
+  await v(page, 'menu-sign-out').click();
+  await expect(v(page, 'welcome')).toBeVisible({ timeout: 15_000 });
+  await expect(other).toHaveURL(/\/sign-in\?reason=other-tab/, { timeout: 15_000 });
+});

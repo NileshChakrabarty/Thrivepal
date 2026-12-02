@@ -16,6 +16,7 @@ import { flush, onSession } from '@/lib/sync/client';
 import { InkButton, MonoLabel, PageHeader } from '@/components/primitives/base';
 import { Spot } from '@/components/illustrations/Spots';
 import { Avatar, AvatarPicker, avatarId, avatarValue } from '@/components/Avatar';
+import { endSession } from '@/lib/session';
 
 const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none';
 
@@ -46,6 +47,8 @@ export function Account() {
     fetch('/api/account/standing', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(setStanding).catch(() => {});
   }, [session]);
 
+  // Account-only page: signed out → straight to sign in, and back here after.
+  useEffect(() => { if (!isPending && !session) router.replace('/sign-in?next=/account'); }, [isPending, session, router]);
   if (isPending) return <div className="flex-1" aria-busy="true" />;
   if (!session) {
     return (
@@ -77,15 +80,13 @@ export function Account() {
   };
   const signOut = async () => {
     setBusy(true);
-    await flush(); // send anything still waiting before this device is cleared
-    await authClient.signOut();
-    await onSession(null);
-    router.replace('/');
+    await endSession('signed-out'); // sends anything unsynced, clears this device and every open tab
   };
   const deleteAccount = async () => {
     setBusy(true);
     const { error } = await authClient.deleteUser();
     if (error) { setBusy(false); setSaved('That didn’t work. Try again.'); return; }
+    try { sessionStorage.setItem('tp-explicit-signout', '1'); } catch {}
     await onSession(null);
     router.replace('/');
   };

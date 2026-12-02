@@ -91,7 +91,7 @@ export function SignUpScreen() {
         <Field label="Password"><input className={field} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={8} required placeholder="At least 8 characters" data-testid="password" /></Field>
         <label className="flex items-start gap-3 text-[15px] leading-6">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 size-5 accent-[var(--ink)]" data-testid="agree" />
-          <span>Keep my answers, photos and voice notes in my account. I can delete them any time.</span>
+          <span>Keep my treatment and answers in my account. I can delete them any time. <Link href="/privacy-policy" target="_blank" className="font-semibold underline underline-offset-4">Privacy policy</Link></span>
         </label>
         {error && <p className="font-semibold text-tomato" role="alert" data-testid="auth-error">{error}</p>}
         <InkButton type="submit" disabled={busy || !name.trim() || !email.trim() || !password} testId="sign-up-submit">{busy ? 'Creating…' : 'Create account'}</InkButton>

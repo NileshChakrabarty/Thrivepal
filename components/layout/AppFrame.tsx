@@ -41,6 +41,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
 const FOOTER_LINKS: { href: string; label: string; testId?: string; external?: boolean }[] = [
   { href: '/about', label: 'About', testId: 'footer-about' },
   { href: '/privacy', label: 'Settings & privacy', testId: 'footer-privacy' },
+  { href: '/privacy-policy', label: 'Privacy policy', testId: 'footer-policy' },
   { href: '/insights', label: 'For Mosaic', testId: 'footer-mosaic' },
   { href: `${MM_HOME}?utm_source=thrivepal&utm_medium=footer`, label: 'Man Matters', external: true },
 ];

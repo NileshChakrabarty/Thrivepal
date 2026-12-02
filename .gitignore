@@ -53,3 +53,6 @@ next-env.d.ts
 
 # local browser-tool output
 /.playwright-mcp
+
+# Conversation exports saved from the editor
+*-this-session-is-being-continued-*.txt

@@ -48,3 +48,17 @@ describe('each spot opens the right camera', () => {
     expect(VIEWS.left_temple.guide).toMatch(/Turn your head/);
   });
 });
+
+import { linedUp } from '@/lib/photos/align';
+describe('do two photos line up? the measured match decides', () => {
+  const start = (s: number) => ({ capture: { alignmentScore: s, alignMethod: 'reference' } });
+  it('a measured match of the new photo with the start is what counts', () => {
+    expect(linedUp(start(0.6), { capture: { alignmentScore: 1, alignMethod: 'frame' } })).toBe(true); // start had no face found, but the photos match
+    expect(linedUp(start(1), { capture: { alignmentScore: 0.5, alignMethod: 'landmarks' } })).toBe(false);
+  });
+  it('older photos without a measurement need both to score well; nothing measured means not lined up', () => {
+    expect(linedUp({ capture: { alignmentScore: 0.9 } }, { capture: { alignmentScore: 0.85 } })).toBe(true);
+    expect(linedUp({ capture: { alignmentScore: 0.9 } }, { capture: { alignmentScore: 0, alignMethod: 'none' } })).toBe(false);
+    expect(linedUp(undefined, { capture: { alignmentScore: 1, alignMethod: 'frame' } })).toBe(false);
+  });
+});

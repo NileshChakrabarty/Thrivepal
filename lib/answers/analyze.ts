@@ -5,6 +5,7 @@ import { CloseupSchema, CompareSchema, LabelSchema, type LabelResult } from '@/l
 import { PRODUCTS } from '@/content/products';
 import { getBlob } from '@/lib/data/db';
 import type { Comparison, Confidence, PhotoRef } from '@/lib/types';
+import { linedUp } from '@/lib/photos/align';
 
 // Groq's free tier allows ~8k tokens/minute and images are billed by size, so photos that only need
 // a visual trend go at 512 px (~830 tokens each). Labels keep 1024 px so small batch/expiry print stays legible.
@@ -30,7 +31,7 @@ export async function analyzeLabel(blob: Blob): Promise<LabelResult | null> {
  */
 export async function analyzeCompare(dayOne: PhotoRef, now: PhotoRef, nowBlob: Blob): Promise<{ result: Comparison; confidence: Confidence; notes?: string; nowRatio?: number }> {
   const dayOneBlob = dayOne.blobId ? await getBlob(dayOne.blobId) : undefined;
-  const aligned = (dayOne.capture.alignmentScore ?? 0) >= 0.8 && (now.capture.alignmentScore ?? 0) >= 0.8;
+  const aligned = linedUp(dayOne, now);
   const b0 = dayOne.capture.brightness || 0.5;
   const lightOk = Math.abs(now.capture.brightness - b0) / b0 <= 0.15;
 

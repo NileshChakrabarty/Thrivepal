@@ -11,6 +11,7 @@ import { isExpired } from '@/lib/utils/time';
 import { recordInsight } from '@/lib/data/journey';
 import type { Answer, CaptureNeed, Comparison, Confidence, DoubtType, Journey, PhotoRef, ProductCard } from '@/lib/types';
 import { skuOf } from '@/content/catalog';
+import { linedUp } from '@/lib/photos/align';
 
 export interface Classified {
   doubtType: DoubtType;
@@ -107,8 +108,7 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
   };
   // Phone photos vary (light, angle, wet hair). The photo check counts toward a decision only when both photos
   // line up well; otherwise it's shown as a hint and the decision rests on his week and his own report.
-  const alignedEnough = (p?: PhotoRef) => (p?.capture.alignmentScore ?? 0) >= 0.8;
-  const usable = !!m.comparison && (journey.isSample || (alignedEnough(m.comparison.photo) && alignedEnough(m.comparison.dayOne)));
+  const usable = !!m.comparison && (journey.isSample || linedUp(m.comparison.dayOne, m.comparison.photo));
   if (m.comparison) vIn.comparison = usable
     ? { result: m.comparison.result, confidence: m.comparison.confidence, previousResults: prevComparisons }
     : { result: 'unclear', confidence: 'low', previousResults: prevComparisons };

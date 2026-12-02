@@ -94,3 +94,25 @@ test('one person’s data never reaches another: sync and photos are per account
   expect(after.records.journeys[0].productId).toBe('minoxidil-5');
   expect(after.records.journeys[0].hijack).toBeUndefined();
 });
+
+test('"Delete everything" removes his photos from storage too, not just the records', async ({ page }) => {
+  test.setTimeout(90_000);
+  await signUp(page);
+  await page.goto('/');
+  await v(page, 'pick-minoxidil-5').click();
+  await v(page, 'start-2-4').click();
+  await v(page, 'skip-bother').click();
+  await v(page, 'take-photo').click();
+  await upload(page);
+  await v(page, 'home').waitFor({ timeout: 15_000 });
+  await synced(page);
+  const before = await (await page.request.get('/api/sync')).json();
+  expect(before.media).toHaveLength(1);
+  await page.goto('/privacy');
+  await v(page, 'delete-everything').click();
+  await v(page, 'confirm-delete').click();
+  await expect(v(page, 'deleted')).toBeVisible();
+  const after = await (await page.request.get('/api/sync')).json();
+  expect(after.media).toHaveLength(0);
+  expect((await page.request.get(`/api/media/${before.media[0]}`)).status()).toBe(404);
+});

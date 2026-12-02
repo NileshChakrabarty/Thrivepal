@@ -42,10 +42,12 @@ export function Diptych({ then, now, week, soft = 'bg-sky' }: { then: DiptychThe
         {now.quote && <SerifQuote size="sm">{now.quote}</SerifQuote>}
         {now.finding && <p className="mt-2 text-[15px] text-ink">{now.finding}</p>}
         {now.photo && <Frame photo={now.photo} caption={photoCaption(now.photo)} className="mt-4" batch={now.batch} />}
+        {now.photo && then.photo && <p className="mt-3 text-[13px] text-ink-soft">Same spot, same angle — look for yourself first.</p>}
         {now.measurementLine && (
-          <p className="mt-4 rounded-2xl bg-cream px-4 py-3 text-[15px] font-semibold leading-[22px] text-ink" data-testid="measurement-line">
-            {now.measurementLine}
-          </p>
+          <div className="mt-3 rounded-2xl bg-cream px-4 py-3" data-testid="measurement-line">
+            {now.photo && <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">Photo check · a hint, not a diagnosis</p>}
+            <p className="text-[15px] font-semibold leading-[22px] text-ink">{now.measurementLine}</p>
+          </div>
         )}
       </section>
     </div>

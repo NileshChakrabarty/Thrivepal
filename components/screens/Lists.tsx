@@ -83,7 +83,12 @@ export function MyPhotos() {
                 {now ? (
                   <>
                     <WipeCompare then={then} now={now} />
-                    {compareLine(view, now.analysis) && <p className="mt-2 rounded-[12px] bg-wash px-3 py-2 text-[14px] font-semibold" data-testid="compare-line">{compareLine(view, now.analysis)}</p>}
+                    {compareLine(view, now.analysis) && (
+                      <div className="mt-2 rounded-[12px] bg-wash px-3 py-2" data-testid="compare-line">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">Photo check · a hint, not a diagnosis</p>
+                        <p className="text-[14px] font-semibold">{compareLine(view, now.analysis)}</p>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <div className="flex items-center gap-4">

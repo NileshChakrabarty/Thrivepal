@@ -105,7 +105,13 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
     rumourKey: input.rumourKey ?? c.rumourKey,
     sideEffect: input.sideEffect && { ...input.sideEffect, redness: m.closeup?.redness },
   };
-  if (m.comparison) vIn.comparison = { result: m.comparison.result, confidence: m.comparison.confidence, previousResults: prevComparisons };
+  // Phone photos vary (light, angle, wet hair). The photo check counts toward a decision only when both photos
+  // line up well; otherwise it's shown as a hint and the decision rests on his week and his own report.
+  const alignedEnough = (p?: PhotoRef) => (p?.capture.alignmentScore ?? 0) >= 0.8;
+  const usable = !!m.comparison && (journey.isSample || (alignedEnough(m.comparison.photo) && alignedEnough(m.comparison.dayOne)));
+  if (m.comparison) vIn.comparison = usable
+    ? { result: m.comparison.result, confidence: m.comparison.confidence, previousResults: prevComparisons }
+    : { result: 'unclear', confidence: 'low', previousResults: prevComparisons };
   if (c.doubtType === 'product_issue') {
     const expiry = m.product?.expiry ?? journey.expiry;
     vIn.product = {
@@ -118,7 +124,7 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
   if (c.doubtType === 'worth_it') {
     const lastCompare = [...prevAnswers].reverse().find((a) => a.ruleId.startsWith('R7') || a.ruleId.startsWith('R8'));
     vIn.worth = { improved: m.worth?.improved ?? (lastCompare ? lastCompare.ruleId.startsWith('R8') : undefined), moneyMentioned: c.moneyMentioned };
-    if (m.comparison) vIn.comparison = { result: m.comparison.result, confidence: m.comparison.confidence };
+    if (m.comparison && usable) vIn.comparison = { result: m.comparison.result, confidence: m.comparison.confidence };
   }
   const v = decideVerdict(vIn);
 

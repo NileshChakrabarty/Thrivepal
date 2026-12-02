@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useRouter } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getPersona, sampleAnswerId } from '@/content/personas';
-import { useActiveJourney, recordInsight } from '@/lib/journey';
+import { JUST_ADDED, useActiveJourney, recordInsight } from '@/lib/journey';
 import { classify, resolveDoubt, type Classified, type Measurements } from '@/lib/doubt';
 import { homeChips, moreChips, CHIP_TYPES } from '@/lib/chips';
 import { captureFor } from '@/lib/classify';
@@ -23,6 +23,7 @@ import { AnswerScreen } from './AnswerScreen';
 import { HomeTop, Today } from '@/components/HomeTop';
 import { askProduct, type InfoAnswer } from '@/lib/ask';
 import { skuOf } from '@/content/catalog';
+import { HOME_TOUR, Tour, tourDone } from '@/components/Tour';
 
 type Stage = 'input' | 'effect' | 'triggers' | 'rumour' | 'worth' | 'capture' | 'questions' | 'thinking' | 'safety' | 'info';
 
@@ -64,6 +65,29 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   const [safety, setSafety] = useState<'medical' | 'self_harm' | null>(null);
   const [info, setInfo] = useState<InfoAnswer | null>(null);
   const asking = useRef(''); // the latest question text, for routes decided after classification
+  // First-time tour: once, right after his first setup (or "Show me around" → /?tour=1). Automated
+  // browsers skip it unless asked, like the opening animation.
+  const [touring, setTouring] = useState(false);
+  useEffect(() => {
+    if (onAnswer || !journey) return;
+    const forced = new URLSearchParams(window.location.search).get('tour') === '1';
+    if (journey.isSample && !forced) return;
+    let firstSetup = false;
+    try { firstSetup = sessionStorage.getItem(JUST_ADDED) === journey.id; } catch {}
+    if (forced) window.history.replaceState(null, '', '/');
+    if (!forced && (tourDone() || !firstSetup || navigator.webdriver)) return;
+    db().journeys.filter((j) => !j.isSample).count().then((n) => {
+      if (!forced && n > 1) return; // adding a second treatment: he's seen it
+      setTimeout(() => setTouring(true), 700);
+    });
+  }, [journey, onAnswer]);
+  // "Show me around" from the menu while already on Home.
+  useEffect(() => {
+    if (onAnswer) return;
+    const start = () => setTimeout(() => setTouring(true), 350);
+    window.addEventListener('tp-tour', start);
+    return () => window.removeEventListener('tp-tour', start);
+  }, [onAnswer]);
   // Offline, the answer page can't be fetched from the server, so the answer opens right here (QA-09).
   const [inlineAnswer, setInlineAnswer] = useState<string | null>(null);
   const capture = useRef<{ photo?: PhotoRef; blob?: Blob; label?: Promise<Awaited<ReturnType<typeof analyzeLabel>>> }>({});
@@ -424,6 +448,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
   if (onAnswer) return shell;
   return (
     <div className="flex flex-1 flex-col">
+      {touring && <Tour steps={HOME_TOUR} onClose={() => setTouring(false)} />}
       <HomeTop journey={journey} card={card} week={week} />
       {shell}
       <Today journey={journey} card={card} week={week} />

@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell as BellIcon, CalendarCheck, CalendarRange, Camera, Check, CircleStop, EyeOff, House, Info, Menu, MessageCircle, Package, Plus, Settings2, Sprout, UserRound, X } from 'lucide-react';
+import { Bell as BellIcon, Compass, CalendarCheck, CalendarRange, Camera, Check, CircleStop, EyeOff, House, Info, Menu, MessageCircle, Package, Plus, Settings2, Sprout, UserRound, X } from 'lucide-react';
 import { markSeen, useNotifications } from '@/lib/notifications';
 import { Spot } from './illustrations/Spots';
 import { useSession } from '@/lib/auth-client';
@@ -39,6 +39,7 @@ const YOU: Item[] = [
   { href: '/account', label: 'Your account', testId: 'menu-account', Icon: UserRound, match: (p) => p === '/account' },
   { href: '/privacy', label: 'Settings & privacy', testId: 'menu-privacy', Icon: Settings2, match: (p) => p === '/privacy' },
   { href: '/about', label: 'About', testId: 'menu-about', Icon: Info, match: (p) => p === '/about' || p === '/insights' },
+  { href: '/?tour=1', label: 'Show me around', testId: 'menu-tour', Icon: Compass, match: () => false },
 ];
 
 /** In his space: he has a treatment (or is looking at an example) and isn't inside the guided story. */
@@ -63,7 +64,7 @@ function NavBody({ journey, card, week, onNavigate }: { journey: Journey; card: 
   const link = (m: Item) => {
     const on = m.match(path, mode);
     return (
-      <Link key={m.href} href={m.href} onClick={onNavigate} className={row(on)} aria-current={on ? 'page' : undefined} data-testid={m.testId}>
+      <Link key={m.href} href={m.href} onClick={() => { onNavigate?.(); if (m.testId === 'menu-tour' && path === '/') window.dispatchEvent(new Event('tp-tour')); }} className={row(on)} aria-current={on ? 'page' : undefined} data-testid={m.testId}>
         <m.Icon size={18} strokeWidth={2.25} aria-hidden="true" className={on ? 'text-ink' : 'text-ink-soft'} />
         {m.label}
       </Link>

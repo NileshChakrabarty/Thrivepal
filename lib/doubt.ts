@@ -232,7 +232,7 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
   });
   await recordInsight({ kind: 'doubt', week, doubtType: c.doubtType });
   if (v.ruleId === 'R3_shedding_in_window') await recordInsight({ kind: 'saved', week });
-  if (v.ruleId === 'R7_no_change_honest' || (v.ruleId === 'R10_worth_it' && v.verdict === 'talk_to_doctor')) await recordInsight({ kind: 'routed', week });
+  if (v.ruleId.startsWith('R7_') || (v.ruleId === 'R10_worth_it' && v.verdict === 'talk_to_doctor')) await recordInsight({ kind: 'routed', week });
   return answer;
 }
 
@@ -249,6 +249,7 @@ function buildCopyRequest(v: VerdictResult, ctx: Parameters<typeof templateCopy>
     ruleId: v.ruleId,
     week: ctx.week,
     product: card.name,
+    isRx: !!card.isRx,
     phase: v.phase,
     judgeAtWeek: card.judgeAtWeek,
     checkAtWeek: v.checkAtWeek,

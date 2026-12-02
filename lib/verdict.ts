@@ -49,6 +49,7 @@ export type RuleId =
   | 'R5_shedding_outside_window'
   | 'R6_no_change_early'
   | 'R7_no_change_honest'
+  | 'R7_no_change_reported'
   | 'R8_no_change_improving'
   | 'R9_side_effect_known'
   | 'R9_side_effect_doctor'
@@ -66,6 +67,7 @@ export const RULE_DESCRIPTIONS: Record<RuleId, string> = {
   R5_shedding_outside_window: 'Shedding is outside the expected window, but the photo doesn’t show more scalp than on the first day (or there is no photo).',
   R6_no_change_early: 'It is before the earliest fair week to judge this product.',
   R7_no_change_honest: 'It is past the fair week to judge, and your lined-up photos look about the same as when you started.',
+  R7_no_change_reported: 'It is past the fair week to judge, there is no photo to compare, and he says nothing has changed. His own report is the evidence: talk to a doctor.',
   R8_no_change_improving: 'It is past the fair week to judge, and your lined-up photos show less visible scalp than when you started.',
   R9_side_effect_known: 'This matches a known, usually manageable effect, with none of the see-a-doctor signs.',
   R9_side_effect_doctor: 'This effect is unfamiliar for this product or comes with a see-a-doctor sign.',
@@ -145,6 +147,9 @@ export function decideVerdict(input: VerdictInput): VerdictResult {
     }
     const r = noChangeAfterJudge(input);
     if (r) return { ...r, phase };
+    // No photo to compare (energy, a skipped photo, a blurry one): past the fair week, his own "nothing has changed"
+    // is the evidence. Saying "too early" again would keep a non-responder paying forever.
+    if (!input.comparison || input.comparison.result === 'unclear') return { verdict: 'talk_to_doctor', ruleId: 'R7_no_change_reported', action: 'doctor_summary', phase };
     return { verdict: 'too_early', ruleId: 'R12_default', action: 'keep_going', checkAtWeek: week + 4, phase };
   }
 

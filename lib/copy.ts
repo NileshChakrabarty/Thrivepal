@@ -109,6 +109,10 @@ export function templateCopy(v: VerdictResult, ctx: CopyContext): AnswerCopy {
       whatItMeans = `Your photos look about the same as when you started. That’s not your fault, and a doctor can suggest a better plan.`;
       nextStepLabel = 'Book a free doctor call';
       break;
+    case 'R7_no_change_reported':
+      whatItMeans = `Week ${week} is past the fair time to judge it, and you say nothing has changed. That’s not your fault — a doctor can suggest what to try next.`;
+      nextStepLabel = 'Book a free doctor call';
+      break;
     case 'R8_no_change_improving':
       whatItMeans = `There’s less scalp showing than when you started, even if the mirror doesn’t show it. Slow change is still change.`;
       nextStepLabel = 'Keep going';

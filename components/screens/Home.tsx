@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { getPersona, sampleAnswerId } from '@/content/personas';
 import { useActiveJourney, recordInsight } from '@/lib/journey';
 import { classify, resolveDoubt, type Classified, type Measurements } from '@/lib/doubt';
-import { homeChips, CHIP_TYPES } from '@/lib/chips';
+import { homeChips, moreChips, CHIP_TYPES } from '@/lib/chips';
 import { captureFor } from '@/lib/classify';
 import { analyzeCloseup, analyzeCompare, analyzeLabel } from '@/lib/analyze';
 import { db, getBlobUrl, putBlob, uid } from '@/lib/db';
@@ -363,6 +363,14 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
               </TextChip>
             ))}
           </div>
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-soft" data-testid="more-chips">
+            <span>Also:</span>
+            {moreChips().map((c) => (
+              <button key={c.type} type="button" onClick={() => fromChip(c.type as DoubtType, c.text)} className="min-h-10 font-semibold text-ink underline decoration-line-strong decoration-2 underline-offset-4 hover:decoration-marigold" data-testid={`chip-${c.type}`}>
+                {c.label}
+              </button>
+            ))}
+          </p>
         </TalkBox>
       </div>
     );

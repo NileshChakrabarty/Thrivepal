@@ -15,15 +15,23 @@ export const CHIP_TYPES: { label: string; type: DoubtType; text: string }[] = [
 
 /** Home: "How's it going?" chips, by product. */
 export function homeChips(card: Pick<ProductCard, 'category' | 'sideEffectChip'>): Chip[] {
-  const hairLike = card.category === 'hair' || card.category === 'beard';
   const chips: Chip[] = [];
-  if (hairLike) chips.push({ label: 'More hair fall', type: 'shedding_increase', text: 'More hair fall' });
+  // Scalp shedding is a hair worry; a beard doesn't "fall" the same way.
+  if (card.category === 'hair') chips.push({ label: 'More hair fall', type: 'shedding_increase', text: 'More hair fall' });
   chips.push({ label: card.category === 'dandruff' ? 'Still flaky' : 'No change yet', type: 'no_change', text: card.category === 'dandruff' ? 'Still flaky' : 'No change yet' });
   const se = card.sideEffectChip ?? 'Side effects';
   chips.push({ label: se, type: 'side_effect', text: se });
   chips.push({ label: 'Is it worth the money?', type: 'worth_it', text: 'Is it worth the money?' });
   chips.push({ label: 'Something else', type: 'something_else', text: '' });
   return chips;
+}
+
+/** The less common worries, offered quietly under the main chips so nobody has to type them. */
+export function moreChips(): Chip[] {
+  return [
+    { label: 'I read something online', type: 'rumour', text: 'I read something online' },
+    { label: 'It looks or smells different', type: 'product_issue', text: 'Something about the product looks or smells different' },
+  ];
 }
 
 /** Setup: "What's bothering you most right now?" chips, by category. */

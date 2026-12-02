@@ -18,7 +18,7 @@ const Input = z.object({
 export const POST = aiRoute(Input, async (body) =>
   generateJSON({
     schema: AnswerCopySchema,
-    temperature: 0.5,
+    temperature: 0.3,
     budgetMs: 8000,
     system:
       'You write the words on a single answer card. Talk to him about his situation, second person, like a sensible older brother who knows the medicine. Plain words, short sentences. ' +
@@ -26,7 +26,10 @@ export const POST = aiRoute(Input, async (body) =>
       'NEVER change or contradict the verdict. Never promise results. Never diagnose. Never mention other customers. No fear, no guilt, no exclamation marks, no emoji, no upsell, no "don\'t give up". ' +
       'whereYouAre ≤ 12 words. whatItMeans: at most 2 sentences, ≤ 35 words, specific to him. nextStepLabel ≤ 6 words and must keep the same action and week number as the draft. ' +
       'thenQuote ≤ 15 words copied VERBATIM from baselineTranscript. nowQuote ≤ 15 words copied VERBATIM from todayTranscript. ' +
-      'Write in plain, simple English only — no Hindi or Hinglish words.',
+      'Write in plain, simple English only — no Hindi or Hinglish words. ' +
+      'Never recommend, compare or rank other products, brands or treatments, and never tell him to focus on one over another. ' +
+      'Say "prescribed" only when isRx is true; otherwise say "as directed on the pack". ' +
+      'whatItMeans must agree with the verdict: if the verdict is too_early, never say it is time to decide or that he is in a later stage.',
     parts: [{ text: `Facts (JSON):\n${JSON.stringify(body)}\n\nThe templateDraft is a correct, safe draft — improve its specificity and warmth without changing its meaning.` }],
   }),
 );

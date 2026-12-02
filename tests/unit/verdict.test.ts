@@ -121,3 +121,25 @@ describe('verdict engine R0–R12', () => {
     expect(nextCheckWeek(minox, 30)).toBe(30);
   });
 });
+
+describe('R7_no_change_reported: past the fair week with no photo, his own "nothing has changed" is the evidence', () => {
+  const keto = getProduct('keto-shampoo');
+  it('energy at its judge week → talk to a doctor, not "too early" forever', () => {
+    const r = decideVerdict({ week: booster.judgeAtWeek, card: booster, doubtType: 'no_change' });
+    expect(r.ruleId).toBe('R7_no_change_reported');
+    expect(r.verdict).toBe('talk_to_doctor');
+    expect(r.action).toBe('doctor_summary');
+  });
+  it('dandruff still flaky after its judge week → talk to a doctor', () => {
+    expect(decideVerdict({ week: keto.judgeAtWeek + 4, card: keto, doubtType: 'no_change' }).ruleId).toBe('R7_no_change_reported');
+  });
+  it('a hair product whose photo was unclear → his report decides', () => {
+    expect(decideVerdict({ week: 20, card: minox, doubtType: 'no_change', comparison: { result: 'unclear', confidence: 'low' } }).ruleId).toBe('R7_no_change_reported');
+  });
+  it('before the judge week it is still "too early"', () => {
+    expect(decideVerdict({ week: booster.judgeAtWeek - 1, card: booster, doubtType: 'no_change' }).ruleId).toBe('R6_no_change_early');
+  });
+  it('a lined-up photo still wins over his report', () => {
+    expect(decideVerdict({ week: 20, card: minox, doubtType: 'no_change', comparison: { result: 'less_visible_scalp', confidence: 'high' } }).ruleId).toBe('R8_no_change_improving');
+  });
+});

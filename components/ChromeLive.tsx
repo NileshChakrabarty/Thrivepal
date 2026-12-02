@@ -141,7 +141,11 @@ export function TopBar() {
   // Pages load before he taps.
   useEffect(() => {
     if (!inSpace) return;
-    const id = setTimeout(() => ['/progress', '/decide', '/answers', '/photos', '/add', '/account', '/privacy'].forEach((r) => router.prefetch(r)), 1500);
+    // As soon as the browser is idle (not after a fixed delay), so even a quick first tap finds the page ready.
+    const go = () => ['/decide', '/progress', '/answers', '/photos', '/add', '/account', '/privacy'].forEach((r) => router.prefetch(r));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) { const id = w.requestIdleCallback(go, { timeout: 800 }); return () => w.cancelIdleCallback?.(id); }
+    const id = setTimeout(go, 300);
     return () => clearTimeout(id);
   }, [inSpace, router]);
   useEffect(() => {

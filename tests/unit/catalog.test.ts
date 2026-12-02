@@ -16,7 +16,7 @@ describe('Man Matters catalogue', () => {
   });
   it('a treatment without an exact product falls back to the closest one for its guide', () => {
     expect(skuOf({ productId: 'minoxidil-5' })?.guide).toBe('minoxidil-5');
-    expect(shopUrl({ productId: 'nope' })).toBe('https://manmatters.com/');
+    expect(shopUrl({ productId: 'nope' })).toMatch(/^https:\/\/manmatters\.com\/\?utm_source=thrivepal&/);
   });
   it('short names drop pack sizes in brackets', () => {
     const s = CATALOG.find((x) => /\(.*\)/.test(x.name))!;

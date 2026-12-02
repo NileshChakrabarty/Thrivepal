@@ -128,12 +128,12 @@ describe('product cards', () => {
 
 import { generateSeed } from '@/content/insights-seed';
 describe('insights seed', () => {
-  it('is deterministic and ~300 events', () => {
+  it('is deterministic and ~360 events (incl. reorders)', () => {
     const a = generateSeed(1_700_000_000_000);
     const b = generateSeed(1_700_000_000_000);
     expect(a).toEqual(b);
     expect(a.length).toBeGreaterThanOrEqual(280);
-    expect(a.length).toBeLessThanOrEqual(340);
+    expect(a.length).toBeLessThanOrEqual(390);
     expect(a.filter((e) => e.kind === 'batch' && e.batch === 'GX2611').length).toBe(2);
   });
 });

@@ -13,6 +13,7 @@ import type { Answer, Doubt, Journey, PhotoRef, ShedCount } from '@/lib/types';
 import { InkButton, MonoLabel, Wordmark } from '@/components/primitives/base';
 import { Frame, photoCaption } from '@/components/primitives/media';
 import { Spot } from '@/components/illustrations/Spots';
+import { skuOf } from '@/content/catalog';
 
 interface Data { journey: Journey; answers: Answer[]; photos: PhotoRef[]; shed: ShedCount[]; doubts: Doubt[] }
 
@@ -63,8 +64,10 @@ export function DoctorSummary({ id }: { id: string }) {
   const week = weekOf(journey.startDate, now);
   const effectivePack = journey.packDays * (journey.doseFrequency === 'once' && card.doseOptions?.includes('twice') ? 2 : 1);
   const adh = estimateAdherence(journey.startDate, journey.refillDates ?? (journey.lastRefillDate ? [journey.lastRefillDate] : []), effectivePack, now);
+  // Adherence is only estimated from reorders he logged; with none logged past the first pack, we don't know it.
+  const adhKnown = (journey.refillDates?.length ?? 0) > 0 || !!journey.lastRefillDate || week * 7 <= effectivePack;
   const latest = answers[answers.length - 1];
-  const views = [...new Set(photos.map((p) => p.view))].filter((v) => photos.some((p) => p.view === v && p.week === 0));
+  const views = [...new Set(photos.map((p) => p.view))]; // the first photo of each spot, whenever it was taken
   const pairs = views.map((v) => {
     const same = photos.filter((p) => p.view === v).sort((a, b) => a.week - b.week);
     return { then: same[0], now: same.length > 1 ? same[same.length - 1] : undefined };
@@ -101,12 +104,12 @@ export function DoctorSummary({ id }: { id: string }) {
         </header>
 
         <dl className="data-mono mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12.5px]" data-testid="summary-meta">
-          <dt className="text-ink-soft">PRODUCT</dt><dd>{card.name}{card.isRx ? ' (doctor-prescribed)' : ''}</dd>
+          <dt className="text-ink-soft">PRODUCT</dt><dd>{skuOf(journey)?.name ?? card.name}{card.isRx ? ' (doctor-prescribed)' : ''}</dd>
           <dt className="text-ink-soft">BATCH</dt><dd>{journey.batch ?? '—'}{journey.expiry ? ` · exp ${formatMonth(journey.expiry)}` : ''}</dd>
           <dt className="text-ink-soft">STARTED</dt><dd>{formatDate(journey.startDate)}</dd>
           <dt className="text-ink-soft">WEEKS</dt><dd>{week} of {card.courseWeeks} (judge from week {card.judgeAtWeek})</dd>
           {journey.doseFrequency && (<><dt className="text-ink-soft">DOSE</dt><dd>{journey.doseFrequency === 'twice' ? 'twice daily' : 'once daily'}</dd></>)}
-          <dt className="text-ink-soft">ADHERENCE</dt><dd>{adh.label} (estimated from refills · {Math.round(adh.ratio * 100)}% of days covered{adh.gapDays ? `, ${adh.gapDays} gap days` : ''})</dd>
+          <dt className="text-ink-soft">ADHERENCE</dt><dd>{adhKnown ? <>{adh.label} (estimated from refills · {Math.round(adh.ratio * 100)}% of days covered{adh.gapDays ? `, ${adh.gapDays} gap days` : ''})</> : 'Not known — no reorders logged yet'}</dd>
           {journey.isSample && (<><dt className="text-ink-soft">NOTE</dt><dd>Example — not a real person</dd></>)}
         </dl>
 
@@ -192,7 +195,7 @@ export function DoctorSummary({ id }: { id: string }) {
         <InkButton variant="quiet" onClick={() => window.print()} className="self-start">Download as PDF</InkButton>
         <button
           type="button"
-          className="min-h-11 self-start text-[15px] text-kohl underline decoration-rule-strong underline-offset-[5px]"
+          className="min-h-11 self-start text-[15px] font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[5px]"
           onClick={async () => {
             const url = window.location.href;
             if (navigator.share) {

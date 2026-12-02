@@ -298,7 +298,7 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
                 const health = { avgSteps: Math.round(base.avgSteps * 1.22), sleepHours: +(base.sleepHours + 0.5).toFixed(1), workoutsPer2Weeks: base.workoutsPer2Weeks + 2 };
                 setWorth((w) => ({ ...w, health }));
               }}
-              className="mt-4 min-h-11 text-left text-[15px] text-kohl underline decoration-rule-strong underline-offset-[5px]"
+              className="mt-4 min-h-11 text-left text-[15px] font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[5px]"
             >
               {worth?.health ? `Added: ≈ ${worth.health.avgSteps.toLocaleString('en-IN')} steps a day (demo data)` : 'Add your step count (demo data)'}
             </button>

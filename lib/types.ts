@@ -85,6 +85,8 @@ export interface PhotoAnalysis {
   patchCoverage?: number;
   flakesScore?: number;
   rednessScore?: number;
+  /** Set on a later photo: how it compares with the first photo of the same spot. */
+  comparedWithFirst?: Comparison;
   notes: string;
   confidence: Confidence;
 }

@@ -36,6 +36,9 @@ test('biotin (a hair product) asks for a starting photo of the spot he picks; a 
   await upload(page);
   await expect(v(page, 'photo-saved')).toContainText('next to your first photo');
   await expect(page.getByRole('slider', { name: 'Drag to compare before and now' })).toBeVisible();
+  // Compared with the first photo in plain words, with how sure — never a count
+  await expect(v(page, 'compare-line')).toBeVisible({ timeout: 20_000 });
+  await expect(v(page, 'compare-line')).not.toContainText(/\d+ hairs?/);
 
   await synced(page);
   const server = await (await page.request.get('/api/sync')).json();

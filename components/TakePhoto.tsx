@@ -2,9 +2,10 @@
 // One way to take a tracking photo, everywhere (setup, My photos, Home): choose the spot that worries him,
 // then the guided camera (with "Upload a photo instead"). The first photo becomes the one every later photo of
 // that spot is compared with; later ones are progress photos at the week they were taken.
-import { useState } from 'react';
-import { db, putBlob, uid } from '@/lib/db';
+import { useEffect, useState } from 'react';
+import { db, getBlobUrl, putBlob, uid } from '@/lib/db';
 import { appNow } from '@/lib/settings';
+import { analyzeCompare } from '@/lib/analyze';
 import { weekOf } from '@/lib/time';
 import type { Journey, PhotoRef, ProductCard } from '@/lib/types';
 import { GuidedCamera, type CaptureResult } from './GuidedCamera';
@@ -75,11 +76,18 @@ export async function saveTrackingPhoto(journey: Journey, r: CaptureResult, view
   const week = weekOf(journey.startDate, appNow());
   const photo = toPhotoRef(r, journey.id, blobId, view, week);
   const d = db();
-  const isFirst = !journey.baseline.photos.some((p) => p.view === view);
+  const firstOfSpot = journey.baseline.photos.find((p) => p.view === view);
   await d.transaction('rw', [d.journeys, d.photos], async () => {
     await d.photos.put(photo);
-    if (isFirst) await d.journeys.update(journey.id, { baseline: { ...journey.baseline, photos: [...journey.baseline.photos, photo] } });
+    if (!firstOfSpot) await d.journeys.update(journey.id, { baseline: { ...journey.baseline, photos: [...journey.baseline.photos, photo] } });
   });
+  // Compare with the first photo of this spot in the background (never blocks him): more / about the same /
+  // less showing, with how sure — never a count.
+  if (firstOfSpot && view !== 'scalp_closeup') {
+    analyzeCompare(firstOfSpot, photo, r.blob)
+      .then((c) => d.photos.update(photo.id, { analysis: { comparedWithFirst: c.result, visibleScalpRatio: c.nowRatio, notes: c.notes ?? '', confidence: c.confidence } }))
+      .catch(() => {});
+  }
   return photo;
 }
 
@@ -90,6 +98,15 @@ export function TakePhoto({ journey, card, onDone, onCancel }: { journey: Journe
   const [camera, setCamera] = useState(false);
   const [saving, setSaving] = useState(false);
   const first = !journey.baseline.photos.some((p) => p.view === view);
+  // A faint copy of the first photo of this spot, so the new one lines up — same spot, same angle, fair comparison.
+  const [ghost, setGhost] = useState<{ url: string; landmarks?: number[] } | undefined>();
+  useEffect(() => {
+    const ref = journey.baseline.photos.find((p) => p.view === view && p.blobId);
+    if (!ref?.blobId) { setGhost(undefined); return; }
+    let live = true;
+    getBlobUrl(ref.blobId).then((url) => live && url && setGhost({ url, landmarks: ref.capture.landmarks }));
+    return () => { live = false; };
+  }, [journey.baseline.photos, view]);
   return (
     <div className="flex flex-col gap-4" data-testid="take-photo-panel">
       {card.photoViews.length > 1 && (
@@ -112,6 +129,7 @@ export function TakePhoto({ journey, card, onDone, onCancel }: { journey: Journe
           kind={cameraKind(card)}
           view={view}
           title={VIEW_LABEL[view]?.guide ?? 'Hold still.'}
+          ghost={first ? undefined : ghost}
           onCapture={async (r) => { setCamera(false); setSaving(true); const p = await saveTrackingPhoto(journey, r, view); setSaving(false); onDone(p); }}
           onSkip={() => setCamera(false)}
           skipLabel="Cancel"
@@ -120,4 +138,17 @@ export function TakePhoto({ journey, card, onDone, onCancel }: { journey: Journe
       )}
     </div>
   );
+}
+
+/** Plain words for a comparison with the first photo — "showing" is scalp on the head, skin on a beard. */
+export function compareLine(view: string, a?: { comparedWithFirst?: string; confidence: string }) {
+  if (!a?.comparedWithFirst) return null;
+  const what = view.startsWith('beard') || view === 'chin' ? 'skin' : 'scalp';
+  const sure = a.confidence === 'high' ? 'Sure.' : a.confidence === 'medium' ? 'Fairly sure.' : 'Not sure — the photos may not line up.';
+  switch (a.comparedWithFirst) {
+    case 'less_visible_scalp': return `Less ${what} showing than in your first photo. ${sure}`;
+    case 'about_same': return `About the same as your first photo. ${sure}`;
+    case 'more_visible_scalp': return `More ${what} showing than in your first photo. ${sure}`;
+    default: return 'Hard to tell — the photos don’t line up well. Try the same light and angle next time.';
+  }
 }

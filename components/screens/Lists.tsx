@@ -7,7 +7,7 @@ import { formatDate } from '@/lib/time';
 import { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { ArrowLink, PageHeader } from '@/components/primitives/base';
-import { TakePhoto, VIEW_LABEL, wantsPhoto } from '@/components/TakePhoto';
+import { compareLine, TakePhoto, VIEW_LABEL, wantsPhoto } from '@/components/TakePhoto';
 import { Spot } from '@/components/illustrations/Spots';
 import { Frame, WipeCompare, photoCaption } from '@/components/primitives/media';
 import type { Verdict } from '@/lib/types';
@@ -80,7 +80,12 @@ export function MyPhotos() {
             {pairs.map(({ view, then, now }) => (
               <section key={view} className="max-w-[520px]" aria-label={`${VIEW_LABEL[view]?.label ?? view}: first and latest`}>
                 <h2 className="eyebrow mb-2">{VIEW_LABEL[view]?.label ?? view}</h2>
-                {now ? <WipeCompare then={then} now={now} /> : (
+                {now ? (
+                  <>
+                    <WipeCompare then={then} now={now} />
+                    {compareLine(view, now.analysis) && <p className="mt-2 rounded-[12px] bg-wash px-3 py-2 text-[14px] font-semibold" data-testid="compare-line">{compareLine(view, now.analysis)}</p>}
+                  </>
+                ) : (
                   <div className="flex items-center gap-4">
                     <Frame photo={then} caption={photoCaption(then)} size="lg" />
                     <p className="text-[15px] text-ink-soft">Your first photo of this spot. Take another in a few weeks to compare.</p>

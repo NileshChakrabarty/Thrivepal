@@ -337,8 +337,10 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
             It’s week {week}, time for the check-in I promised at week {dueCheckIn.week}. Has anything changed?
           </p>
         )}
-        <p className="eyebrow mb-2">{onAnswer ? 'Ask' : 'Whenever you’re unsure'}</p>
-        <h2 className="text-display mb-6">How’s it going?</h2>
+        <p className="eyebrow mb-2">{onAnswer ? 'Ask' : 'Before you quit or switch, ask'}</p>
+        <h2 className="text-display">{onAnswer ? 'How’s it going?' : 'What’s worrying you?'}</h2>
+        {!onAnswer && <p className="mb-6 mt-2 text-[15px] leading-6 text-ink-soft">I’ll tell you if it’s normal for week {week} — checked against your own first day.</p>}
+        {onAnswer && <div className="mb-6" />}
         <TalkBox
           text={text}
           onText={setText}

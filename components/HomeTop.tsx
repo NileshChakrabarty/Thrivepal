@@ -105,7 +105,7 @@ export function Today({ journey, card, week }: { journey: Journey; card: Product
     : null;
   return (
     <section className="mt-8" aria-labelledby="today-h">
-      <h2 id="today-h" className="eyebrow mb-3">Today</h2>
+      <h2 id="today-h" className="eyebrow mb-3">Coming up</h2>
       {photoAsk && (
         <Link href="/photos?take=1" className="tp-rise group mb-4 flex items-center gap-4 rounded-[20px] bg-[#cdebff] p-4 text-on-color shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)] md:p-5" data-testid="photo-ask">
           <Spot kind="photos" className="size-16 shrink-0 md:size-20" />
@@ -116,75 +116,60 @@ export function Today({ journey, card, week }: { journey: Journey; card: Product
           <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 py-3 text-[15px] font-bold text-cream sm:inline-flex">{photoAsk.cta} <span aria-hidden="true">→</span></span>
         </Link>
       )}
-      <div className="grid gap-4 sm:grid-cols-3" data-testid="today">
-        <Panel icon={<CalendarCheck size={19} strokeWidth={2.25} />} tone="bg-[#ffefcc]" eyebrow="Next check-in" title={until === 0 ? 'This week' : `Week ${checkAt}`} testId="tile-checkin"
-          action={<ArrowLink href="/progress">See the plan</ArrowLink>}>
-          {until === 0 ? 'Tell me how it’s going above.' : `In ${until} week${until === 1 ? '' : 's'}. I’ll be here.`}
-        </Panel>
-        <Panel icon={<Package size={19} strokeWidth={2.25} />} tone={low ? 'bg-tomato text-white' : 'bg-[#cdebff]'} eyebrow="Refill" testId="tile-refill"
-          title={noOrder ? 'When did you last order?' : left <= 0 ? 'You may have run out' : `About ${left} days left`}
-          action={<ArrowLink href="/decide?mode=refill">{noOrder ? 'Set it' : 'Reorder'}</ArrowLink>}>
-          {noOrder ? 'Tell me once, and I’ll remind you before it runs out.' : low ? 'Order soon — delivery takes a few days.' : 'No need to order yet.'}
-        </Panel>
-        <Panel icon={<MessageCircle size={19} strokeWidth={2.25} />} tone="bg-[#d4f5e4]" eyebrow="Last answer" testId="tile-answer"
-          title={last ? answerHeadline(last) : 'Nothing asked yet'}
-          action={last ? <ArrowLink href={`/answer/${last.id}`}>Open</ArrowLink> : undefined}>
-          {last ? `Week ${last.week}` : 'Ask anything above.'}
-        </Panel>
-      </div>
+      <ul className="divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)]" data-testid="today">
+        <ComingUp icon={<CalendarCheck size={18} strokeWidth={2.25} />} tone="bg-[#ffefcc]" label="Next check-in" value={until === 0 ? 'This week' : `Week ${checkAt}`} sub={until === 0 ? 'Tell me how it’s going above.' : `In ${until} week${until === 1 ? '' : 's'}.`} href="/progress" cta="Plan" testId="tile-checkin" />
+        <ComingUp icon={<Package size={18} strokeWidth={2.25} />} tone={low ? 'bg-tomato text-white' : 'bg-[#cdebff]'} label="Refill" value={noOrder ? 'When did you last order?' : left <= 0 ? 'You may have run out' : `About ${left} days left`} sub={noOrder ? 'Tell me once.' : low ? 'Order soon — delivery takes a few days.' : 'No need to order yet.'} href="/decide?mode=refill" cta={noOrder ? 'Set it' : 'Reorder'} testId="tile-refill" />
+        <ComingUp icon={<MessageCircle size={18} strokeWidth={2.25} />} tone="bg-[#d4f5e4]" label="Last answer" value={last ? answerHeadline(last) : 'Nothing asked yet'} sub={last ? `Week ${last.week}` : 'Ask anything above.'} href={last ? `/answer/${last.id}` : undefined} cta="Open" testId="tile-answer" />
+      </ul>
     </section>
   );
 }
 
-/** The first thing on Home: where he stands in the weeks this treatment needs. The whole card opens Progress. */
+/** Where he stands, in one line: hello, his week of the recommended weeks, the line, and Progress. The ask is the hero. */
 export function JourneyCard({ journey, card, week, hello }: { journey: Journey; card: ProductCard; week: number; hello: string }) {
   const end = card.courseWeeks;
   const pct = Math.min(100, (week / end) * 100);
-  const stage = Math.max(0, card.phases.indexOf(phaseFor(card, week)));
   const judgeIn = card.judgeAtWeek - week;
-  const marks = [
-    { w: card.judgeAtWeek, label: 'Fair time to judge' },
-  ].filter((m) => m.w > 0 && m.w < end);
   return (
-    <Link href="/progress" className="tp-rise group relative mb-6 mt-2 block overflow-hidden rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)] md:mt-4 md:p-7" data-testid="journey-card" aria-label={`${hello} Week ${week} of ${end}. See your progress.`}>
-      <div className="flex items-start gap-5">
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow">{appNow().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <h1 className="mt-1 font-display text-[26px] font-extrabold leading-8 md:text-[34px] md:leading-10">{hello}</h1>
-          <span className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-wash py-1 pl-1 pr-3 text-[13px] font-bold">
-            <ProductThumb journey={journey} size={28} className="!rounded-full" />
-            <span className="discreet-hide truncate">{treatmentShort(journey, card)}</span><span className="discreet-only">Your treatment</span>
-          </span>
-          <p className="mt-1 text-[15px] leading-6 text-ink-soft md:text-[16px]">
-            Week <span className="font-bold text-ink">{week}</span> of the {end} weeks recommended.
-          </p>
-        </div>
-        <Growth stage={growthStage(stage, card.phases.length)} className="hidden size-[104px] shrink-0 sm:block md:size-[120px]" label={`Stage ${stage + 1} of ${card.phases.length}: ${card.phases[stage]?.name}`} />
-      </div>
-      {/* The line: how far, and the week it can be judged */}
-      <div className="mt-5">
-        <div className="relative h-3 rounded-full bg-wash" role="progressbar" aria-valuemin={0} aria-valuemax={end} aria-valuenow={Math.min(week, end)} aria-label={`Week ${week} of ${end}`}>
-          <div className="tp-fill absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-marigold to-[#ff8a3c]" style={{ width: `${Math.max(pct, 3)}%` }} />
-          {marks.map((m) => (
-            <span key={m.w} className={cx('absolute top-1/2 h-5 w-1 -translate-y-1/2 rounded-full', week >= m.w ? 'bg-normal' : 'bg-ink/25')} style={{ left: `${(m.w / end) * 100}%` }} aria-hidden="true" />
-          ))}
-          <span className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-ink shadow-[0_1px_4px_rgb(0_0_0/0.3)]" style={{ left: `clamp(10px, ${pct}%, calc(100% - 10px))` }} aria-hidden="true" />
-        </div>
-        <div className="mt-2 flex justify-between gap-3 text-[12px] font-semibold text-ink-soft">
-          <span>Started</span>
-          {marks.map((m) => <span key={m.w} className="hidden sm:inline">Week {m.w} · {m.label}</span>)}
-          <span>Week {end}</span>
-        </div>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-        <p className="text-[14px] font-semibold">
-          {judgeIn > 0 ? <>{judgeIn} week{judgeIn === 1 ? '' : 's'} until it can be fairly judged</> : week < end ? <>You’ve given it a fair try · {end - week} weeks left in the course</> : <>You’ve finished the recommended course</>}
+    <Link href="/progress" className="tp-rise group mb-5 mt-2 flex flex-col gap-3 rounded-[20px] border border-line bg-card px-5 py-4 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-sticker)] md:mt-4 md:flex-row md:items-center md:gap-6" data-testid="journey-card" aria-label={`${hello} Week ${week} of ${end}. See your progress.`}>
+      <div className="min-w-0 md:w-[34%]">
+        <p className="font-display text-[20px] font-extrabold leading-7">{hello}</p>
+        <p className="flex items-center gap-2 text-[14px] text-ink-soft">
+          <ProductThumb journey={journey} size={20} className="!rounded-full" />
+          <span className="discreet-hide truncate font-semibold text-ink">{treatmentShort(journey, card)}</span><span className="discreet-only font-semibold text-ink">Your treatment</span>
+          <span aria-hidden="true">·</span><span className="shrink-0">Week <span className="font-bold text-ink">{week}</span> of {end}</span>
         </p>
-        <span className="inline-flex items-center gap-1.5 text-[14px] font-bold">
-          <span className="underline decoration-marigold decoration-2 underline-offset-[6px]">See your progress</span>
-          <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
-        </span>
       </div>
+      <div className="min-w-0 flex-1">
+        <div className="relative h-2.5 rounded-full bg-wash" role="progressbar" aria-valuemin={0} aria-valuemax={end} aria-valuenow={Math.min(week, end)} aria-label={`Week ${week} of ${end}`}>
+          <div className="tp-fill absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-marigold to-[#ff8a3c]" style={{ width: `${Math.max(pct, 3)}%` }} />
+          {card.judgeAtWeek < end && <span className={cx('absolute top-1/2 h-4 w-1 -translate-y-1/2 rounded-full', week >= card.judgeAtWeek ? 'bg-normal' : 'bg-ink/25')} style={{ left: `${(card.judgeAtWeek / end) * 100}%` }} aria-hidden="true" />}
+        </div>
+        <p className="mt-1.5 text-[12px] font-semibold text-ink-soft">{judgeIn > 0 ? `${judgeIn} week${judgeIn === 1 ? '' : 's'} until it can be fairly judged (week ${card.judgeAtWeek})` : week < end ? `Past the fair-judge week · ${end - week} weeks left in the course` : 'Recommended course done'}</p>
+      </div>
+      <span className="inline-flex shrink-0 items-center gap-1.5 text-[14px] font-bold">
+        <span className="underline decoration-marigold decoration-2 underline-offset-[6px]">Your progress</span>
+        <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+      </span>
     </Link>
+  );
+}
+
+function ComingUp({ icon, tone, label, value, sub, href, cta, testId }: { icon: React.ReactNode; tone: string; label: string; value: string; sub: string; href?: string; cta: string; testId: string }) {
+  const body = (
+    <>
+      <span className={cx('grid size-9 shrink-0 place-items-center rounded-[10px] text-on-color', tone)} aria-hidden="true">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[12px] font-bold uppercase tracking-[0.06em] text-ink-soft">{label}</span>
+        <span className="block truncate font-display text-[16px] font-bold leading-6">{value}</span>
+      </span>
+      <span className="hidden max-w-[40%] text-right text-[13px] text-ink-soft sm:block">{sub}</span>
+      {href && <span className="shrink-0 text-[14px] font-bold underline decoration-marigold decoration-2 underline-offset-[5px]">{cta}</span>}
+    </>
+  );
+  return (
+    <li data-testid={testId} aria-label={label}>
+      {href ? <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-wash">{body}</Link> : <div className="flex items-center gap-3 px-4 py-3">{body}</div>}
+    </li>
   );
 }

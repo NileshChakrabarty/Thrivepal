@@ -26,11 +26,13 @@ import type { Journey, ProductCard } from '@/lib/types';
 type Item = { href: string; label: string; testId: string; Icon: typeof Menu; match: (path: string, mode: string | null) => boolean };
 const THIS: Item[] = [
   { href: '/', label: 'Home', testId: 'menu-home', Icon: House, match: (p) => p === '/' || p.startsWith('/answer/') },
+  { href: '/decide?mode=refill', label: 'Refill', testId: 'menu-refill', Icon: Package, match: (p, m) => p === '/decide' && m !== 'stop' },
+  { href: '/decide?mode=stop', label: 'I want to stop', testId: 'menu-stop', Icon: CircleStop, match: (p, m) => p === '/decide' && m === 'stop' },
+];
+const HISTORY: Item[] = [
   { href: '/progress', label: 'Progress', testId: 'menu-progress', Icon: CalendarRange, match: (p) => p === '/progress' },
   { href: '/answers', label: 'Past answers', testId: 'menu-answers', Icon: MessageCircle, match: (p) => p === '/answers' },
   { href: '/photos', label: 'My photos', testId: 'menu-photos', Icon: Camera, match: (p) => p === '/photos' },
-  { href: '/decide?mode=refill', label: 'Refill', testId: 'menu-refill', Icon: Package, match: (p, m) => p === '/decide' && m !== 'stop' },
-  { href: '/decide?mode=stop', label: 'I want to stop', testId: 'menu-stop', Icon: CircleStop, match: (p, m) => p === '/decide' && m === 'stop' },
 ];
 const YOU: Item[] = [
   { href: '/account', label: 'Your account', testId: 'menu-account', Icon: UserRound, match: (p) => p === '/account' },
@@ -83,6 +85,9 @@ function NavBody({ journey, card, week, onNavigate }: { journey: Journey; card: 
 
       <p className="eyebrow px-3 pb-1 pt-2">This treatment</p>
       {THIS.map(link)}
+
+      <p className="eyebrow px-3 pb-1 pt-4">Your history</p>
+      {HISTORY.map(link)}
 
       {session && !journey.isSample && (
         <>

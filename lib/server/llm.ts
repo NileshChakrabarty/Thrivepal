@@ -6,23 +6,24 @@ import 'server-only';
 // Models confirmed against each provider's live model list and a vision+JSON probe (Nov 2026).
 import { z } from 'zod';
 import { aiDisabled } from './env';
+import { KeyError, keysOf, withKeys, type KeyName } from './keys';
 
 type ProviderId = 'gemini' | 'groq' | 'openrouter';
 
-const PROVIDERS: Record<ProviderId, { url: string; key: () => string | undefined; extra: (model: string) => object }> = {
+const PROVIDERS: Record<ProviderId, { url: string; keyName: KeyName; extra: (model: string) => object }> = {
   gemini: {
     url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-    key: () => process.env.GOOGLE_AI_API_KEY,
+    keyName: 'GOOGLE_AI_API_KEY',
     extra: () => ({ reasoning_effort: 'low' }),
   },
   groq: {
     url: 'https://api.groq.com/openai/v1/chat/completions',
-    key: () => process.env.GROQ_API_KEY,
+    keyName: 'GROQ_API_KEY',
     extra: (m) => (m.startsWith('qwen/') ? { reasoning_format: 'hidden', reasoning_effort: 'none' } : { reasoning_effort: 'low' }),
   },
   openrouter: {
     url: 'https://openrouter.ai/api/v1/chat/completions',
-    key: () => process.env.OPENROUTER_API_KEY,
+    keyName: 'OPENROUTER_API_KEY',
     extra: () => ({}),
   },
 };
@@ -47,7 +48,7 @@ const TEXT: Route[] = [
   r('openrouter', 'nvidia/nemotron-3.5-super-vl:free'),
 ];
 
-const available = (route: Route) => !!PROVIDERS[route.provider].key();
+const available = (route: Route) => keysOf(PROVIDERS[route.provider].keyName).length > 0;
 export const llmKey = () => (aiDisabled() ? undefined : [...VISION, ...TEXT].some(available) ? 'configured' : undefined);
 
 // Skip a route after it fails, for longer when the failure is unlikely to clear soon.
@@ -82,11 +83,22 @@ class RouteError extends Error {
 
 async function complete(route: Route, system: string, parts: Part[], schema: object, temperature: number, ms: number) {
   const p = PROVIDERS[route.provider];
+  const until = Date.now() + ms;
+  // Every key of this provider in turn: a rate-limited or out-of-credit key hands over to the next one.
+  try {
+    return await withKeys(p.keyName, (key) => completeWith(key, route, system, parts, schema, temperature, Math.max(1500, until - Date.now())));
+  } catch (e) {
+    throw e instanceof KeyError ? new RouteError(e.status) : e;
+  }
+}
+
+async function completeWith(key: string, route: Route, system: string, parts: Part[], schema: object, temperature: number, ms: number) {
+  const p = PROVIDERS[route.provider];
   let res: Response;
   try {
     res = await fetch(p.url, {
       method: 'POST',
-      headers: { authorization: `Bearer ${p.key()}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
       signal: AbortSignal.timeout(ms),
       body: JSON.stringify({
         model: route.model,
@@ -100,9 +112,9 @@ async function complete(route: Route, system: string, parts: Part[], schema: obj
       }),
     });
   } catch {
-    throw new RouteError('timeout');
+    throw new KeyError('timeout', 'llm');
   }
-  if (!res.ok) throw new RouteError(res.status);
+  if (!res.ok) throw new KeyError(res.status, 'llm');
   const j = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string } }[] };
   return j.choices?.[0]?.message?.content ?? '';
 }

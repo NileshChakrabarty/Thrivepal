@@ -1,12 +1,16 @@
 import 'server-only';
 // Groq Whisper speech-to-text (free tier). Verified Nov 2026: POST /openai/v1/audio/transcriptions,
 // multipart { file, model, language, prompt, response_format } → { text }. Language/prompt per setting: lib/voice/whisperParams.ts.
-import { aiDisabled } from './env';
+import { KeyError, keysOf, withKeys } from './keys';
 import { whisperParams, type SpeechLanguage } from '@/lib/voice/whisperParams';
 
-export const groqSttKey = () => (aiDisabled() ? undefined : process.env.GROQ_API_KEY || undefined);
+export const groqSttKey = () => keysOf('GROQ_API_KEY')[0];
 
-export async function groqSTT(file: Blob, lang: SpeechLanguage): Promise<string> {
+export function groqSTT(file: Blob, lang: SpeechLanguage): Promise<string> {
+  return withKeys('GROQ_API_KEY', (key) => groqSTTWith(key, file, lang));
+}
+
+async function groqSTTWith(key: string, file: Blob, lang: SpeechLanguage): Promise<string> {
   const { language, prompt } = whisperParams(lang);
   const fd = new FormData();
   fd.append('file', file, 'note.wav');
@@ -17,11 +21,11 @@ export async function groqSTT(file: Blob, lang: SpeechLanguage): Promise<string>
   fd.append('temperature', '0');
   const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
     method: 'POST',
-    headers: { authorization: `Bearer ${groqSttKey()}` },
+    headers: { authorization: `Bearer ${key}` },
     body: fd,
     signal: AbortSignal.timeout(10_000),
   });
-  if (!r.ok) throw new Error(`groq_stt_${r.status}`);
+  if (!r.ok) throw new KeyError(r.status, 'groq_stt');
   const j = (await r.json()) as { text?: string; segments?: { text: string; no_speech_prob?: number; avg_logprob?: number }[] };
   return cleanTranscript(j);
 }

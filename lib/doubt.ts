@@ -175,7 +175,9 @@ const prevAnswers = await d.answers.where('journeyId').equals(journey.id).sortBy
   const tpl = templateCopy(v, ctx);
   let copy = tpl;
   let copySource: Answer['copySource'] = 'template';
-  if (!v.safety) {
+  // The verdict's words come from reviewed templates: instant, and they can't say anything off. AI rewording is
+  // available behind NEXT_PUBLIC_AI_WORDING=on (it added ~2 s per answer and, rarely, a wrong word).
+  if (!v.safety && process.env.NEXT_PUBLIC_AI_WORDING === 'on') {
     const ai = await callAI('answer', buildCopyRequest(v, ctx, card, s.language, skuOf(journey)?.name ?? card.name), AnswerCopySchema);
     // Any non-Latin script (a model glitch like "第七") or banned promise → the reviewed template instead.
     const clean = (t?: string) => !t || !/[\u0370-\u1FFF\u2E80-\uFFFF]/.test(t.replace(/[\u2010-\u206F\u20B9]/g, ''));

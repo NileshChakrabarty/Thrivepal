@@ -5,6 +5,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment } from 'react';
 import { Check, Frown, Pause, Play, Smile, Volume2, VolumeX } from 'lucide-react';
 import { PHOTOS, STORYLINES, storyline, type Beat, type Storyline, type Tone } from '@/content/story';
 import { exitSample, recordInsight, startSample } from '@/lib/journey';
@@ -187,30 +188,34 @@ export function Story() {
       <div className="flex flex-1 flex-col items-center pt-4 md:pt-8" data-testid="story" data-chapter="picker">
         <div className="w-full max-w-[1080px]">
           <p className="inline-flex items-center gap-2 rounded-full bg-marigold px-3 py-1 text-[13px] font-bold uppercase tracking-wide text-on-color">See how Thrivepal works</p>
-          <h1 ref={heading} tabIndex={-1} className="text-h1 mt-3 outline-none md:text-[44px] md:leading-[50px]">Pick a story.</h1>
-          <p className="mt-2 max-w-[640px] text-[18px] leading-7 text-ink-soft">Three young men, three real worries about their treatment. Each story takes about a minute, and you’ll use the real app on the way.</p>
-          <ul className="mt-7 grid gap-5 md:grid-cols-3" data-testid="story-picker">
-            {STORYLINES.map((l, i) => (
-              <li key={l.id} style={{ ['--d' as string]: `${i * 90}ms` }} className="tp-rise">
-                <button type="button" onClick={() => choose(l)} className="tp-press group flex h-full w-full flex-col overflow-hidden rounded-[24px] border border-line bg-card text-left shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1" data-testid={`story-pick-${l.id}`}>
-                  <span className={cx('relative flex h-[150px] items-end justify-between gap-3 px-5 pb-4 pt-5 md:h-[190px]', PANEL[l.tone])}>
-                    <span className="relative z-10 max-w-[62%] rounded-[18px] rounded-bl-[5px] border-2 border-ink bg-card px-3.5 py-2.5 font-display text-[16px] font-extrabold leading-5 shadow-[3px_3px_0_var(--ink)] md:text-[17px] md:leading-[22px]">“{l.worry}”</span>
-                    <StoryArt art={l.art} className="h-[110px] w-auto shrink-0 transition-transform group-hover:-rotate-3 md:h-[150px]" />
+          <h1 ref={heading} tabIndex={-1} className="text-h1 mt-3 outline-none md:text-[44px] md:leading-[50px]">Week 5. More hair is falling. He’s about to quit.</h1>
+          <p className="mt-2 max-w-[680px] text-[18px] leading-7 text-ink-soft">The most common reason people stop. Follow Kabir for a minute — you’ll use the real app on the way.</p>
+          <ul className="mt-7 grid gap-5 md:grid-cols-2" data-testid="story-picker">
+            {STORYLINES.map((l, i) => {
+              const featured = i === 0;
+              return (
+              <Fragment key={l.id}>
+              {i === 1 && <li className="-mb-2 mt-2 md:col-span-2"><p className="eyebrow">Two more stories</p></li>}
+              <li style={{ ['--d' as string]: `${i * 90}ms` }} className={cx('tp-rise', featured && 'md:col-span-2')}>
+                <button type="button" onClick={() => choose(l)} className={cx('tp-press group flex h-full w-full overflow-hidden rounded-[24px] border border-line bg-card text-left shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1', featured ? 'flex-col md:flex-row' : 'flex-col')} data-testid={`story-pick-${l.id}`}>
+                  <span className={cx('relative flex items-end justify-between gap-3 px-5 pb-4 pt-5', featured ? 'h-[170px] md:h-auto md:w-[46%] md:items-center md:px-8' : 'h-[130px]', PANEL[l.tone])}>
+                    <span className={cx('relative z-10 max-w-[62%] rounded-[18px] rounded-bl-[5px] border-2 border-ink bg-card px-3.5 py-2.5 font-display font-extrabold shadow-[3px_3px_0_var(--ink)]', featured ? 'text-[18px] leading-6 md:text-[22px] md:leading-7' : 'text-[15px] leading-5')}>“{l.worry}”</span>
+                    <StoryArt art={l.art} className={cx('w-auto shrink-0 transition-transform group-hover:-rotate-3', featured ? 'h-[120px] md:h-[190px]' : 'h-[96px]')} />
                   </span>
-                  <span className="flex flex-1 flex-col gap-2 p-5">
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-display text-[26px] font-extrabold leading-8">{l.name}, {l.age}</span>
-                    </span>
+                  <span className={cx('flex flex-1 flex-col gap-2', featured ? 'p-5 md:p-8' : 'p-5')}>
+                    <span className={cx('font-display font-extrabold', featured ? 'text-[28px] leading-9' : 'text-[22px] leading-7')}>{l.name}, {l.age}</span>
                     <span className="self-start rounded-full border-2 border-line-strong px-2.5 py-0.5 text-[13px] font-bold text-ink-soft">{l.about}</span>
-                    <span className="text-[17px] leading-6">{l.situation}</span>
+                    <span className={cx(featured ? 'text-[18px] leading-7' : 'text-[15px] leading-6')}>{l.situation}</span>
                     <span className="mt-auto flex items-center justify-between pt-3">
-                      <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 font-bold text-cream group-hover:bg-ink/85">See {l.name}’s story <span aria-hidden="true">→</span></span>
+                      <span className={cx('inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold', featured ? 'bg-marigold text-on-color' : 'bg-ink text-cream group-hover:bg-ink/85')}>{featured ? 'Start' : 'See'} {l.name}’s story <span aria-hidden="true">→</span></span>
                       <span className="text-[13px] font-semibold text-ink-soft">1 min</span>
                     </span>
                   </span>
                 </button>
               </li>
-            ))}
+              </Fragment>
+              );
+            })}
           </ul>
           <div className="mt-7 flex flex-wrap items-center gap-5">
             <button type="button" onClick={() => void leave('explore')} className="min-h-11 font-semibold text-ink underline decoration-marigold decoration-2 underline-offset-[6px]" data-testid="story-explore">Skip the story and look around</button>

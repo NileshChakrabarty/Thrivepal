@@ -83,7 +83,7 @@ export function DoctorSummary({ id }: { id: string }) {
         <p className="mt-2 text-ink-soft">The doctor reads these notes before your call.</p>
         <div className="mt-6">
           {booked ? (
-            <p className="rounded-[18px] border border-ink/10 bg-doctor-soft p-5 text-[18px] font-bold text-on-color" role="status" data-testid="consult-booked">Call requested. A Man Matters doctor will call you.<span className="mt-1 block text-[13px] font-medium">Demo — no call was booked.</span></p>
+            <p className="rounded-[18px] border border-ink/10 bg-doctor-soft p-5 text-[18px] font-bold text-on-color" role="status" data-testid="consult-booked">Call requested. Keep these notes open for the call.<span className="mt-1 block text-[13px] font-medium">Demo — no call was actually booked.</span></p>
           ) : (
             <div className="max-w-[420px]"><InkButton tone="doctor" onClick={() => setBooked(true)} testId="book-consult">Book a free doctor call</InkButton></div>
           )}

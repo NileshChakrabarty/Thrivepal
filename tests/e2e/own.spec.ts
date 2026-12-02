@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setupTyped, tapUntil, v } from './helpers';
+import { setupTyped, tapUntil, v, gotoReady } from './helpers';
 
 test('own setup in 4 screens with typing only, then a typed question — AI disabled', async ({ page }) => {
   await setupTyped(page);
@@ -93,18 +93,18 @@ test('menu, refill, discreet mode, time travel and delete everything', async ({ 
   await v(page, 'refill-small').click();
   await expect(v(page, 'reorder-done')).toContainText('Man Matters is open in a new tab');
 
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'true');
   await page.goto('/');
   await expect.poll(() => v(page, 'where-you-are').innerText()).toContain('Your treatment');
   await expect.poll(() => v(page, 'where-you-are').innerText()).not.toContain('Energy capsules');
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'false');
   await v(page, 'advance-4').click();
   await page.goto('/');
   await expect(v(page, 'home-title')).toContainText('Week 4');
 
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   await v(page, 'delete-everything').click();
   await v(page, 'confirm-delete').click();
   await expect(v(page, 'deleted')).toBeVisible();

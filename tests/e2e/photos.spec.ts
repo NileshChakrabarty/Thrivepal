@@ -1,7 +1,7 @@
 // Photos where they matter: every hair, beard and scalp product asks for one at the start, he picks the spot that
 // worries him, later photos of that spot are compared with it, and everything reaches his account — never anyone else's.
 import { expect, test, type Page } from '@playwright/test';
-import { signUp, v } from './helpers';
+import { signUp, v, gotoReady } from './helpers';
 
 // A real (tiny) JPEG, so the upload path is the one a phone takes.
 const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==', 'base64');
@@ -111,11 +111,27 @@ test('"Delete everything" removes his photos from storage too, not just the reco
   await synced(page);
   const before = await (await page.request.get('/api/sync')).json();
   expect(before.media).toHaveLength(1);
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   await v(page, 'delete-everything').click();
   await v(page, 'confirm-delete').click();
   await expect(v(page, 'deleted')).toBeVisible();
   const after = await (await page.request.get('/api/sync')).json();
   expect(after.media).toHaveLength(0);
   expect((await page.request.get(`/api/media/${before.media[0]}`)).status()).toBe(404);
+});
+
+test('"Download my data" gives him his own records as a file', async ({ page }) => {
+  await signUp(page, 'Data Owner');
+  await page.goto('/');
+  await v(page, 'pick-t-booster').click();
+  await v(page, 'start-2-4').click();
+  await v(page, 'skip-bother').click();
+  await v(page, 'home').waitFor();
+  await synced(page);
+  await gotoReady(page, '/privacy');
+  const [dl] = await Promise.all([page.waitForEvent('download'), v(page, 'download-data').click()]);
+  const json = JSON.parse(await (await import('node:fs')).promises.readFile((await dl.path())!, 'utf8'));
+  expect(json.account.name).toBe('Data Owner');
+  expect(json.records.journeys).toHaveLength(1);
+  expect(json.records.journeys[0].productId).toBe('t-booster');
 });

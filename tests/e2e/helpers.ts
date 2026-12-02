@@ -58,3 +58,9 @@ export async function exampleHome(page: Page) {
   await v(page, 'story-explore').click(); // "Skip the story and look around" → Kabir's app
   await v(page, 'home').waitFor();
 }
+
+/** Navigate and wait until the page is interactive (React has attached its handlers). */
+export async function gotoReady(page: Page, path: string) {
+  await page.goto(path);
+  await page.locator('html[data-ready="1"]').waitFor({ state: 'attached' });
+}

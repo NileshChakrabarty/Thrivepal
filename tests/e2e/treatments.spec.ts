@@ -1,6 +1,6 @@
 // More than one treatment: add, switch, and every per-treatment screen follows the one you picked.
 import { expect, test } from '@playwright/test';
-import { setupTyped, v } from './helpers';
+import { setupTyped, v, gotoReady } from './helpers';
 
 test('two treatments: add from Home, switch, menu lists both, refill links to that product on manmatters.com', async ({ page }) => {
   await page.context().route('https://manmatters.com/**', (r) => r.fulfill({ body: 'Man Matters' }));
@@ -53,7 +53,7 @@ test('account: member card and treatments; privacy: start date can be fixed; no 
   expect(s.members).toBeGreaterThanOrEqual(1);
   expect(s.top === null || (s.top >= 1 && s.top <= 100)).toBe(true);
 
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   const date = page.locator('[data-testid^="start-"]:visible').first();
   await date.fill('2026-10-01');
   await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
@@ -65,7 +65,7 @@ test('account: member card and treatments; privacy: start date can be fixed; no 
 
 test('tapping the logo goes home and replays the opening animation, without blocking taps', async ({ page }) => {
   await setupTyped(page, 't-booster');
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   await expect(page.locator('html')).toHaveAttribute('data-splash', 'off'); // automated browsers skip it on load
   await v(page, 'back-home').click();
   await expect(page.locator('html')).toHaveAttribute('data-splash', 'on');

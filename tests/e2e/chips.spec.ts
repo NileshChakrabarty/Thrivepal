@@ -1,7 +1,7 @@
 // The worries each product offers: no shedding chip for beards; "read something online" and "looks or smells
 // different" are one tap for every product; past the fair week, "no change" without a photo is answered honestly.
 import { expect, test } from '@playwright/test';
-import { setupTyped, v } from './helpers';
+import { setupTyped, v, gotoReady } from './helpers';
 
 test('beard products don’t offer "More hair fall"; every product offers the quieter worries', async ({ page }) => {
   await setupTyped(page, 'beard-minoxidil');
@@ -14,7 +14,7 @@ test('beard products don’t offer "More hair fall"; every product offers the qu
 
 test('energy capsules past the fair week: "No change yet" → talk to a doctor, not "too early" again', async ({ page }) => {
   await setupTyped(page, 't-booster');
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: '+4 weeks' }).click(); // week 0 → 8
   await page.goto('/');
   await v(page, 'chip-no_change').click();

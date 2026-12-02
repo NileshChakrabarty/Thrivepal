@@ -12,7 +12,8 @@ const ExampleBanner = dynamic(() => import('./ChromeLive').then((m) => m.Example
 const SyncBoot = dynamic(() => import('./SyncBoot').then((m) => m.SyncBoot), { ssr: false });
 
 export function AppFrame({ children }: { children: ReactNode }) {
-  useEffect(() => applyDocumentSettings(getSettings()), []);
+  // Settings first, then mark the page interactive (tests wait for this instead of guessing with timeouts).
+  useEffect(() => { applyDocumentSettings(getSettings()); document.documentElement.dataset.ready = '1'; }, []);
   return (
     <div className="flex min-h-dvh flex-col">
       <SyncBoot />

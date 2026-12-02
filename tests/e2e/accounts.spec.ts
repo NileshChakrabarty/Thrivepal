@@ -1,6 +1,6 @@
 // Accounts: sign up, data saved to the server, sign in on another device, sign out, delete account.
 import { expect, test, type Page } from '@playwright/test';
-import { TEST_EMAIL_DOMAIN, TEST_EMAIL_PREFIX, exampleHome, tapUntil, v } from './helpers';
+import { TEST_EMAIL_DOMAIN, TEST_EMAIL_PREFIX, exampleHome, tapUntil, v, gotoReady } from './helpers';
 
 const newEmail = () => `${TEST_EMAIL_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}${TEST_EMAIL_DOMAIN}`;
 const PASSWORD = 'test-password-123';
@@ -75,7 +75,7 @@ test('sign up → setup → ask → everything is saved to the account and comes
 test('settings follow the account', async ({ page, browser }) => {
   const email = newEmail();
   await signUpInForm(page, email);
-  await page.goto('/privacy');
+  await gotoReady(page, '/privacy');
   await tapUntil(page.getByRole('button', { name: 'Dark' }), 'aria-pressed', 'true');
   await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'true');
   await expect.poll(async () => (await (await page.request.get('/api/sync')).json()).settings, { timeout: 10_000 }).toMatchObject({ theme: 'night', discreet: true });

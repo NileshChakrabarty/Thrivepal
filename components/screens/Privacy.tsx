@@ -39,6 +39,25 @@ export function Privacy() {
     </div>
   );
 
+  // Everything his account holds, as readable JSON. Photos themselves stay behind sign-in; their records are included.
+  const downloadData = async () => {
+    let payload: unknown;
+    const r = signedIn ? await fetch('/api/sync', { cache: 'no-store' }).catch(() => null) : null;
+    if (r?.ok) {
+      const data = await r.json();
+      payload = { exportedAt: new Date().toISOString(), account: data.user, settings: data.settings, records: data.records };
+    } else {
+      const d = db();
+      payload = { exportedAt: new Date().toISOString(), device: true, records: { journeys: await d.journeys.toArray(), answers: await d.answers.toArray(), photos: await d.photos.toArray(), quitEvents: await d.quitEvents.toArray() } };
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `thrivepal-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+
   return (
     <div className="flex w-full max-w-[860px] flex-col gap-6" data-testid="privacy">
       <PageHeader className="!pb-0" art={<Spot kind="privacy" className="size-28" />} eyebrow="Yours, and only yours" title="Settings & privacy" sub={signedIn ? 'What you add is saved to your account, privately. You can change or delete any of it here.' : 'Examples stay on this device.'} />
@@ -83,6 +102,16 @@ export function Privacy() {
           </div>
         </div>
       </section>
+
+      {/* Always rendered (no layout jump when the session loads); signed out, it exports this device's data. */}
+      {(
+        <section className="flex flex-wrap items-center gap-3" aria-label="Download my data">
+          <button type="button" onClick={downloadData} className="tp-press inline-flex min-h-12 items-center gap-2 rounded-full border border-line-strong bg-card px-6 font-bold text-ink hover:border-ink" data-testid="download-data">
+            Download my data
+          </button>
+          <span className="text-[14px] text-ink-soft">Your treatments, answers, photo records and settings, as a file you can keep.</span>
+        </section>
+      )}
 
       <section aria-label="Delete everything">
         {deleted ? (

@@ -70,6 +70,12 @@ export function flush(): Promise<void> {
       }
       ack([e]);
     }
+    for (const e of readOutbox().filter((x) => x.kind === 'blobdel')) {
+      const r = await fetch(`/api/media/${e.id}`, { method: 'DELETE' });
+      if (r.status === 401) { set('signed-out'); return; }
+      if (!r.ok && r.status !== 404) throw new Error(`media delete ${r.status}`);
+      ack([e]);
+    }
   })().catch((err) => { console.warn('sync push failed', err); scheduleFlush(15_000); }).finally(() => { flushing = null; });
   return flushing;
 }
@@ -81,10 +87,15 @@ export async function pull() {
   if (!r.ok) throw new Error(`pull ${r.status}`);
   const p = (await r.json()) as PullResult;
   profile = p.user;
+  // A record changed or deleted here but not sent yet is newer than the server's copy: never overwrite it.
+  const pending = new Set(readOutbox().filter((e) => e.kind === 'row').map((e) => `${(e as { table: string }).table}:${e.id}`));
   await withoutSync(async () => {
     const d = db();
     await d.transaction('rw', SYNCED.map((t) => d.table(t)), async () => {
-      for (const t of SYNCED) if (p.records[t]?.length) await d.table(t).bulkPut(p.records[t]);
+      for (const t of SYNCED) {
+        const rows = (p.records[t] ?? []).filter((r) => !pending.has(`${t}:${(r as { id: string }).id}`));
+        if (rows.length) await d.table(t).bulkPut(rows);
+      }
     });
   });
   if (p.settings && !localStorage.getItem(SETTINGS_PENDING)) {

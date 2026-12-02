@@ -81,9 +81,9 @@ export async function setup(
     if (photo === 'skip') await tap(v(page, 'skip-photos'));
     else {
       await tap(v(page, 'take-photo'));
-      if (await v(page, 'camera-allow').isVisible().catch(() => false)) await tap(v(page, 'camera-allow'));
       if (photo === 'upload') await page.locator('[data-testid="file-input"]').first().setInputFiles(opts.uploadFile!);
       else await tap(v(page, 'shutter'));
+      await tap(v(page, 'use-photo')); // reviewed before it's kept
     }
   }
   await v(page, 'home').waitFor({ timeout: 20_000 });

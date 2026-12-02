@@ -88,9 +88,9 @@ test.describe('AI with real keys', () => {
     await signUpQA(page);
     await page.goto('/');
     await tap(v(page, 'scan-pack'));
-    if (await v(page, 'camera-allow').isVisible().catch(() => false)) await tap(v(page, 'camera-allow'));
     const label = page.waitForResponse((r) => r.url().includes('/api/ai/label'), { timeout: 20_000 });
     await page.locator('[data-testid="file-input"]').first().setInputFiles(`${FIX}/label.jpg`);
+    await tap(v(page, 'use-photo'));
     await label;
     await page.waitForLoadState('networkidle');
     await test.info().attach('after label', { body: await page.locator('main').innerText(), contentType: 'text/plain' });
@@ -100,9 +100,9 @@ test.describe('AI with real keys', () => {
     await typeLikeAPerson(v(page, 'typed-input'), 'hair fall has increased');
     await tap(v(page, 'submit-text'));
     await tap(v(page, 'take-photo'));
-    if (await v(page, 'camera-allow').isVisible().catch(() => false)) await tap(v(page, 'camera-allow'));
     const compare = page.waitForResponse((r) => r.url().includes('/api/ai/compare'), { timeout: 20_000 });
     await page.locator('[data-testid="file-input"]').first().setInputFiles(`${FIX}/drain.jpg`); // any photo: only the comparison call is checked here
+    await tap(v(page, 'use-photo'));
     await compare;
     await finishFollowUps(page);
     await page.waitForLoadState('networkidle');

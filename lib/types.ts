@@ -79,7 +79,9 @@ export interface PhotoRef {
   view: string;
   takenAt: string;
   week: number;
-  capture: { brightness: number; sharpness: number; alignmentScore: number; landmarks?: number[] };
+  /** How it was taken. alignmentScore: for a starting photo, how well it's framed; for a later one, how closely it
+   *  matches the starting photo of the spot (alignMethod says how that was measured; 'none' = not measured). */
+  capture: { brightness: number; sharpness: number; alignmentScore: number; alignMethod?: 'reference' | 'landmarks' | 'frame' | 'none'; landmarks?: number[]; print?: number[]; source?: 'camera' | 'file' };
   analysis?: PhotoAnalysis;
 }
 

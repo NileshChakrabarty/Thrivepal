@@ -56,3 +56,16 @@ next-env.d.ts
 
 # Conversation exports saved from the editor
 *-this-session-is-being-continued-*.txt
+
+# demo video
+docs/video/raw/
+docs/video/*.mp4
+docs/video/.demo-credentials*
+2026-12-03-*.txt
+
+# Demo video: raw takes, renders and the demo account password never go in git
+docs/video/raw/
+docs/video/build/
+docs/video/*.mp4
+docs/video/voice/
+docs/video/.demo-credentials.json

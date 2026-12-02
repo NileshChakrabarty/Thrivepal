@@ -7,6 +7,7 @@ const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmar
 const SEG_MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
 
 let face: Promise<FaceLandmarker | null> | null = null;
+let faceImage: Promise<FaceLandmarker | null> | null = null;
 let seg: Promise<ImageSegmenter | null> | null = null;
 
 async function fileset() {
@@ -27,6 +28,22 @@ export function getFaceLandmarker(): Promise<FaceLandmarker | null> {
     })();
   }
   return face;
+}
+
+/** The same face model for a still picture (an uploaded photo). */
+export function getFaceLandmarkerForImages(): Promise<FaceLandmarker | null> {
+  if (!faceImage) {
+    faceImage = (async () => {
+      try {
+        const { FaceLandmarker } = await import('@mediapipe/tasks-vision');
+        const fs = await fileset();
+        return await FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: 'IMAGE', numFaces: 1 });
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return faceImage;
 }
 
 export function getSegmenter(): Promise<ImageSegmenter | null> {

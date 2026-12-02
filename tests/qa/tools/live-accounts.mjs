@@ -20,8 +20,8 @@ await vis(p1, 'product-tiles').waitFor({ timeout: 20000 }); log('signed up → s
 await vis(p1, 'pick-minoxidil-5').click(); await vis(p1, 'start-2-4').click();
 await vis(p1, 'typed-input').fill('My temples are going back'); await vis(p1, 'submit-text').click();
 await vis(p1, 'take-photo').click();
-if (await vis(p1, 'camera-allow').isVisible().catch(() => false)) await vis(p1, 'camera-allow').click();
 await p1.locator('[data-testid="file-input"]').first().setInputFiles('tests/qa/fixtures/scalp.jpg');
+await vis(p1, 'use-photo').click();
 await vis(p1, 'home').waitFor({ timeout: 20000 });
 await vis(p1, 'chip-worth_it').click(); await vis(p1, 'worth-unsure').click();
 await vis(p1, 'answer-card').waitFor({ timeout: 20000 });

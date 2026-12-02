@@ -8,18 +8,12 @@ import { appNow } from '@/lib/data/settings';
 import { analyzeCompare } from '@/lib/answers/analyze';
 import { weekOf } from '@/lib/utils/time';
 import type { Journey, PhotoRef, ProductCard } from '@/lib/types';
-import { GuidedCamera, type CaptureResult } from '@/components/photos/GuidedCamera';
+import { GuidedCamera, type CaptureResult, type Ghost } from '@/components/photos/GuidedCamera';
+import { VIEWS } from '@/lib/photos/views';
 import { cx } from '@/components/ui/base';
 
-export const VIEW_LABEL: Record<string, { label: string; hint: string; guide: string }> = {
-  hairline: { label: 'Hairline', hint: 'Front, where it starts', guide: 'Face the camera, hairline in view.' },
-  left_temple: { label: 'Temples', hint: 'The corners going back', guide: 'Turn a little right so your left temple shows.' },
-  crown: { label: 'Crown', hint: 'Top of the head', guide: 'Top of your head — use a mirror or ask someone.' },
-  beard_left: { label: 'Left cheek', hint: 'Patchy side', guide: 'Left cheek, facing the camera.' },
-  beard_right: { label: 'Right cheek', hint: 'Patchy side', guide: 'Right cheek, facing the camera.' },
-  chin: { label: 'Chin', hint: 'Straight on', guide: 'Chin, straight on.' },
-  scalp_closeup: { label: 'Scalp close-up', hint: 'Flakes and redness', guide: 'Good light, about a hand’s width away.' },
-};
+/** Label, hint and camera instruction for each spot (lib/photos/views.ts is the source). */
+export const VIEW_LABEL: Record<string, { label: string; hint: string; guide: string }> = VIEWS;
 
 /** Products whose results can be seen: they get a starting photo. */
 export const wantsPhoto = (card?: ProductCard) => !!card && card.captureType.some((c) => c === 'scalp' || c === 'beard' || c === 'closeup');
@@ -67,7 +61,19 @@ export function ViewPicker({ views, value, onChange }: { views: string[]; value?
 }
 
 export function toPhotoRef(r: CaptureResult, journeyId: string, blobId: string, view: string, week: number): PhotoRef {
-  return { id: uid('p_'), journeyId, blobId, view, takenAt: new Date().toISOString(), week, capture: { brightness: r.brightness, sharpness: r.sharpness, alignmentScore: r.alignmentScore || 0.9, landmarks: r.landmarks } };
+  return { id: uid('p_'), journeyId, blobId, view, takenAt: new Date().toISOString(), week, capture: captureOf(r) };
+}
+
+/** What we keep about how a photo was taken: measured values only. */
+export function captureOf(r: CaptureResult): PhotoRef['capture'] {
+  return { brightness: r.brightness, sharpness: r.sharpness, alignmentScore: r.alignmentScore, alignMethod: r.alignMethod, landmarks: r.landmarks, print: r.print, source: r.source };
+}
+
+/** The starting photo of a spot, as the faint guide for lining up a new one. */
+export async function ghostOf(first?: PhotoRef): Promise<Ghost | undefined> {
+  if (!first?.blobId) return undefined;
+  const url = await getBlobUrl(first.blobId);
+  return url ? { url, landmarks: first.capture.landmarks, print: first.capture.print } : undefined;
 }
 
 /** Save a photo for an existing treatment. If there's no starting photo of that spot yet, this becomes it. */
@@ -92,19 +98,17 @@ export async function saveTrackingPhoto(journey: Journey, r: CaptureResult, view
 }
 
 /** The whole flow as a panel: pick the spot, take or upload, done. */
-export function TakePhoto({ journey, card, onDone, onCancel }: { journey: Journey; card: ProductCard; onDone: (p: PhotoRef) => void; onCancel?: () => void }) {
+export function TakePhoto({ journey, card, onDone, onCancel, initialView }: { journey: Journey; card: ProductCard; onDone: (p: PhotoRef) => void; onCancel?: () => void; initialView?: string }) {
   const tracked = journey.baseline.photos[0]?.view;
-  const [view, setView] = useState<string>(tracked ?? card.photoViews[0]);
+  const [view, setView] = useState<string>(initialView ?? tracked ?? card.photoViews[0]);
   const [camera, setCamera] = useState(false);
   const [saving, setSaving] = useState(false);
   const first = !journey.baseline.photos.some((p) => p.view === view);
   // A faint copy of the first photo of this spot, so the new one lines up — same spot, same angle, fair comparison.
-  const [ghost, setGhost] = useState<{ url: string; landmarks?: number[] } | undefined>();
+  const [ghost, setGhost] = useState<Ghost | undefined>();
   useEffect(() => {
-    const ref = journey.baseline.photos.find((p) => p.view === view && p.blobId);
-    if (!ref?.blobId) { setGhost(undefined); return; }
     let live = true;
-    getBlobUrl(ref.blobId).then((url) => live && url && setGhost({ url, landmarks: ref.capture.landmarks }));
+    void ghostOf(journey.baseline.photos.find((p) => p.view === view && p.blobId)).then((g) => live && setGhost(g));
     return () => { live = false; };
   }, [journey.baseline.photos, view]);
   return (
@@ -116,7 +120,7 @@ export function TakePhoto({ journey, card, onDone, onCancel }: { journey: Journe
         </div>
       )}
       <p className="text-[15px] text-ink-soft">
-        {first ? 'This becomes the photo every later one of this spot is compared with. It’s saved privately to your account.' : 'Same spot, same angle as your first photo — I’ll line it up for you.'}
+        {first ? 'This becomes the photo every later one of this spot is compared with. It’s saved privately to your account.' : 'Same spot, same angle as your starting photo. A faint copy of it on the camera helps you line up.'}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => setCamera(true)} disabled={saving} className="tp-press inline-flex min-h-[52px] items-center rounded-full bg-ink px-7 text-[17px] font-bold text-cream" data-testid="open-camera">
@@ -144,11 +148,11 @@ export function TakePhoto({ journey, card, onDone, onCancel }: { journey: Journe
 export function compareLine(view: string, a?: { comparedWithFirst?: string; confidence: string }) {
   if (!a?.comparedWithFirst) return null;
   const what = view.startsWith('beard') || view === 'chin' ? 'skin' : 'scalp';
-  const sure = a.confidence === 'high' ? 'Sure.' : a.confidence === 'medium' ? 'Fairly sure.' : 'Not sure — the photos may not line up.';
+  const sure = a.confidence === 'high' ? 'Sure.' : a.confidence === 'medium' ? 'Fairly sure.' : 'Not sure — the light or framing differs from the starting photo.';
   switch (a.comparedWithFirst) {
-    case 'less_visible_scalp': return `Less ${what} showing than in your first photo. ${sure}`;
-    case 'about_same': return `About the same as your first photo. ${sure}`;
-    case 'more_visible_scalp': return `More ${what} showing than in your first photo. ${sure}`;
+    case 'less_visible_scalp': return `Less ${what} showing than in your starting photo. ${sure}`;
+    case 'about_same': return `About the same as your starting photo. ${sure}`;
+    case 'more_visible_scalp': return `More ${what} showing than in your starting photo. ${sure}`;
     default: return 'Hard to tell — the photos don’t line up well. Try the same light and angle next time.';
   }
 }

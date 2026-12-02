@@ -16,7 +16,6 @@ test('QA-01 the camera stream stays live after it starts, and after a flip', asy
   await v(page, 'typed-input').fill('my bottle has turned yellow');
   await v(page, 'submit-text').click();
   await v(page, 'take-photo').click();
-  await v(page, 'camera-allow').click();
   await expect.poll(() => trackState(page)).toBe('live');
   // the old bug ended the track right after "live"; give it time to happen
   await page.waitForFunction(() => document.querySelector('[data-testid="guided-camera"] video') && (document.querySelector('[data-testid="guided-camera"] video') as HTMLVideoElement).currentTime > 0.5);

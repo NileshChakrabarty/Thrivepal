@@ -84,7 +84,7 @@ export function Setup({ adding = false }: { adding?: boolean }) {
     const photos: PhotoRef[] = [];
     if (photo) {
       const blobId = await putBlob(photo.blob);
-      photos.push(toPhotoRef(photo, id, blobId, view ?? card.photoViews[0], 0));
+      photos.push(toPhotoRef(photo, id, blobId, view ?? card.photoViews[0], joinWeek)); // taken today: his week when he joined
     }
     const markers = transcript ? extractBaselineFallback(transcript, card).markers.slice(0, 5).map((m) => ({ id: uid('m_'), label: m.label, dimension: m.dimension })) : [];
     const standardDose = card.doseOptions?.includes('twice') ? 'twice' : (card.doseOptions?.[0] as Journey['doseFrequency']);

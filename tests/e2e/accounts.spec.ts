@@ -46,8 +46,8 @@ test('sign up → setup → ask → everything is saved to the account and comes
   await v(page, 'typed-input').fill('My temples are going back');
   await v(page, 'submit-text').click();
   await v(page, 'take-photo').click();
-  if (await v(page, 'camera-allow').isVisible().catch(() => false)) await v(page, 'camera-allow').click();
   await page.locator('[data-testid="file-input"]').first().setInputFiles({ name: 'scalp.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==', 'base64') });
+  await v(page, 'use-photo').click();
   await v(page, 'home').waitFor({ timeout: 15_000 });
   await v(page, 'chip-worth_it').click();
   await v(page, 'worth-unsure').click();

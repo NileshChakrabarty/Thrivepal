@@ -10,14 +10,15 @@ import { classify, resolveDoubt, type Classified, type Measurements } from '@/li
 import { homeChips, moreChips, CHIP_TYPES } from '@/lib/answers/chips';
 import { captureFor } from '@/lib/answers/classify';
 import { analyzeCloseup, analyzeCompare, analyzeLabel } from '@/lib/answers/analyze';
-import { db, getBlobUrl, putBlob, uid } from '@/lib/data/db';
+import { db, putBlob, uid } from '@/lib/data/db';
 import { appNow } from '@/lib/data/settings';
 import { weekOf } from '@/lib/utils/time';
 import type { CaptureNeed, DoubtType, Journey, PhotoRef, ProductCard } from '@/lib/types';
 import { TalkBox } from '@/components/ui/TalkBox';
 import { InkButton, RuledOption, Sheet, TextChip } from '@/components/ui/base';
 import { TreatmentShell } from './Shell';
-import { GuidedCamera, type CaptureResult } from '@/components/photos/GuidedCamera';
+import { GuidedCamera, type CaptureResult, type Ghost } from '@/components/photos/GuidedCamera';
+import { captureOf, ghostOf } from '@/components/photos/TakePhoto';
 import { Thinking } from '@/components/ui/Thinking';
 import { SafetyCard } from '@/components/answer/AnswerCard';
 import { AnswerScreen } from './AnswerScreen';
@@ -459,18 +460,16 @@ export function Home({ onAnswer }: { onAnswer?: (answerId: string) => void } = {
 }
 
 const CAPTURE_COPY: Record<string, { title: string; line: string; guide: string }> = {
-  aligned_photo: { title: 'Take a photo from the same angle.', line: 'A photo like your first one helps me compare.', guide: 'Line up with your first photo.' },
+  aligned_photo: { title: 'Take a photo from the same angle.', line: 'One like your starting photo — same spot, same angle — so I can compare them fairly.', guide: 'Line up with your starting photo.' },
   bottle: { title: 'Take a photo of the bottle.', line: 'I’ll read the batch and expiry on the label.', guide: 'Label facing the camera.' },
   closeup: { title: 'Take a close-up of your scalp.', line: 'It helps me see flakes and redness.', guide: 'Good light, about a hand’s width away.' },
 };
 
 function CaptureStep({ need, journey, card, onDone }: { need: CaptureNeed; journey: Journey; card: ProductCard; onDone: (r: { photo?: PhotoRef; blob?: Blob; label?: Promise<Awaited<ReturnType<typeof analyzeLabel>>> }) => void }) {
   const [camera, setCamera] = useState(false);
-  const [ghost, setGhost] = useState<{ url: string; landmarks?: number[] } | undefined>();
+  const [ghost, setGhost] = useState<Ghost | undefined>();
   const first = need === 'aligned_photo' ? journey.baseline.photos.find((p) => p.blobId) ?? journey.baseline.photos[0] : undefined;
-  useEffect(() => {
-    if (first?.blobId) getBlobUrl(first.blobId).then((url) => url && setGhost({ url, landmarks: first.capture.landmarks }));
-  }, [first?.blobId, first?.capture.landmarks]);
+  useEffect(() => { void ghostOf(first).then(setGhost); }, [first]);
 
   const kind = need === 'bottle' ? 'bottle' : need === 'closeup' ? 'closeup' : card.captureType.includes('beard') ? 'beard' : 'scalp';
   const copy = CAPTURE_COPY[need] ?? CAPTURE_COPY.closeup;
@@ -484,7 +483,7 @@ function CaptureStep({ need, journey, card, onDone }: { need: CaptureNeed; journ
       view: kind === 'scalp' || kind === 'beard' ? first?.view ?? card.photoViews[0] : kind,
       takenAt: new Date().toISOString(),
       week: weekOf(journey.startDate, appNow()),
-      capture: { brightness: r.brightness, sharpness: r.sharpness, alignmentScore: r.alignmentScore, landmarks: r.landmarks },
+      capture: captureOf(r),
     };
     onDone({ photo, blob: r.blob, label: kind === 'bottle' ? analyzeLabel(r.blob) : undefined });
   };
@@ -496,7 +495,7 @@ function CaptureStep({ need, journey, card, onDone }: { need: CaptureNeed; journ
         Skip
       </button>
       {camera && (
-        <GuidedCamera kind={kind} view={first?.view} title={copy.guide} ghost={ghost} onCapture={finish} onSkip={() => finish(null)} skipTestId="skip-camera" />
+        <GuidedCamera kind={kind} view={kind === 'scalp' || kind === 'beard' ? first?.view : kind} title={kind === 'scalp' || kind === 'beard' ? undefined : copy.guide} ghost={kind === 'scalp' || kind === 'beard' ? ghost : undefined} onCapture={finish} onSkip={() => finish(null)} onClose={() => setCamera(false)} skipTestId="skip-camera" />
       )}
     </Step>
   );

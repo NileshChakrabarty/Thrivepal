@@ -3,13 +3,13 @@
 // before a reload, are still sent later. Records of examples are never queued.
 import { isExampleRecord, isSyncedBlobId, type SyncedTable } from './protocol';
 
-export type Entry = { kind: 'row'; table: SyncedTable; id: string; seq: number } | { kind: 'blob'; id: string; seq: number };
+export type Entry = { kind: 'row'; table: SyncedTable; id: string; seq: number } | { kind: 'blob'; id: string; seq: number } | { kind: 'blobdel'; id: string; seq: number };
 const KEY = 'tp-outbox';
 let seq = Date.now();
 let suppressed = 0;
 let scheduler: (() => void) | null = null;
 
-const keyOf = (e: Pick<Entry, 'kind' | 'id'> & { table?: string }) => (e.kind === 'row' ? `${e.table}:${e.id}` : `blob:${e.id}`);
+const keyOf = (e: Pick<Entry, 'kind' | 'id'> & { table?: string }) => (e.kind === 'row' ? `${e.table}:${e.id}` : `${e.kind}:${e.id}`);
 
 export function readOutbox(): Entry[] {
   try { return JSON.parse(localStorage.getItem(KEY) || '[]') as Entry[]; } catch { return []; }
@@ -18,7 +18,7 @@ function write(list: Entry[]) {
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {}
 }
 
-type NewEntry = { kind: 'row'; table: SyncedTable; id: string } | { kind: 'blob'; id: string };
+type NewEntry = { kind: 'row'; table: SyncedTable; id: string } | { kind: 'blob'; id: string } | { kind: 'blobdel'; id: string };
 function enqueue(e: NewEntry) {
   if (suppressed > 0 || typeof window === 'undefined') return;
   const entry = { ...e, seq: ++seq } as Entry;
@@ -48,3 +48,10 @@ export const queueRow = (table: SyncedTable, id: string, row?: unknown) => {
   enqueue({ kind: 'row', table, id });
 };
 export const queueBlob = (id: string) => { if (isSyncedBlobId(id)) enqueue({ kind: 'blob', id }); };
+/** Remove a photo or voice note from his account. Goes through the same queue as uploads, after them, so an upload
+ *  still on its way can never bring a deleted file back. */
+export const queueBlobDelete = (id: string) => {
+  if (!isSyncedBlobId(id)) return;
+  write(readOutbox().filter((x) => !(x.kind === 'blob' && x.id === id))); // not uploaded yet: no need to
+  enqueue({ kind: 'blobdel', id });
+};

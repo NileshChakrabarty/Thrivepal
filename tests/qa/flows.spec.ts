@@ -151,9 +151,9 @@ test.describe('F2 Home chips and free text route correctly', () => {
     await typeLikeAPerson(v(page, 'typed-input'), 'my bottle has turned yellow');
     await tap(v(page, 'submit-text'));
     await tap(v(page, 'take-photo'));
-    if (await v(page, 'camera-allow').isVisible().catch(() => false)) await tap(v(page, 'camera-allow'));
     await expect(v(page, 'shutter')).toBeEnabled({ timeout: 15_000 });
     await tap(v(page, 'shutter'));
+    await tap(v(page, 'use-photo'));
     const rule = await finishFollowUps(page);
     expect(rule).toMatch(/^R[12]_/);
     expect((await dbCounts(page)).photos).toBeGreaterThanOrEqual(1);

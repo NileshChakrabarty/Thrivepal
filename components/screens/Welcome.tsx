@@ -13,6 +13,13 @@ import { startSample } from '@/lib/journey';
 import { InkButton, cx } from '@/components/primitives/base';
 import { Growth, Spot, type SpotKind } from '@/components/illustrations/Spots';
 
+// Three real products around the hero answer: hair, beard and energy, slightly tilted.
+const HERO_PRODUCTS = [
+  { id: '1613', style: { left: -58, top: -46, transform: 'rotate(-8deg)', zIndex: 2 }, d: '260ms' },
+  { id: '2024397', style: { right: -78, top: 210, transform: 'rotate(7deg)', zIndex: 0 }, d: '360ms' },
+  { id: '3526736', style: { left: -58, bottom: -46, transform: 'rotate(5deg)', zIndex: 2 }, d: '460ms' },
+] as { id: string; style: React.CSSProperties; d: string }[];
+
 const CONCERN_CARDS = [
   { id: 'hair', title: 'Hair fall & regrowth', body: 'Minoxidil, finasteride, serums, gummies, shampoos and kits.', tracks: 'Same-spot scalp photos' },
   { id: 'beard', title: 'Beard', body: 'Growth serums, roll-ons, gummies and kits for patchy beards.', tracks: 'Same-side beard photos' },
@@ -227,6 +234,14 @@ function AnswerPreview() {
   return (
     <figure className="tp-pop relative mx-auto w-full max-w-[480px] lg:mx-0" style={{ ['--d' as string]: '120ms' }} aria-label="An example answer">
       <div className="absolute -right-3 -top-3 hidden h-full w-full rounded-[28px] bg-marigold/40 md:block" aria-hidden="true" />
+      {HERO_PRODUCTS.map((h) => {
+        const x = CATALOG.find((c) => c.id === h.id);
+        return x ? (
+          <span key={h.id} className="tp-pop absolute hidden h-[72px] w-[96px] overflow-hidden rounded-[14px] border-[3px] border-white shadow-[var(--shadow-sticker)] lg:block" style={{ ...h.style, ['--d' as string]: h.d }} aria-hidden="true">
+            <Image src={x.img} alt="" fill sizes="96px" className="object-cover" priority />
+          </span>
+        ) : null;
+      })}
       <div className="relative rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-sticker)] md:p-7">
         <div className="flex items-center justify-between">
           <span className="eyebrow">Week 5 · Minoxidil 5%</span>

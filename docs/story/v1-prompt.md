@@ -1,6 +1,6 @@
 # Prompt: turn "See an example" into a guided story
 
-You are working in the Thrivepal repo (Next.js 16.4 App Router, Tailwind v4, Dexie, Better Auth, deployed on Vercel). Read these first: `docs/product/idea.md` (what the product is and why), `docs/design/DESIGN.md` v2 (visual rules), `README.md` (architecture), `AGENTS.md` (read the bundled Next.js docs before writing Next code), and the current example flow in `components/screens/Auth.tsx` (Welcome), `lib/data/journey.ts` (`startSample`), `components/layout/TopBar.tsx` (`ExampleBanner`) and `content/personas/*`.
+You are working in the Thrivepal repo (Next.js 16.4 App Router, Tailwind v4, Dexie, Clerk, deployed on Vercel). Read these first: `docs/product/idea.md` (what the product is and why), `docs/design/DESIGN.md` v2 (visual rules), `README.md` (architecture), `AGENTS.md` (read the bundled Next.js docs before writing Next code), and the current example flow in `components/screens/Auth.tsx` (Welcome), `lib/data/journey.ts` (`startSample`), `components/layout/TopBar.tsx` (`ExampleBanner`) and `content/personas/*`.
 
 ## 1. Goal
 

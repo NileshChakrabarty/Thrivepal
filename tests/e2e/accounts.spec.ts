@@ -219,3 +219,25 @@ test('consent: "I don’t agree" signs out and keeps nothing', async ({ page }) 
   await v(page, 'consent-decline').click();
   await expect(v(page, 'welcome')).toBeVisible({ timeout: 15_000 });
 });
+
+test('an account from before Clerk: signing in with the same email brings his treatment across', async ({ page }) => {
+  const { Pool } = await import('pg');
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const email = `e2e+old${Date.now().toString(36)}@example.com`;
+  const oldId = `old${Date.now().toString(36)}`; // pre-Clerk ids don't start with "user_"
+  try {
+    await pool.query(`insert into "user" (id, name, email, email_verified) values ($1, 'Old Member', $2, true)`, [oldId, email]);
+    await pool.query(`insert into journeys (id, user_id, product_id, start_date, data) values ('j_old', $1, 't-booster', $2, $3)`,
+      [oldId, new Date(Date.now() - 20 * 86_400_000).toISOString().slice(0, 10), JSON.stringify({ id: 'j_old', skuId: '2024396', productId: 't-booster', startDate: new Date(Date.now() - 20 * 86_400_000).toISOString().slice(0, 10), baseline: { photos: [], markers: [], transcript: '' }, isSample: false, nudgesOn: false, packDays: 30, createdAt: new Date().toISOString() })]);
+    const user = await createTestUser({ name: 'Old Member', tag: 'old', email });
+    await signInPage(page, user);
+    const server = await (await page.request.get('/api/sync')).json();
+    expect(server.user.email).toBe(email);
+    expect(server.records.journeys.map((j: { id: string }) => j.id)).toEqual(['j_old']);
+    const left = await pool.query(`select count(*)::int as n from "user" where id = $1`, [oldId]);
+    expect(left.rows[0].n).toBe(0); // the old row (and its old password) is gone
+  } finally {
+    await pool.query(`delete from "user" where id = $1`, [oldId]);
+    await pool.end();
+  }
+});

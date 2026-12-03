@@ -3,7 +3,7 @@ import 'server-only';
 // keyed by the Clerk user id. The first time we see a Clerk user, we add their row to our `user` table (every
 // treatment, answer and photo row hangs off it), so nothing else in the data layer had to change.
 import { auth, clerkClient } from '@clerk/nextjs/server';
-import { eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { getDb, schema } from './db';
 
 /** A request that changes data but comes from another website (CSRF): its Origin isn't this site. Browsers always
@@ -33,13 +33,28 @@ async function ensureUserRow(userId: string): Promise<ServerUser> {
     return u;
   }
   const c = await (await clerkClient()).users.getUser(userId);
-  const email = (c.primaryEmailAddress?.emailAddress ?? c.emailAddresses[0]?.emailAddress ?? `${userId}@users.invalid`).toLowerCase();
+  const primary = c.primaryEmailAddress ?? c.emailAddresses[0];
+  const email = (primary?.emailAddress ?? `${userId}@users.invalid`).toLowerCase();
+  const verified = primary?.verification?.status === 'verified';
   const meta = (c.unsafeMetadata ?? {}) as { name?: string };
   const name = (meta.name || c.fullName || c.firstName || email.split('@')[0]).trim();
-  // An account from before Clerk with the same email can't be signed into any more: free its email so this one fits.
-  await db.update(schema.user).set({ email: `retired-${Date.now()}-${email}` }).where(eq(schema.user.email, email));
-  await db.insert(schema.user).values({ id: userId, name, email, emailVerified: true, createdAt: new Date(c.createdAt) }).onConflictDoNothing();
-  const u = { id: userId, name, email, createdAt: new Date(c.createdAt) };
+  const createdAt = new Date(c.createdAt);
+  await db.transaction(async (tx) => {
+    // Someone else's row may hold this email: an account from before Clerk (its ids don't start with "user_"),
+    // or a Clerk account since deleted. Never this user's own row (two first requests can arrive together).
+    const [earlier] = await tx.select({ id: schema.user.id }).from(schema.user).where(and(eq(schema.user.email, email), ne(schema.user.id, userId))).limit(1);
+    if (earlier) await tx.update(schema.user).set({ email: `retired-${Date.now()}-${email}` }).where(eq(schema.user.id, earlier.id));
+    await tx.insert(schema.user).values({ id: userId, name, email, emailVerified: verified, createdAt }).onConflictDoNothing();
+    // He had an account here before Clerk, under the same (verified) email: his treatments, answers, photos and
+    // settings move to this one, and the old row (with its old password and sessions) is removed.
+    if (earlier && verified && !earlier.id.startsWith('user_')) {
+      for (const t of [...Object.values(schema.SYNC_TABLES), schema.media]) await tx.update(t).set({ userId }).where(eq(t.userId, earlier.id));
+      await tx.delete(schema.userSettings).where(eq(schema.userSettings.userId, userId));
+      await tx.update(schema.userSettings).set({ userId }).where(eq(schema.userSettings.userId, earlier.id));
+      await tx.delete(schema.user).where(eq(schema.user.id, earlier.id));
+    }
+  });
+  const u = { id: userId, name, email, createdAt };
   known.set(userId, u);
   return u;
 }

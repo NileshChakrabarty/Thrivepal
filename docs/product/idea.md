@@ -152,7 +152,7 @@ flowchart LR
   - signing out clears the device;
   - "Delete everything" and "Delete my account" remove the server data and files too;
   - examples never leave the device.
-- **Stack:** Next.js on Vercel, Better Auth, Drizzle ORM, Neon Postgres, Vercel Blob, MediaPipe in the browser.
+- **Stack:** Next.js on Vercel, Clerk (sign-in, Google), Drizzle ORM, Neon Postgres, Vercel Blob, MediaPipe in the browser.
 
 ---
 

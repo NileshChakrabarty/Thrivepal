@@ -45,11 +45,11 @@ async function api(path, init = {}) {
 
 /**
  * A fresh Clerk user with a name and avatar (so the app goes straight to consent / setup).
- * @param {{ name?: string, avatar?: string, tag?: string }} [o]
+ * @param {{ name?: string, avatar?: string, tag?: string, email?: string }} [o]
  * @returns {Promise<{ id: string, email: string, password: string, name: string }>}
  */
-export async function createTestUser({ name = 'Test Person', avatar = 'avatar:mountain', tag = '' } = {}) {
-  const email = `e2e+${tag}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
+export async function createTestUser({ name = 'Test Person', avatar = 'avatar:mountain', tag = '', email: given } = {}) {
+  const email = given ?? `e2e+${tag}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
   const password = `Tp-${Math.random().toString(36).slice(2)}-e2e!`;
   const u = await api('/users', {
     method: 'POST',

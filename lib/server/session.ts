@@ -68,7 +68,11 @@ export async function currentUser(req: Request): Promise<ServerUser | null> {
   if (crossSite(req)) return null;
   const { userId } = await auth().catch(() => ({ userId: null }));
   if (!userId) return null;
-  return ensureUserRow(userId).catch((e) => { console.error('user row', e); return null; });
+  return ensureUserRow(userId).catch((e) => {
+    // A just-deleted account's session token stays valid for up to a minute; Clerk then has no such user.
+    if ((e as { status?: number })?.status !== 404) console.error('user row', e);
+    return null;
+  });
 }
 
 export const unauthorized = () => Response.json({ error: 'sign_in_required' }, { status: 401 });

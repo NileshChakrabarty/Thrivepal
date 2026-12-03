@@ -50,7 +50,7 @@ const appearance = {
     borderRadius: '14px',
   },
   // Clerk runs in development mode (production needs a custom domain); its "Development mode" label is hidden.
-  layout: { socialButtonsPlacement: 'top' as const, socialButtonsVariant: 'blockButton' as const, unsafe_disableDevelopmentModeWarnings: true },
+  options: { socialButtonsPlacement: 'top' as const, socialButtonsVariant: 'blockButton' as const, unsafe_disableDevelopmentModeWarnings: true },
   elements: {
     rootBox: '!w-full',
     cardBox: '!w-full !max-w-none !shadow-none !border-0 !rounded-none !bg-transparent',

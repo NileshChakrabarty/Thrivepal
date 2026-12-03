@@ -23,6 +23,19 @@ function find(id: string): HTMLElement | null {
 }
 
 const CARD_W = 340;
+const R = 22; // spotlight corner radius
+
+/** The dim + blur layer, with a rounded hole over the spotlight (an SVG mask: the hole is transparent). */
+function backdrop(hole: { x: number; y: number; w: number; h: number } | null, vw: number, vh: number): React.CSSProperties {
+  const base: React.CSSProperties = { background: 'rgb(20 18 28 / 0.55)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' };
+  if (!hole) return base;
+  const { x, y, w, h } = hole;
+  const r = Math.min(R, w / 2, h / 2);
+  const path = `M0 0H${vw}V${vh}H0Z M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${vw}' height='${vh}' viewBox='0 0 ${vw} ${vh}'><path fill-rule='evenodd' fill='black' d='${path}'/></svg>`;
+  const mask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return { ...base, maskImage: mask, WebkitMaskImage: mask, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat' };
+}
 const ARROW = 52; // room for the arrow between card and spotlight
 
 export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => void }) {
@@ -47,8 +60,9 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
     // Keep the spotlit thing fully in view, clear of the sticky top bar (and of the card, which on a phone is a
     // bottom sheet): near the top on a phone or when it's tall, centred otherwise.
     const r = el.getBoundingClientRect();
-    const tall = r.height > window.innerHeight - 320;
-    const top = phone || tall ? window.scrollY + r.top - 100 : window.scrollY + r.top - (window.innerHeight - r.height) / 2;
+    // Near the top, so the card fits underneath it (it never covers what it's explaining). Only something too tall
+    // to leave room below gets the card beside it instead.
+    const top = window.scrollY + r.top - (phone ? 100 : 110);
     window.scrollTo({ top: Math.max(0, top), behavior });
     const t = setTimeout(measure, 380);
     measure();
@@ -111,13 +125,15 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
   // Portalled to <body>: inside the page, its fade-in would trap the overlay beneath the sticky top bar.
   return createPortal(
     <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" data-testid="tour" data-step={step.target}>
-      {/* Spotlight: everything else dims; the spotlit thing stays bright with a breathing marigold ring. */}
-      {box ? (
-        <div className="pointer-events-none absolute rounded-[22px] transition-all duration-300 ease-out" style={{ left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2, boxShadow: '0 0 0 9999px rgb(20 18 28 / 0.72)' }}>
+      {/* Everything except the spotlight is dimmed and blurred: one full-screen layer with a rounded hole cut
+          exactly where the spotlight is, so the focus area stays sharp and the guide card sits above it all. */}
+      <div className="pointer-events-none absolute inset-0 transition-[mask-image] duration-300" style={backdrop(box && { x: box.left - pad, y: box.top - pad, w: box.width + pad * 2, h: box.height + pad * 2 }, vw, vh)} data-testid="tour-backdrop" />
+      {box && (
+        <div className="pointer-events-none absolute rounded-[22px] transition-all duration-300 ease-out" style={{ left: box.left - pad, top: box.top - pad, width: box.width + pad * 2, height: box.height + pad * 2 }}>
           <div className="tp-ring absolute inset-0 rounded-[22px] border-[4px] border-marigold" />
           <span className="absolute -left-3 -top-3 grid size-9 place-items-center rounded-full border-[3px] border-card bg-marigold font-display text-[17px] font-extrabold text-on-color shadow-[var(--shadow-card)]" aria-hidden="true" data-testid="tour-badge">{i + 1}</span>
         </div>
-      ) : <div className="absolute inset-0 bg-ink/70" />}
+      )}
       <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} />
 
       {/* The arrow: points at exactly what this step is about */}

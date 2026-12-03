@@ -48,8 +48,17 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
 
   const measure = useCallback(() => {
     const el = step && find(step.target);
-    setBox(el ? el.getBoundingClientRect() : null);
-    if (card.current) setCardH(card.current.offsetHeight);
+    const h = card.current?.offsetHeight ?? 190;
+    if (card.current) setCardH(h);
+    if (!el) { setBox(null); return; }
+    const r = el.getBoundingClientRect();
+    // On a phone the card is a bottom sheet: spotlight only the part of the target that shows above it (and leave
+    // room for the arrow), so the card never covers what it's pointing at.
+    if (window.innerWidth < 640 && getComputedStyle(el).position !== 'fixed' && !el.closest('header')) {
+      const bottom = Math.min(r.bottom, window.innerHeight - h - 12 - ARROW - 14);
+      const top = Math.max(r.top, 76);
+      setBox(new DOMRect(r.left, top, r.width, Math.max(40, bottom - top)));
+    } else setBox(r);
   }, [step]);
 
   useLayoutEffect(() => {
@@ -118,7 +127,7 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
   const arrow: { dir: 'up' | 'down' | 'left' | 'right'; left: number; top: number } | null = !box ? null
     : place === 'below' ? { dir: 'up', left: arrowX, top: box.bottom + pad + 4 }
     : place === 'above' ? { dir: 'down', left: arrowX, top: box.top - pad - ARROW + 4 }
-    : place === 'sheet' ? (box.bottom + pad + ARROW < vh - cardH - 16 ? { dir: 'up', left: arrowX, top: box.bottom + pad + 4 } : null) // a tall spotlight already fills the view: no arrow needed
+    : place === 'sheet' ? { dir: 'up', left: arrowX, top: box.bottom + pad + 4 } // the spotlight was trimmed to leave room for it
     : { dir: toRight ? 'left' : 'right', left: toRight ? cardLeft - 30 : cardLeft + CARD_W + 30, top: sideTop };
   const tailLeft = Math.min(Math.max(24, arrowX - cardLeft), CARD_W - 24);
 

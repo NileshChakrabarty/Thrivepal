@@ -1,7 +1,7 @@
 // Shared QA fixture: every test records console errors, page errors, failed requests and AI calls,
 // and attaches them as evidence. Helpers act like a person: wait for visible + enabled, type with a delay.
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
-import { createTestUser, signInPage } from '../clerk-users.mjs';
+import { createTestUser, deleteCreatedUsers, signInPage } from '../clerk-users.mjs';
 
 export type Log = { console: string[]; pageErrors: string[]; failed: string[]; ai: string[]; dialogs: string[] };
 
@@ -17,6 +17,7 @@ export const test = base.extend<{ log: Log }>({
       page.on('request', (r) => { if (/\/api\/(ai|voice)\//.test(r.url())) log.ai.push(r.url().replace(/^https?:\/\/[^/]+/, '')); });
       await use(log);
       await info.attach('log.json', { body: JSON.stringify(log, null, 2), contentType: 'application/json' });
+      await deleteCreatedUsers(); // Clerk's development instance holds at most 100 users
     },
     { auto: true },
   ],

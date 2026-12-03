@@ -51,11 +51,27 @@ async function api(path, init = {}) {
 export async function createTestUser({ name = 'Test Person', avatar = 'avatar:mountain', tag = '', email: given } = {}) {
   const email = given ?? `e2e+${tag}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
   const password = `Tp-${Math.random().toString(36).slice(2)}-e2e!`;
-  const u = await api('/users', {
-    method: 'POST',
-    body: JSON.stringify({ email_address: [email], password, skip_password_checks: true, unsafe_metadata: { name, avatar } }),
-  });
+  const body = JSON.stringify({ email_address: [email], password, skip_password_checks: true, unsafe_metadata: { name, avatar } });
+  let u;
+  try {
+    u = await api('/users', { method: 'POST', body });
+  } catch (e) {
+    // Clerk's development instance holds at most 100 users: clear out test users from earlier runs or long-finished
+    // tests (older than 3 minutes, so none still in use), then try once more.
+    if (!/user quota exceeded/.test(String(e))) throw e;
+    await deleteTestUsers({ olderThanMs: 3 * 60_000 });
+    u = await api('/users', { method: 'POST', body });
+  }
+  created.push(u.id);
   return { id: u.id, email, password, name };
+}
+
+/** Users this process made and hasn't deleted yet. */
+const created = [];
+
+/** Delete the test users this process made (call after each test; teardown catches anything left). */
+export async function deleteCreatedUsers() {
+  for (const id of created.splice(0)) await api(`/users/${id}`, { method: 'DELETE' }).catch(() => {});
 }
 
 /**
@@ -66,7 +82,10 @@ export async function createTestUser({ name = 'Test Person', avatar = 'avatar:mo
  */
 export async function signInPage(page, user, start = '/') {
   await clerkReady();
-  if (page.url() === 'about:blank') await page.goto(start);
+  if (page.url() === 'about:blank') await page.goto(start, { waitUntil: 'commit', timeout: 90_000 }); // Clerk loading is waited for below
+  // Already signed in (as someone else, or a second sign-in in the same test): sign out first.
+  await clerk.loaded({ page });
+  if (await page.evaluate(() => !!(/** @type {any} */ (window)).Clerk?.user)) await page.evaluate(() => (/** @type {any} */ (window)).Clerk.signOut());
   const t = await api('/sign_in_tokens', { method: 'POST', body: JSON.stringify({ user_id: user.id, expires_in_seconds: 300 }) });
   await clerk.signIn({ page, signInParams: { strategy: 'ticket', ticket: t.token } });
   await page.waitForFunction(() => !!(/** @type {any} */ (window)).Clerk?.user);
@@ -85,12 +104,12 @@ export async function bearer(user) {
 /** Delete one user from Clerk. @param {{ id: string }} user */
 export const deleteTestUser = (user) => api(`/users/${user.id}`, { method: 'DELETE' });
 
-/** Delete every e2e+…@example.com user from Clerk. Returns how many. */
-export async function deleteTestUsers() {
+/** Delete e2e+…@example.com users from Clerk (all, or only those older than `olderThanMs`). Returns how many. */
+export async function deleteTestUsers({ olderThanMs = 0 } = {}) {
   let n = 0;
   for (;;) {
     const list = await api(`/users?query=${encodeURIComponent('e2e+')}&limit=100`);
-    const mine = list.filter((/** @type {any} */ u) => u.email_addresses.some((/** @type {any} */ e) => TEST_EMAIL_RE.test(e.email_address)));
+    const mine = list.filter((/** @type {any} */ u) => u.created_at < Date.now() - olderThanMs && u.email_addresses.some((/** @type {any} */ e) => TEST_EMAIL_RE.test(e.email_address)));
     if (!mine.length) return n;
     for (const u of mine) { await api(`/users/${u.id}`, { method: 'DELETE' }); n++; }
   }

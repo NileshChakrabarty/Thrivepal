@@ -350,3 +350,7 @@ html:not([data-discreet='on']) .discreet-only {
 [data-theme='night'] .bg-white {
   --on-color: #1c1a26;
 }
+
+/* Clerk sign-in / sign-up: our page heading replaces Clerk's on the first step only. */
+.cl-signUp-start .cl-header,
+.cl-signIn-start .cl-header { display: none; }

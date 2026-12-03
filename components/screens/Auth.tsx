@@ -55,7 +55,12 @@ const appearance = {
     rootBox: '!w-full',
     cardBox: '!w-full !max-w-none !shadow-none !border-0 !rounded-none !bg-transparent',
     card: '!shadow-none !px-0 !pt-0 !pb-2 !bg-transparent !border-0',
-    header: '!hidden',
+    // Clerk's own heading is hidden only on the first step (our h1 says it); later steps keep it, e.g. "Verify your
+    // email · Enter the code sent to …" — see .cl-signUp-start / .cl-signIn-start in globals.css.
+    headerTitle: '!text-[22px] !font-extrabold !text-left',
+    headerSubtitle: '!text-[15px] !text-left',
+    header: '!items-start',
+    otpCodeFieldInput: '!border !border-line-strong !bg-card !shadow-none',
     socialButtonsBlockButton: '!min-h-[52px] !rounded-full !border !border-line-strong !shadow-none !text-[16px] !font-bold',
     formButtonPrimary: '!min-h-[52px] !rounded-full !text-[17px] !font-bold !normal-case',
     formFieldInput: '!min-h-[50px] !text-[17px] !border !border-line-strong !shadow-none !rounded-[14px]',

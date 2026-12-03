@@ -129,25 +129,26 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
         </div>
       )}
 
-      <div ref={card} tabIndex={-1} className="tp-pop absolute rounded-[20px] bg-card p-5 text-ink shadow-[var(--shadow-sticker)] outline-none" style={cardStyle} data-testid="tour-card" data-kind={step.kind}>
+      <div ref={card} tabIndex={-1} className="tp-pop absolute rounded-[20px] border-2 border-marigold bg-ink p-5 text-cream shadow-[0_18px_48px_rgb(0_0_0/0.35)] outline-none" style={cardStyle} data-testid="tour-card" data-kind={step.kind}>
         {/* the card's tail, aimed at the spotlight */}
         {(place === 'below' || place === 'above') && (
-          <span className="absolute size-4 rotate-45 bg-card" style={{ left: tailLeft - 8, ...(place === 'below' ? { top: -8 } : { bottom: -8 }) }} aria-hidden="true" />
+          <span className={cx('absolute size-4 rotate-45 bg-ink border-marigold', place === 'below' ? 'border-l-2 border-t-2' : 'border-b-2 border-r-2')} style={{ left: tailLeft - 8, ...(place === 'below' ? { top: -9 } : { bottom: -9 }) }} aria-hidden="true" />
         )}
         <div className="flex items-center justify-between gap-3">
-          <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-extrabold uppercase tracking-[0.05em]', step.kind === 'do' ? 'bg-marigold text-on-color' : 'bg-sky text-on-color')} data-testid="tour-kind">
+          <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-extrabold uppercase tracking-[0.05em]', step.kind === 'do' ? 'bg-marigold text-[#1c1a26]' : 'bg-[#bfe3ff] text-[#1c1a26]')} data-testid="tour-kind">
             {step.kind === 'do' ? <Pointer size={15} strokeWidth={2.75} aria-hidden="true" /> : <Eye size={15} strokeWidth={2.75} aria-hidden="true" />}
             {step.kind === 'do' ? 'Do this' : 'Look here'}
           </span>
-          <span className="text-[13px] font-bold text-ink-soft">{i + 1} of {live.length}</span>
+          <span className="font-display text-[15px] font-extrabold text-marigold">{i + 1}<span className="text-cream/60"> / {live.length}</span></span>
         </div>
-        <h2 id="tour-title" className="mt-3 font-display text-[24px] font-extrabold leading-7">{step.title}</h2>
-        <p id="tour-body" className="mt-1.5 text-[16px] font-medium leading-6 text-ink">{step.body}</p>
+        <h2 id="tour-title" className="mt-3 font-display text-[26px] font-extrabold leading-[30px] tracking-[-0.01em] text-cream">{step.title}</h2>
+        <span className="mt-2 block h-1 w-10 rounded-full bg-marigold" aria-hidden="true" />
+        <p id="tour-body" className="mt-2 text-[16px] font-medium leading-6 text-cream/85">{step.body}</p>
         <div className="mt-4 flex items-center justify-between gap-3">
-          <button type="button" onClick={finish} className="min-h-10 px-1 text-[14px] font-semibold text-ink-soft underline underline-offset-4 hover:text-ink" data-testid="tour-skip">Skip tour</button>
+          <button type="button" onClick={finish} className="min-h-10 px-1 text-[14px] font-semibold text-cream/70 underline underline-offset-4 hover:text-cream" data-testid="tour-skip">Skip tour</button>
           <div className="flex gap-2">
-            {i > 0 && <button type="button" onClick={() => setI(i - 1)} className="tp-press min-h-11 rounded-full border border-line-strong px-4 text-[15px] font-bold" data-testid="tour-back">Back</button>}
-            <button type="button" onClick={() => (last ? finish() : setI(i + 1))} className="tp-press min-h-11 rounded-full bg-ink px-6 text-[15px] font-bold text-cream" data-testid="tour-next">{last ? 'Done' : 'Next'}</button>
+            {i > 0 && <button type="button" onClick={() => setI(i - 1)} className="tp-press min-h-11 rounded-full border border-cream/35 px-4 text-[15px] font-bold text-cream hover:border-cream" data-testid="tour-back">Back</button>}
+            <button type="button" onClick={() => (last ? finish() : setI(i + 1))} className="tp-press min-h-11 rounded-full bg-marigold px-6 text-[15px] font-extrabold text-[#1c1a26] hover:brightness-105" data-testid="tour-next">{last ? 'Done' : 'Next'}</button>
           </div>
         </div>
       </div>

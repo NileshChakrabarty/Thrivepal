@@ -68,7 +68,12 @@ try {
   await p.locator('input[name="identifier"]').fill(email);
   await p.getByRole('button', { name: 'Continue', exact: true }).click();
   await p.locator('input[name="password"]').fill(password);
+  const sent = p.waitForResponse((r) => /prepare_(first|second)_factor/.test(r.url()) && r.ok(), { timeout: 15_000 }).catch(() => null);
   await p.getByRole('button', { name: 'Continue', exact: true }).click();
+  // Clerk may ask for an emailed code when it doesn't recognise the browser (test address: 424242).
+  const again = p.locator('input[autocomplete="one-time-code"]:visible').first();
+  await again.or(v('home')).waitFor({ timeout: 30_000 });
+  if (await again.isVisible()) { await sent; await again.pressSequentially('424242'); }
   await v('home').waitFor({ timeout: 30_000 });
   ok(!(await v('profile').isVisible().catch(() => false)) && !(await v('consent').isVisible().catch(() => false)), 'signed back in: straight to Home, not asked again');
   ok((await p.locator('body').innerText()).includes('Week'), 'his treatment came back from the server');

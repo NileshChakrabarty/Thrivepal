@@ -1,6 +1,7 @@
 // Shared QA fixture: every test records console errors, page errors, failed requests and AI calls,
 // and attaches them as evidence. Helpers act like a person: wait for visible + enabled, type with a delay.
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { createTestUser, signInPage } from '../clerk-users.mjs';
 
 export type Log = { console: string[]; pageErrors: string[]; failed: string[]; ai: string[]; dialogs: string[] };
 
@@ -174,13 +175,15 @@ export async function openExampleHome(page: Page) {
   await v(page, 'home').waitFor();
 }
 
-/** A throwaway account for this test (e2e+…@example.com; removed by tests/e2e/teardown.ts). */
+/** A throwaway account for this test (e2e+qa…@example.com in Clerk; removed by tests/e2e/teardown.ts), signed in on
+ *  this page, having agreed to everything. */
 export async function signUpQA(page: Page) {
-  const base = page.context() as unknown as { _options?: { baseURL?: string } };
-  const email = `e2e+qa${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}@example.com`;
-  const r = await page.request.post('/api/auth/sign-up/email', { data: { name: 'QA Person', email, password: 'test-password-123' }, headers: { origin: base._options?.baseURL ?? '' } });
-  await page.request.post('/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: base._options?.baseURL ?? '' } });
-  if (!r.ok()) throw new Error(`sign-up failed: ${r.status()}`);
+  const user = await createTestUser({ name: 'QA Person', tag: 'qa' });
+  await signInPage(page, user);
+  const consent = { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true };
+  const c = await page.request.post('/api/sync', { data: { changes: [], settings: { consent } } });
+  if (!c.ok()) throw new Error(`consent failed: ${c.status()}`);
+  return user;
 }
 
 /** Tap until the control shows the state (server-rendered controls ignore taps until hydrated). */

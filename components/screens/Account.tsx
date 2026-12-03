@@ -11,7 +11,8 @@ import { switchTreatment, useMyJourneys } from '@/lib/data/journey';
 import { appNow, useSettings } from '@/lib/data/settings';
 import { formatDate, weekOf } from '@/lib/utils/time';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { authClient, useSession } from '@/lib/auth/client';
+import { useUser } from '@clerk/nextjs';
+import { saveProfile, useSession } from '@/lib/auth/client';
 import { db } from '@/lib/data/db';
 import { onSession } from '@/lib/sync/client';
 import { InkButton, MonoLabel, PageHeader } from '@/components/ui/base';
@@ -25,6 +26,7 @@ const field = 'min-h-[52px] w-full rounded-[18px] border border-line-strong bg-c
 export function Account() {
   const router = useRouter();
   const { data: session, isPending } = useSession();
+  const { user: clerkUser } = useUser();
   const counts = useLiveQuery(async () => {
     const d = db();
     const [journeys, answers, photos] = await Promise.all([
@@ -67,20 +69,22 @@ export function Account() {
 
   const saveAvatar = async (id: string) => {
     setAvatarMsg(null);
-    const { error } = await authClient.updateUser({ image: avatarValue(id) });
-    setAvatarMsg(error ? 'That didn’t save. Try again.' : 'Avatar updated.');
+    const ok = clerkUser ? await saveProfile(clerkUser, { avatar: avatarValue(id) }).then(() => true, () => false) : false;
+    setAvatarMsg(ok ? 'Avatar updated.' : 'That didn’t save. Try again.');
   };
   const saveName = async (e: FormEvent) => {
     e.preventDefault();
     if (!name?.trim()) return;
-    const { error } = await authClient.updateUser({ name: name.trim() });
-    setSaved(error ? 'That didn’t save. Try again.' : 'Saved.');
+    const ok = clerkUser ? await saveProfile(clerkUser, { name: name.trim() }).then(() => true, () => false) : false;
+    setSaved(ok ? 'Saved.' : 'That didn’t save. Try again.');
   };
   const changePassword = async (e: FormEvent) => {
     e.preventDefault();
     if (pw.next.length < 8) return setPwMsg({ ok: false, text: 'Use at least 8 characters.' });
-    const { error } = await authClient.changePassword({ currentPassword: pw.current, newPassword: pw.next, revokeOtherSessions: true });
-    setPwMsg(error ? { ok: false, text: 'Your current password isn’t right.' } : { ok: true, text: 'Password changed. Other devices are signed out.' });
+    const error = clerkUser ? await clerkUser.updatePassword({ currentPassword: pw.current, newPassword: pw.next, signOutOfOtherSessions: true }).then(() => null, (e: { errors?: { code?: string; longMessage?: string }[] }) => e?.errors?.[0] ?? {}) : {};
+    setPwMsg(error
+      ? { ok: false, text: error.code === 'form_password_incorrect' ? 'Your current password isn’t right.' : error.code === 'form_password_pwned' ? 'That password has appeared in a data leak. Pick another one.' : error.longMessage ?? 'That didn’t work. Try again.' }
+      : { ok: true, text: 'Password changed. Other devices are signed out.' });
     if (!error) setPw({ current: '', next: '' });
   };
   const signOut = async () => {
@@ -89,11 +93,11 @@ export function Account() {
   };
   const deleteAccount = async () => {
     setBusy(true);
-    const { error } = await authClient.deleteUser();
-    if (error) { setBusy(false); setSaved('That didn’t work. Try again.'); return; }
+    const r = await fetch('/api/account', { method: 'DELETE' }).catch(() => null);
+    if (!r?.ok) { setBusy(false); setSaved('That didn’t work. Try again.'); return; }
     try { sessionStorage.setItem('tp-explicit-signout', '1'); } catch {}
     await onSession(null);
-    router.replace('/');
+    window.location.replace('/'); // a full load: Clerk drops the deleted session
   };
 
   return (
@@ -149,6 +153,12 @@ export function Account() {
         </div>
       </form>
 
+      {!user.hasPassword ? (
+        <section className="rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] md:p-7" data-testid="google-account">
+          <p className="text-[17px] font-bold">You sign in with Google</p>
+          <p className="mt-1 text-[15px] text-ink-soft">There’s no Thrivepal password to change. Your Google account keeps you signed in.</p>
+        </section>
+      ) : (
       <form onSubmit={changePassword} className="flex flex-col gap-3 rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] p-5 md:p-7">
         <span className="text-[17px] font-bold">Change password</span>
         <label className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold text-ink-soft">Current password</span>
@@ -164,6 +174,7 @@ export function Account() {
         <InkButton type="submit" variant="outline" className="!w-auto self-start" disabled={!pw.current || pw.next.length < 8}>Change password</InkButton>
         {pwMsg && <p role="status" className={pwMsg.ok ? 'font-semibold' : 'font-semibold text-tomato'}>{pwMsg.text}</p>}
       </form>
+      )}
 
       <section className="flex flex-col gap-3">
         <InkButton variant="outline" onClick={signOut} disabled={busy} testId="sign-out">Sign out</InkButton>

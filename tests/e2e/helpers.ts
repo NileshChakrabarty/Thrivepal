@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { createTestUser, signInPage } from '../clerk-users.mjs';
 
 /** Next.js keeps the previous page mounted but hidden, so always target the visible element. */
 export const v = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:visible`).first();
@@ -18,18 +19,15 @@ export async function openExample(page: Page, name: 'kabir' | 'arjun' | 'rohan' 
 export const TEST_EMAIL_PREFIX = 'e2e+';
 export const TEST_EMAIL_DOMAIN = '@example.com';
 
-/** A fresh account for this test (deleted by tests/e2e/teardown.ts). The session cookie lands in the page's context. */
+/** A fresh account for this test, made in Clerk with a name and avatar, and signed in on this page (deleted by
+ *  tests/e2e/teardown.ts). He has agreed to everything (tests of the consent step itself sign up through the page). */
 export async function signUp(page: Page, name = 'Test Person') {
-  const base = (page.context() as unknown as { _options?: { baseURL?: string } })._options?.baseURL ?? 'http://localhost:3200';
-  const email = `${TEST_EMAIL_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}${TEST_EMAIL_DOMAIN}`;
-  const password = 'test-password-123';
-  const r = await page.request.post('/api/auth/sign-up/email', { data: { name, email, password }, headers: { origin: base } });
-  if (!r.ok()) throw new Error(`sign-up failed: ${r.status()} ${await r.text()}`);
-  // He's agreed to everything (tests of the consent step itself sign up through the page instead).
+  const user = await createTestUser({ name });
+  await signInPage(page, user);
   const consent = { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true };
-  const c = await page.request.post('/api/sync', { data: { changes: [], settings: { consent } }, headers: { origin: base } });
+  const c = await page.request.post('/api/sync', { data: { changes: [], settings: { consent } } });
   if (!c.ok()) throw new Error(`consent failed: ${c.status()}`);
-  return { email, password };
+  return user;
 }
 
 /** Own setup with typing only (no camera, no mic). Signs up first. */

@@ -1,28 +1,62 @@
-// Accounts: sign up, data saved to the server, sign in on another device, sign out, delete account.
+// Accounts (Clerk): sign up through Clerk's form, data saved to the server, sign in on another device, sign out,
+// delete account. Form sign-ups use Clerk test addresses (…+clerk_test@example.com: the emailed code is 424242).
 import { expect, test, type Page } from '@playwright/test';
-import { TEST_EMAIL_DOMAIN, TEST_EMAIL_PREFIX, acceptConsent, exampleHome, tapUntil, v, gotoReady } from './helpers';
+import { setupClerkTestingToken } from '@clerk/testing/playwright';
+import { acceptConsent, exampleHome, tapUntil, v, gotoReady } from './helpers';
+import { createTestUser, signInPage } from '../clerk-users.mjs';
 
-const newEmail = () => `${TEST_EMAIL_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}${TEST_EMAIL_DOMAIN}`;
-const PASSWORD = 'test-password-123';
+const newEmail = () => `e2e+${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}+clerk_test@example.com`;
+const PASSWORD = `Tp-${Date.now().toString(36)}-e2e!`;
 
-async function signUpInForm(page: Page, email: string) {
-  await page.goto('/');
-  await v(page, 'welcome-sign-up').click();
-  await v(page, 'name').fill('Asha Test');
-  await v(page, 'email').fill(email);
-  await v(page, 'password').fill(PASSWORD);
-  await v(page, 'agree').check();
-  await v(page, 'sign-up-submit').click();
+/** Clerk's sign-up form → the emailed code → what to call him → consent (if asked). Lands on product setup. */
+async function signUpInForm(page: Page, email: string, o: { name?: string; avatar?: string; consent?: 'all' | 'none' } = {}) {
+  await setupClerkTestingToken({ page });
+  await page.goto('/sign-up');
+  await page.locator('input[name="emailAddress"]:visible').fill(email);
+  await page.locator('input[name="password"]:visible').fill(PASSWORD);
+  const sent = codeSent(page);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await typeCode(page, sent);
+  await v(page, 'profile').waitFor({ timeout: 20_000 });
+  await v(page, 'name').fill(o.name ?? 'Asha Test');
+  if (o.avatar) await v(page, `avatar-${o.avatar}`).click();
+  await v(page, 'profile-continue').click();
+  if (o.consent === 'none') return;
   await acceptConsent(page);
   await expect(v(page, 'product-tiles')).toBeVisible({ timeout: 15_000 });
 }
 
+/** Clerk's sign-in form: email → Continue → password → Continue. */
 async function signInInForm(page: Page, email: string, password = PASSWORD) {
+  await setupClerkTestingToken({ page });
   await page.goto('/sign-in');
-  await v(page, 'email').fill(email);
-  await v(page, 'password').fill(password);
-  await v(page, 'sign-in-submit').click();
+  await page.locator('input[name="identifier"]:visible').fill(email);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  const pw = page.locator('input[name="password"]:visible');
+  if (!(await pw.isVisible({ timeout: 10_000 }).catch(() => false))) return; // no such account: Clerk says so here
+  await pw.fill(password);
+  const sent = codeSent(page);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  // A browser Clerk hasn't seen before is asked for an emailed code too (test addresses: 424242).
+  const code = page.locator('input[autocomplete="one-time-code"]:visible').first();
+  const home = page.locator('[data-testid="home"]:visible, [data-testid="product-tiles"]:visible, [data-testid="consent"]:visible').first();
+  await expect(code.or(home).or(clerkError(page))).toBeVisible({ timeout: 15_000 });
+  if (await code.isVisible()) await typeCode(page, sent);
 }
+
+/** Resolves when Clerk has finished sending an emailed code (start waiting before the click that sends it). */
+const codeSent = (page: Page) =>
+  page.waitForResponse((r) => /\/prepare_(verification|first_factor|second_factor)/.test(r.url()) && r.ok(), { timeout: 30_000 }).catch(() => null);
+
+/** Type Clerk's test code, only once the code has really been sent (typing earlier is refused). */
+async function typeCode(page: Page, sent: Promise<unknown>) {
+  await sent;
+  await expect(page.getByRole('button', { name: /Resend/ })).toBeVisible({ timeout: 20_000 });
+  await page.locator('input[autocomplete="one-time-code"]:visible').first().pressSequentially('424242');
+}
+
+/** The error Clerk shows under a field. */
+const clerkError = (page: Page) => page.locator('.cl-formFieldErrorText:visible, .cl-alert:visible, [id$="-error-feedback"]:visible').first();
 
 /** Wait until nothing is waiting to be sent to the server. */
 const synced = (page: Page) => expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tp-outbox') || '[]').length), { timeout: 15_000 }).toBe(0);
@@ -74,23 +108,27 @@ test('sign up → setup → ask → everything is saved to the account and comes
 });
 
 test('settings follow the account', async ({ page, browser }) => {
-  const email = newEmail();
-  await signUpInForm(page, email);
+  const user = await createTestUser({ name: 'Settings Person' });
+  await signInPage(page, user);
+  await acceptConsent(page);
+  const email = user.email;
   await gotoReady(page, '/privacy');
   await tapUntil(page.getByRole('button', { name: 'Dark' }), 'aria-pressed', 'true');
   await tapUntil(v(page, 'toggle-discreet'), 'aria-checked', 'true');
   await expect.poll(async () => (await (await page.request.get('/api/sync')).json()).settings, { timeout: 10_000 }).toMatchObject({ theme: 'night', discreet: true });
   const other = await browser.newContext();
   const p2 = await other.newPage();
-  await signInInForm(p2, email);
+  await signInPage(p2, user);
   await v(p2, 'product-tiles').waitFor({ timeout: 15_000 });
   expect(await p2.evaluate(() => JSON.parse(localStorage.getItem('tp-settings') || '{}'))).toMatchObject({ theme: 'night', discreet: true });
   await other.close();
 });
 
 test('sign out clears this device; signing back in restores it', async ({ page }) => {
-  const email = newEmail();
-  await signUpInForm(page, email);
+  const user = await createTestUser({ name: 'Back Again' });
+  await signInPage(page, user);
+  await acceptConsent(page);
+  const email = user.email;
   await v(page, 'pick-t-booster').click();
   await v(page, 'start-week').click();
   await v(page, 'skip-bother').click();
@@ -105,7 +143,7 @@ test('sign out clears this device; signing back in restores it', async ({ page }
     rq.onsuccess = () => { const db = rq.result; if (!db.objectStoreNames.contains('journeys')) return res(0); const c = db.transaction('journeys').objectStore('journeys').count(); c.onsuccess = () => res(c.result); };
   }));
   expect(left).toBe(0);
-  await signInInForm(page, email);
+  await signInInForm(page, email, user.password);
   await expect(v(page, 'home-title')).toContainText('Week 0', { timeout: 15_000 });
 });
 
@@ -116,37 +154,29 @@ test('wrong password and a taken email get plain messages', async ({ page }) => 
   await v(page, 'sign-out').click();
   await v(page, 'welcome').waitFor();
   await signInInForm(page, email, 'not-the-password');
-  await expect(v(page, 'auth-error')).toHaveText('That email and password don’t match.');
+  await expect(clerkError(page)).toContainText(/password is incorrect/i, { timeout: 15_000 });
   await page.goto('/sign-up');
-  await v(page, 'name').fill('Someone');
-  await v(page, 'email').fill(email);
-  await v(page, 'password').fill(PASSWORD);
-  await v(page, 'agree').check();
-  await v(page, 'sign-up-submit').click();
-  await expect(v(page, 'auth-error')).toContainText('already has an account');
+  await page.locator('input[name="emailAddress"]:visible').fill(email);
+  await page.locator('input[name="password"]:visible').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(clerkError(page)).toContainText(/taken/i, { timeout: 15_000 });
 });
 
 test('delete account removes the account and its data', async ({ page }) => {
-  const email = newEmail();
-  await signUpInForm(page, email);
+  const user = await createTestUser({ name: 'Leaving' });
+  await signInPage(page, user);
+  await acceptConsent(page);
+  const email = user.email;
   await page.goto('/account');
   await v(page, 'delete-account').click();
   await v(page, 'confirm-delete-account').click();
   await expect(v(page, 'welcome')).toBeVisible({ timeout: 15_000 });
   await signInInForm(page, email);
-  await expect(v(page, 'auth-error')).toBeVisible();
+  await expect(clerkError(page)).toContainText(/couldn.t find your account/i, { timeout: 15_000 });
 });
 
 test('avatar: chosen at sign-up, shown as his picture, and changeable on Your account', async ({ page }) => {
-  const email = newEmail();
-  await page.goto('/sign-up');
-  await v(page, 'name').fill('Avatar Person');
-  await v(page, 'avatar-rocket').click();
-  await v(page, 'email').fill(email);
-  await v(page, 'password').fill(PASSWORD);
-  await v(page, 'agree').check();
-  await v(page, 'sign-up-submit').click();
-  await acceptConsent(page);
+  await signUpInForm(page, newEmail(), { name: 'Avatar Person', avatar: 'rocket' });
   await expect(v(page, 'top-account').locator('[data-avatar]')).toHaveAttribute('data-avatar', 'rocket', { timeout: 15_000 });
   await page.goto('/account');
   await v(page, 'avatar-moon').click();
@@ -157,13 +187,7 @@ test('avatar: chosen at sign-up, shown as his picture, and changeable on Your ac
 
 test('consent: asked once after sign-up, nothing optional pre-ticked, honoured, and changeable in Settings', async ({ page }) => {
   test.setTimeout(60_000);
-  const email = newEmail();
-  await page.goto('/sign-up');
-  await v(page, 'name').fill('Consent Person');
-  await v(page, 'email').fill(email);
-  await v(page, 'password').fill(PASSWORD);
-  await v(page, 'agree').check();
-  await v(page, 'sign-up-submit').click();
+  await signUpInForm(page, newEmail(), { name: 'Consent Person', consent: 'none' });
   await v(page, 'consent').waitFor({ timeout: 15_000 });
   for (const k of ['photos', 'voice', 'reminders', 'compare']) await expect(v(page, `consent-${k}`)).toHaveAttribute('aria-checked', 'false');
   // Agree to the core only: no photos, no voice.
@@ -190,12 +214,7 @@ test('consent: asked once after sign-up, nothing optional pre-ticked, honoured, 
 });
 
 test('consent: "I don’t agree" signs out and keeps nothing', async ({ page }) => {
-  await page.goto('/sign-up');
-  await v(page, 'name').fill('No Thanks');
-  await v(page, 'email').fill(newEmail());
-  await v(page, 'password').fill(PASSWORD);
-  await v(page, 'agree').check();
-  await v(page, 'sign-up-submit').click();
+  await signUpInForm(page, newEmail(), { name: 'No Thanks', consent: 'none' });
   await v(page, 'consent').waitFor({ timeout: 15_000 });
   await v(page, 'consent-decline').click();
   await expect(v(page, 'welcome')).toBeVisible({ timeout: 15_000 });

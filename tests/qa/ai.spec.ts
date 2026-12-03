@@ -2,6 +2,7 @@
 // our own API routes with page.route, so they exercise the app's fallbacks exactly as a provider outage would.
 import { chromium, type Browser } from '@playwright/test';
 import { test, expect, v, tap, setup, ask, finishFollowUps, startRecording, typeLikeAPerson, openExampleHome, signUpQA } from './qa';
+import { bearer, createTestUser } from '../clerk-users.mjs';
 
 const AI = process.env.QA_AI_URL ?? 'http://localhost:3401';
 const FIX = `${process.cwd()}/tests/qa/fixtures`;
@@ -218,13 +219,13 @@ test.describe('Security', () => {
   });
   test('SEC2 API routes reject oversized payloads and rate-limit', async ({ request }) => {
     // Signed in (signed-out callers are refused before any limit applies).
-    await request.post(`${AI}/api/auth/sign-up/email`, { data: { name: 'QA', email: `e2e+sec${Date.now().toString(36)}@example.com`, password: 'test-password-123' }, headers: { origin: AI } });
-    const big = await request.post(`${AI}/api/ai/answer`, { data: 'x'.repeat(4_000_000), headers: { 'content-type': 'application/json' } });
+    const auth = await bearer(await createTestUser({ name: 'QA', tag: 'sec' }));
+    const big = await request.post(`${AI}/api/ai/answer`, { data: 'x'.repeat(4_000_000), headers: { 'content-type': 'application/json', ...auth } });
     expect([413, 400, 401]).toContain(big.status()); // refused either way (signed-out callers are refused first)
-    const bigImg = await request.post(`${AI}/api/ai/label`, { data: { image: 'a'.repeat(2_000_000), products: [] } });
+    const bigImg = await request.post(`${AI}/api/ai/label`, { data: { image: 'a'.repeat(2_000_000), products: [] }, headers: auth });
     expect([413, 400, 401]).toContain(bigImg.status());
     const statuses: number[] = [];
-    for (let i = 0; i < 30; i++) statuses.push((await request.post(`${AI}/api/ai/classify`, { data: {}, headers: { 'x-forwarded-for': '203.0.113.9', origin: AI } })).status());
+    for (let i = 0; i < 30; i++) statuses.push((await request.post(`${AI}/api/ai/classify`, { data: {}, headers: { 'x-forwarded-for': '203.0.113.9', origin: AI, ...auth } })).status());
     await test.info().attach('rate-limit statuses', { body: statuses.join(','), contentType: 'text/plain' });
     expect(statuses).toContain(429);
   });

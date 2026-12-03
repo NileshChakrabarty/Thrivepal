@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { ClerkProvider } from '@clerk/nextjs';
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from 'next/font/google';
 import { AppFrame } from '@/components/layout/AppFrame';
 import { SETTINGS_BOOT_SCRIPT, SPLASH_BOOT_SCRIPT } from '@/lib/data/boot';
@@ -28,8 +29,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: SETTINGS_BOOT_SCRIPT + SPLASH_BOOT_SCRIPT }} />
       </head>
       <body>
-        <Splash />
-        <AppFrame>{children}</AppFrame>
+        {/* Sign-up, sign-in, Google and sessions are Clerk's; everything else is ours (Postgres + Blob). */}
+        <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/">
+          <Splash />
+          <AppFrame>{children}</AppFrame>
+        </ClerkProvider>
       </body>
     </html>
   );

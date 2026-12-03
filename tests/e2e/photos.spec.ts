@@ -114,7 +114,7 @@ test('"Delete everything" removes his photos from storage too, not just the reco
   await gotoReady(page, '/privacy');
   await v(page, 'delete-everything').click();
   await v(page, 'confirm-delete').click();
-  await expect(v(page, 'deleted')).toBeVisible();
+  await expect(v(page, 'deleted')).toBeVisible({ timeout: 15_000 }); // waits for sign-in to load, then the server delete
   const after = await (await page.request.get('/api/sync')).json();
   expect(after.media).toHaveLength(0);
   expect((await page.request.get(`/api/media/${before.media[0]}`)).status()).toBe(404);

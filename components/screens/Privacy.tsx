@@ -10,7 +10,7 @@ import { appNow } from '@/lib/data/settings';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, deleteEverything } from '@/lib/data/db';
 import { deleteAllData } from '@/lib/sync/client';
-import { useSession } from '@/lib/auth/client';
+import { sessionReady, useSession } from '@/lib/auth/client';
 import { resetSettingsCache, setSettings, useSettings, type Settings } from '@/lib/data/settings';
 import { useActiveJourney, useMyJourneys } from '@/lib/data/journey';
 import { InkButton, MonoLabel, PageHeader, TextChip, Toggle } from '@/components/ui/base';
@@ -44,7 +44,7 @@ export function Privacy() {
   // Everything his account holds, as readable JSON. Photos themselves stay behind sign-in; their records are included.
   const downloadData = async () => {
     let payload: unknown;
-    const r = signedIn ? await fetch('/api/sync', { cache: 'no-store' }).catch(() => null) : null;
+    const r = (await sessionReady()) ? await fetch('/api/sync', { cache: 'no-store' }).catch(() => null) : null;
     if (r?.ok) {
       const data = await r.json();
       payload = { exportedAt: new Date().toISOString(), account: data.user, settings: data.settings, records: data.records };
@@ -126,7 +126,7 @@ export function Privacy() {
           <div role="alertdialog" aria-label="Confirm delete" className="rounded-[20px] border-2 border-alert bg-alert-soft p-5 text-on-color">
             <p className="text-[16px]">Delete your product, words, voice notes, photos and answers{signedIn ? ' from your account and this device' : ' from this device'}? You can’t undo this.</p>
             <div className="mt-3 flex gap-5">
-              <button type="button" className="tp-press min-h-12 rounded-full border border-ink/10 bg-alert px-6 font-bold text-white" data-testid="confirm-delete" onClick={async () => { if (signedIn) await deleteAllData(); else await deleteEverything(); resetSettingsCache(); setDeleted(true); setConfirm(false); setTimeout(() => window.location.assign('/'), 1400); }}>Yes, delete</button>
+              <button type="button" className="tp-press min-h-12 rounded-full border border-ink/10 bg-alert px-6 font-bold text-white" data-testid="confirm-delete" onClick={async () => { if (await sessionReady()) await deleteAllData(); else await deleteEverything(); resetSettingsCache(); setDeleted(true); setConfirm(false); setTimeout(() => window.location.assign('/'), 1400); }}>Yes, delete</button>
               <button type="button" className="min-h-11 text-[15px] text-ink-soft" onClick={() => setConfirm(false)}>Keep it</button>
             </div>
           </div>

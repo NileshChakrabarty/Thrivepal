@@ -116,7 +116,8 @@ export function Spot({ kind, className, label }: { kind: SpotKind; className?: s
           <circle cx="60" cy="62" r="20" fill="var(--marigold)" {...L} />
           {[0, 1, 2, 3, 4].map((i) => {
             const a = Math.PI + (i * Math.PI) / 4;
-            return <path key={i} d={`M${60 + Math.cos(a) * 28} ${62 + Math.sin(a) * 28}L${60 + Math.cos(a) * 36} ${62 + Math.sin(a) * 36}`} {...L} strokeWidth={3} />;
+            const r2 = (n: number) => +n.toFixed(2);
+            return <path key={i} d={`M${r2(60 + Math.cos(a) * 28)} ${r2(62 + Math.sin(a) * 28)}L${r2(60 + Math.cos(a) * 36)} ${r2(62 + Math.sin(a) * 36)}`} {...L} strokeWidth={3} />;
           })}
           <path d="M14 76c20-8 32-6 46 0s28 8 46 0v20H14Z" fill="var(--normal)" {...L} />
         </Frame>
@@ -153,7 +154,9 @@ export function Growth({ stage, className, label }: { stage: number; className?:
             <g>
               {[0, 1, 2, 3, 4, 5].map((i) => {
                 const a = (i * Math.PI) / 3;
-                return <ellipse key={i} cx={80 + Math.cos(a) * 9} cy={stemTop - 4 + Math.sin(a) * 9} rx="7" ry="5" transform={`rotate(${(a * 180) / Math.PI} ${80 + Math.cos(a) * 9} ${stemTop - 4 + Math.sin(a) * 9})`} fill="var(--marigold)" {...L} />;
+                // Rounded: server and browser can differ in the last digit of sin/cos, which breaks hydration.
+                const cx = +(80 + Math.cos(a) * 9).toFixed(2), cy = +(stemTop - 4 + Math.sin(a) * 9).toFixed(2), deg = +((a * 180) / Math.PI).toFixed(2);
+                return <ellipse key={i} cx={cx} cy={cy} rx="7" ry="5" transform={`rotate(${deg} ${cx} ${cy})`} fill="var(--marigold)" {...L} />;
               })}
               <circle cx="80" cy={stemTop - 4} r="6" fill="var(--tomato)" {...L} />
             </g>

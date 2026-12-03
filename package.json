@@ -16,11 +16,11 @@
     "db:studio": "dotenv -e .env.local -- drizzle-kit studio"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.10.13",
     "@mediapipe/tasks-vision": "^1.2.3",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.12.0",
-    "better-auth": "^1.7.29",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "drizzle-orm": "^0.45.4",
@@ -35,6 +35,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
+    "@clerk/testing": "^2.3.12",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",

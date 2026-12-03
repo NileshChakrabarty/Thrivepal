@@ -186,8 +186,8 @@ test('inactivity: coming back after 30+ idle minutes signs him out, clears the d
     rq.onerror = () => res(0);
   }));
   expect(left).toBe(0); // nothing personal left on the device
-  const s = await page.request.get('/api/auth/get-session');
-  expect(await s.json()).toBeNull(); // and the server session is gone
+  expect(await page.evaluate(() => !!(window as unknown as { Clerk?: { user?: unknown } }).Clerk?.user)).toBe(false);
+  expect((await page.request.get('/api/sync')).status()).toBe(401); // and the server session is gone
 });
 
 test('sign out from the menu signs out every open tab', async ({ page }) => {

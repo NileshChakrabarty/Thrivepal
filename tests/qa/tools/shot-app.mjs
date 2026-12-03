@@ -1,6 +1,7 @@
 // Screenshots of the signed-in app with two treatments: picker, home, menu, refill, account, privacy, splash.
 //   node tests/qa/tools/shot-app.mjs [url] [outdir]
 import { chromium, devices } from '@playwright/test';
+import { createTestUser, signInPage } from '../../clerk-users.mjs';
 const url = process.argv[2] ?? 'http://localhost:3311';
 const out = process.argv[3] ?? 'qa-results/app';
 const b = await chromium.launch();
@@ -11,7 +12,7 @@ for (const [name, opts] of [['desktop', { viewport: { width: 1440, height: 900 }
   const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   const v = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
   const shot = async (n) => { await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${n}-${name}.png` }); };
-  await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Rahul Mehta', email: `e2e+shots${Date.now()}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
+  await signInPage(p, await createTestUser({ name: 'Rahul Mehta', tag: 'shotapp' }), url + '/');
   await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } }); // agreed to everything
   await p.goto(url + '/'); await v('product-tiles').waitFor(); await shot('01-picker');
   await v('pick-minoxidil-5').click(); await v('start-2-4').click(); await v('skip-bother').click(); await v('skip-photos').click();

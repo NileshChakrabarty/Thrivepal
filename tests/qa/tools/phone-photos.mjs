@@ -1,6 +1,7 @@
 // Photos on a phone: which camera each spot asks for, the crown's self-timer, the review screen and My photos
 // at phone size, and nothing wider than the screen.   node tests/qa/tools/phone-photos.mjs [url] [outdir] [fakeCam.y4m]
 import { chromium, devices } from '@playwright/test';
+import { createTestUser, signInPage } from '../../clerk-users.mjs';
 const url = process.argv[2] ?? 'http://localhost:3401', out = process.argv[3] ?? 'qa-results', cam = process.argv[4];
 const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(cam ? [`--use-file-for-fake-video-capture=${cam}`] : [])] });
 const results = [];
@@ -16,7 +17,7 @@ for (const [label, dev] of [['iPhone 13', devices['iPhone 13']], ['Pixel 7', dev
   const errors = []; p.on('pageerror', (e) => errors.push(String(e)));
   const v = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
   const wide = () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Phone', email: `e2e+phone${Date.now()}${label.length}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
+  await signInPage(p, await createTestUser({ name: 'Phone', tag: 'phonephotos' }), url + '/');
   await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } });
   await p.goto(url + '/'); await v('pick-minoxidil-5').click(); await v('start-2-4').click(); await v('skip-bother').click();
   // Temples: selfie camera

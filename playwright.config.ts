@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // E2E runs against the production build with every AI provider disabled (fallback paths).
 export default defineConfig({
   testDir: 'tests/e2e',
+  globalSetup: './tests/e2e/setup.ts',
   globalTeardown: './tests/e2e/teardown.ts',
   timeout: 45_000,
   fullyParallel: true,
@@ -13,6 +14,6 @@ export default defineConfig({
     command: 'npx next start -p 3200',
     port: 3200,
     reuseExistingServer: false,
-    env: { THRIVEPAL_DISABLE_AI: '1', THRIVEPAL_AUTH_RATE_LIMIT: 'off' },
+    env: { THRIVEPAL_DISABLE_AI: '1' },
   },
 });

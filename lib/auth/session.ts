@@ -4,7 +4,7 @@
 //  • Coming back later (tab or browser closed) also counts: the last activity is remembered on the device.
 //  • Signing out — by choice, timeout or an expired session — clears this device and every open tab,
 //    and lands on the sign-in page saying why.
-import { authClient } from '@/lib/auth/client';
+import { clerkSignOut } from '@/lib/auth/client';
 import { flush, onSession } from '@/lib/sync/client';
 
 export const IDLE_MS = 30 * 60_000;
@@ -37,7 +37,7 @@ export async function endSession(reason: EndReason, opts: { next?: string } = {}
   try { sessionStorage.setItem(EXPLICIT, '1'); } catch {}
   if (reason !== 'other-tab') {
     await flush().catch(() => {});
-    await authClient.signOut().catch(() => {});
+    await clerkSignOut().catch(() => {});
     try { localStorage.setItem(BROADCAST, `${Date.now()}:${reason}`); } catch {}
   }
   await onSession(null);

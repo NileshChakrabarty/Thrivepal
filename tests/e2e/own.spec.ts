@@ -107,7 +107,7 @@ test('menu, refill, discreet mode, time travel and delete everything', async ({ 
   await gotoReady(page, '/privacy');
   await v(page, 'delete-everything').click();
   await v(page, 'confirm-delete').click();
-  await expect(v(page, 'deleted')).toBeVisible();
+  await expect(v(page, 'deleted')).toBeVisible({ timeout: 15_000 }); // waits for sign-in to load, then the server delete
   await page.waitForURL('/');
   // Still signed in: the account stays, its data is gone — on the server and on this device.
   await expect(v(page, 'product-tiles')).toBeVisible();

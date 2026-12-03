@@ -1,6 +1,6 @@
 // "Delete everything": removes this user's records, files and settings from the server. The account itself
 // stays, and so does his record of what he agreed to (so he isn't asked again); deleting the account
-// (Better Auth's /api/auth/delete-user, which also calls deleteUserData) removes that too.
+// (DELETE /api/account, which also calls deleteUserData) removes that too.
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/server/db';
 import { currentUser, unauthorized } from '@/lib/server/session';

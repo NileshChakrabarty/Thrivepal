@@ -1,6 +1,7 @@
 // Measures what an evaluator feels: how soon taps work after load, and how long each screen takes to respond.
 //   node tests/qa/tools/timing.mjs [url]
 import { chromium } from '@playwright/test';
+import { createTestUser, signInPage } from '../../clerk-users.mjs';
 const url = process.argv[2] ?? 'http://localhost:3311';
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
@@ -8,9 +9,8 @@ const p = await ctx.newPage();
 const v = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
 const t = async (label, fn) => { const s = Date.now(); await fn(); console.log(label.padEnd(44), `${Date.now() - s} ms`); };
 const email = `e2e+timing${Date.now()}@example.com`;
-const r = await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Timing Test', email, password: 'test-password-123' }, headers: { origin: url } });
+await signInPage(p, await createTestUser({ name: 'Timing Test', tag: 'timing' }), url + '/');
 await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } }); // agreed to everything
-if (!r.ok()) throw new Error('sign-up ' + r.status());
 await t('load / until product picker is tappable', async () => { await p.goto(url + '/'); await v('pick-minoxidil-5').click({ trial: true }); });
 await t('tap product → next step', async () => { await v('pick-minoxidil-5').click(); await v('start-week').waitFor(); });
 await v('start-week').click(); await v('skip-bother').click(); await v('skip-photos').click();

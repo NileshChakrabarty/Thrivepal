@@ -16,6 +16,8 @@ const chromeMedia = [
 export default defineConfig({
   testDir: 'tests/qa',
   testMatch: /.*\.spec\.ts/,
+  globalSetup: './tests/e2e/setup.ts',
+  globalTeardown: './tests/e2e/teardown.ts',
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

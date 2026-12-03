@@ -2,6 +2,7 @@
 // overflows the window sideways and any element clipped by its container, and logs page errors.
 //   node tests/qa/tools/audit.mjs [url] [outdir]
 import { chromium, devices } from '@playwright/test';
+import { createTestUser, signInPage } from '../../clerk-users.mjs';
 import { mkdirSync } from 'node:fs';
 const url = process.argv[2] ?? 'http://localhost:3311';
 const out = process.argv[3] ?? 'qa-results/audit';
@@ -57,7 +58,7 @@ for (const [size, opts] of [['desktop', { viewport: { width: 1440, height: 900 }
 
   // His own account
   await step('signup+setup', async () => {
-    await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Rahul Mehta', email: `e2e+audit${Date.now()}${size}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
+    await signInPage(p, await createTestUser({ name: 'Rahul Mehta', tag: 'audit' }), url + '/');
     await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } }); // agreed to everything
     await p.goto(url + '/'); await v('product-tiles').waitFor(); await shot('setup-product', true);
     await v('pick-minoxidil-5').click(); await p.waitForTimeout(300); await shot('setup-start');

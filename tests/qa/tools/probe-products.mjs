@@ -1,6 +1,7 @@
 // Every product × every worry chip: set up a treatment, tap the chip, answer any follow-up, record the answer.
 //   node tests/qa/tools/probe-products.mjs [url] [start-testid]
 import { chromium, devices } from '@playwright/test';
+import { createTestUser, signInPage } from '../../clerk-users.mjs';
 const url = process.argv[2] ?? 'http://localhost:3311';
 const start = process.argv[3] ?? 'start-1-3m';
 const PRODUCTS = (process.env.ONLY ?? 'minoxidil-5,oral-minoxidil,hair-serum,biotin-gummies,dht-shampoo,beard-minoxidil,keto-shampoo,t-booster').split(',');
@@ -13,7 +14,7 @@ for (const prod of PRODUCTS) {
   const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 120)));
   const v = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
   const seen = async (id, ms = 400) => v(id).isVisible({ timeout: ms }).catch(() => false);
-  await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Probe', email: `e2e+probe${Date.now()}${prod}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
+  await signInPage(p, await createTestUser({ name: 'Probe', tag: 'probeproducts' }), url + '/');
   await p.request.post(url + '/api/sync', { data: { changes: [], settings: { consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } }); // agreed to everything
   await p.goto(url + '/'); await v(`concern-${CONCERN[prod]}`).click(); await v(`pick-${prod}`).click(); await v(start).click(); await v('skip-bother').click();
   if (await seen('skip-photos', 2000)) await v('skip-photos').click();

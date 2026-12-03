@@ -36,7 +36,7 @@
 
 ## The problem
 
-Hair, beard and energy treatments take **four to six months** to show results. In conversations with Man Matters customers, friends, people on Reddit — and my own experience with male pattern baldness — the same pattern came up: **people quit in the first three months**, not because the product failed, but at a **moment of doubt**:
+Hair, beard and energy treatments take **four to six months** to show results. In conversations with Man Matters customers — friends and people on Reddit — the same pattern came up: **people quit in the first three months**, not because the product failed, but at a **moment of doubt**:
 
 - *"More hair is falling. It's making it worse."* — early shedding is a known, temporary effect.
 - *"Barely any change. Not worth ₹1,000 a month."* — visible change isn't expected yet.
@@ -153,13 +153,13 @@ flowchart LR
     IDB -- outbox --> SYNC
   end
   subgraph Vercel["Next.js on Vercel"]
-    AUTH[/api/auth — Better Auth/]
+    AUTH[Clerk · sign-in, Google]
     SYNC[/api/sync/]
     MEDIA[/api/media/]
     AI[/api/ai/* · /api/voice/*/]
   end
-  AUTH --> PG[(Neon Postgres)]
-  SYNC --> PG
+  AUTH -. user id .-> SYNC
+  SYNC --> PG[(Neon Postgres)]
   MEDIA --> BLOB[(Vercel Blob · private)]
   AI --> LLM[Gemini · Groq · OpenRouter<br/>fallback chain, several keys each]
   AI --> STT[Groq Whisper · Sarvam]
@@ -168,7 +168,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
-| Accounts | Better Auth (email + password), httpOnly sessions |
+| Accounts | Clerk (Google, or email + password with an emailed code); our Postgres keyed by the Clerk user id |
 | Data | Neon Postgres + Drizzle ORM; Dexie (IndexedDB) offline cache with an outbox sync |
 | Files | Vercel Blob (private), served only after an owner check |
 | AI | A fallback chain over free tiers (Gemini Flash-Lite, Groq Qwen / GPT-OSS, OpenRouter), JSON-schema outputs re-validated with Zod; several keys per provider with automatic hand-over |
@@ -189,7 +189,8 @@ npm run dev                  # http://localhost:3000
 
 | Variable (server only) | What it's for |
 |---|---|
-| `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Accounts, data and files |
+| `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN` | Data and files |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Accounts (provisioned by the Clerk integration) |
 | `GROQ_API_KEY` | Answer wording and speech-to-text |
 | `GOOGLE_AI_API_KEY` | Photo reading and comparison |
 | `OPENROUTER_API_KEY` | Last-resort backup |
@@ -233,7 +234,7 @@ docs/           Idea, PRD, design, story plans, QA report, screenshots
 - **Free AI tiers** have daily limits and may use inputs to improve models — fine for a concept, not for real customer photos.
 - **Health data for energy products is simulated** (web apps can't read Health Connect or HealthKit).
 - **No ordering inside Thrivepal:** "Reorder" opens the real product page on manmatters.com.
-- Email verification and "forgot password" need an email provider and aren't built yet.
+- **Sign-in runs on Clerk's development instance** (it shows a small "Development mode" badge). Moving to production needs a custom domain.
 
 ## Credits
 

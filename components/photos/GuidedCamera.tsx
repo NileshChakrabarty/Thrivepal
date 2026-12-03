@@ -144,7 +144,10 @@ export function GuidedCamera({
       let angle = '', angleOk = true, match: number | null = null;
       if (spec.face) {
         const fl = faceRef.current;
-        if (fl) {
+        // Still loading (undefined): the angle is unknown, so the shutter mustn't look "all good" yet.
+        // Failed to load (null): no angle advice at all; the photo is still allowed.
+        if (fl === undefined) { angle = 'Finding your face…'; angleOk = false; }
+        else if (fl) {
           const lm = fl.detectForVideo(v, performance.now()).faceLandmarks?.[0];
           if (!lm) { angle = 'Fit your face inside the outline'; angleOk = false; livePose.current = { advice: angle }; }
           else {

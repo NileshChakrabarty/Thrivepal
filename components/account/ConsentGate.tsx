@@ -2,11 +2,13 @@
 // The one conscious choice, asked once right after his account exists (email or Google), and once for members who
 // joined before it existed. Nothing optional is pre-ticked: he turns on what he wants. Pages that explain what we
 // keep (About, Settings & privacy) stay readable so he can look before he agrees.
-import { useState, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { useUser } from '@clerk/nextjs';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Bell, Camera, Check, Lock, Mic, Users } from 'lucide-react';
-import { useSession } from '@/lib/auth/client';
+import { hasProfile, saveProfile, useSession } from '@/lib/auth/client';
+import { AvatarPicker, avatarValue } from '@/components/account/Avatar';
 import { useSyncState } from '@/lib/sync/client';
 import { endSession } from '@/lib/auth/session';
 import { CONSENT_ITEMS, saveConsent, useConsent, type ConsentChoice } from '@/lib/data/consent';
@@ -27,12 +29,61 @@ export function ConsentGate() {
   const consent = useConsent();
   const path = usePathname();
   // Only once his account's saved choices have loaded, so a member who already chose is never asked again.
-  const ask = !!session && !consent && sync === 'ready' && !OPEN_PATHS.some((p) => path?.startsWith(p));
+  const { user } = useUser();
+  const open = !!session && !OPEN_PATHS.some((p) => path?.startsWith(p));
+  // First: what to call him (Clerk only asks for an email; Google gives a first name to start from).
+  if (open && user && !hasProfile(user)) {
+    return (
+      <div className="fixed inset-0 z-[60] overflow-y-auto bg-cream px-5 md:px-8" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+        <ProfileStep />
+      </div>
+    );
+  }
+  // Then the one conscious choice — only once his account's saved choices have loaded, so a member who already
+  // chose is never asked again.
+  const ask = open && !consent && sync === 'ready';
   if (!ask) return null;
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto bg-cream px-5 md:px-8" role="dialog" aria-modal="true" aria-labelledby="consent-title">
       <ConsentStep />
     </div>
+  );
+}
+
+/** Name and avatar, once, right after the account exists. */
+function ProfileStep() {
+  const { user } = useUser();
+  // A real name only (Google gives one); never the start of his email address.
+  const [name, setName] = useState(() => (user?.fullName || user?.firstName || '').trim());
+  const [avatar, setAvatar] = useState('mountain');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !name.trim() || busy) return;
+    setBusy(true); setError(false);
+    const ok = await saveProfile(user, { name, avatar: avatarValue(avatar) }).then(() => true, () => false);
+    setBusy(false);
+    if (!ok) setError(true);
+  };
+  return (
+    <form onSubmit={submit} className="mx-auto flex w-full max-w-[560px] flex-col gap-5 py-8 md:py-14" data-testid="profile">
+      <div>
+        <p className="eyebrow mb-2">Welcome</p>
+        <h1 id="profile-title" className="text-h1 text-balance">What should we call you?</h1>
+        <p className="mt-2 text-[16px] leading-6 text-ink-soft md:text-[17px] md:leading-7">Just for this app. Only you see it.</p>
+      </div>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[15px] font-bold">Your name</span>
+        <input className="min-h-[52px] w-full rounded-[18px] border border-line-strong bg-card px-5 text-[17px] text-ink focus:border-ink focus:outline-none" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" autoFocus required data-testid="name" />
+      </label>
+      <div className="flex flex-col gap-2">
+        <span className="flex items-center justify-between text-[15px] font-bold">Pick an avatar <span className="text-[13px] font-medium text-ink-soft">You can change it later</span></span>
+        <AvatarPicker value={avatar} onChange={setAvatar} size={44} />
+      </div>
+      {error && <p className="font-semibold text-tomato" role="alert">That didn’t save. Try again.</p>}
+      <InkButton type="submit" disabled={busy || !name.trim()} testId="profile-continue">{busy ? 'Saving…' : 'Continue'}</InkButton>
+    </form>
   );
 }
 

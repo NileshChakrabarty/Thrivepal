@@ -2,6 +2,7 @@
 // spotlight, the spotlight is fully on screen and clear of the top bar, the arrow / kind tag / blur are there,
 // and axe finds no accessibility violations.   node tests/qa/tools/tour-check.mjs [url]
 import { chromium, devices } from '@playwright/test';
+import { createTestUser, signInPage } from '../../clerk-users.mjs';
 import AxeBuilder from '@axe-core/playwright';
 const url = process.argv[2] ?? 'https://thrivepal.vercel.app';
 const TITLES = ['Ask about any worry here', 'This is your week', 'This is where you started', 'This is what’s next', 'Everything else is in here'];
@@ -13,8 +14,7 @@ for (const [label, opts, theme] of [['laptop', { viewport: { width: 1440, height
   const ctx = await b.newContext(opts); const p = await ctx.newPage();
   const errors = []; p.on('pageerror', (e) => errors.push(String(e)));
   const v = (id) => p.locator(`[data-testid="${id}"]:visible`).first();
-  const r = await p.request.post(url + '/api/auth/sign-up/email', { data: { name: 'Tour', email: `e2e+tourchk${Date.now()}${label.length}@example.com`, password: 'test-password-123' }, headers: { origin: url } });
-  if (!r.ok()) { console.log(`sign-up failed (${r.status()}) for ${label}`); fail++; continue; }
+  await signInPage(p, await createTestUser({ name: 'Tour', tag: 'tourcheck' }), url + '/');
   await p.request.post(url + '/api/sync', { data: { changes: [], settings: { theme, consent: { v: 1, at: new Date().toISOString(), photos: true, voice: true, reminders: true, compare: true } } }, headers: { origin: url } });
   await p.goto(url + '/'); await v('pick-minoxidil-5').click(); await v('start-2-4').click(); await v('typed-input').fill('My temples are going back'); await v('submit-text').click(); await v('skip-photos').click(); await v('home').waitFor();
   await p.goto(url + '/?tour=1'); await v('tour').waitFor();

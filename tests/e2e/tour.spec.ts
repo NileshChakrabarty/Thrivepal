@@ -7,15 +7,19 @@ test('the tour walks through the essentials, then gets out of the way; "Show me 
   await setupTyped(page, 'minoxidil-5');
   await page.goto('/?tour=1');
   await expect(v(page, 'tour')).toBeVisible({ timeout: 5000 });
-  await expect(v(page, 'tour-card')).toContainText('Worried? Ask here.');
+  await expect(v(page, 'tour-card')).toContainText('Ask about any worry here');
+  await expect(v(page, 'tour-kind')).toHaveText(/Do this/i); // says whether to act or just look
+  await v(page, 'tour-next').click();
+  await expect(v(page, 'tour-arrow')).toBeVisible(); // and points at what it means
+  await v(page, 'tour-back').click();
   const titles: string[] = [];
   for (let i = 0; i < 12; i++) {
     titles.push(await page.locator('#tour-title').innerText());
     const next = v(page, 'tour-next');
-    if ((await next.innerText()) === 'Got it') { await next.click(); break; }
+    if ((await next.innerText()) === 'Done') { await next.click(); break; }
     await next.click();
   }
-  expect(titles).toEqual(expect.arrayContaining(['Worried? Ask here.', 'Your week, at a glance', 'Your starting point', 'Things that need you', 'Everything else']));
+  expect(titles).toEqual(['Ask about any worry here', 'This is your week', 'This is where you started', 'This is what’s next', 'Everything else is in here']);
   await expect(v(page, 'tour')).toHaveCount(0);
   await v(page, 'typed-input').fill('the page is usable again'); // nothing left over the page
 

@@ -22,7 +22,7 @@ await v('pick-minoxidil-5').click(); await v('start-2-4').click();
 await v('typed-input').fill('My crown is thinning'); await v('submit-text').click();
 await v('skip-photos').click(); await v('home').waitFor();
 ok(await v('tour').waitFor({ timeout: 5000 }).then(() => true, () => false), 'tour starts on its own after the first setup');
-ok((await p.locator('#tour-title').innerText().catch(() => '')).includes('Ask here'), 'tour opens on "Worried? Ask here."');
+ok((await p.locator('#tour-title').innerText().catch(() => '')).includes('Ask about any worry'), 'tour opens on "Ask about any worry here"');
 await v('tour-skip').click();
 ok(!(await v('tour').isVisible().catch(() => false)), 'Skip closes it');
 await p.reload(); await v('home').waitFor(); await p.waitForTimeout(1500);

@@ -69,3 +69,8 @@ docs/video/build/
 docs/video/*.mp4
 docs/video/voice/
 docs/video/.demo-credentials.json
+
+# his voice-over recordings
+My_Voiceover/
+Part_A_Video/
+Part_C_Video/

@@ -6,7 +6,7 @@
 
 **A companion for people on Man Matters treatments. When doubt hits, it tells you if what you're seeing is normal for your week — measured against your own first day, not your memory.**
 
-[**Live demo → thrivepal.vercel.app**](https://thrivepal.vercel.app) · [The idea](docs/product/idea.md) · [Product spec](docs/product/PRD.md) · [Design](docs/design/DESIGN.md)
+[**Live demo → thrivepal.vercel.app**](https://thrivepal.vercel.app) · [**▶ Watch the video**](https://youtu.be/fda4XThPBmA) · [The idea](docs/product/idea.md) · [Product spec](docs/product/PRD.md) · [Design](docs/design/DESIGN.md)
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs) ![React 19](https://img.shields.io/badge/React-19-149eca?logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white) ![Tests](https://img.shields.io/badge/tests-197%20unit%20·%2072%20e2e%20·%20157%20QA-1fa463) ![Deploy](https://img.shields.io/badge/deployed%20on-Vercel-000?logo=vercel)
 
@@ -15,6 +15,20 @@
 <sub>A concept built for the Mosaic Fellowship by Nilesh Chakrabarty. Not an official Man Matters product. Not medical advice.</sub>
 
 </div>
+
+---
+
+## ▶ Watch the 7-minute video
+
+<a href="https://youtu.be/fda4XThPBmA"><img src="docs/readme/video.jpg" alt="Watch on YouTube: Why people quit before it works" width="900" /></a>
+
+**Six interviews, three wrong guesses, one gap, and the app that fills it.** Jump to a part:
+
+| | Part | What you'll see |
+|---|---|---|
+| 🔍 | [**The research** · 0:00](https://youtu.be/fda4XThPBmA?t=0) | The moment people quit, what six friends and two Reddit users said, and why my first three guesses (the price, the product, consistency) were wrong. |
+| 📱 | [**The demo** · 3:52](https://youtu.be/fda4XThPBmA?t=232) | Kabir's week-5 shedding scare, Rohan's "nothing is changing", Arjun's "is it worth it?", setting up your own, asking by voice. |
+| 💡 | [**Why it matters** · 6:30](https://youtu.be/fda4XThPBmA?t=390) | Why the gap between buying and seeing results matters to Man Matters, and how to try Thrivepal yourself. |
 
 ---
 
